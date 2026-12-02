@@ -1,5 +1,4 @@
 <title>TCDAT25h-schema</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="robots" content="noindex, nofollow">
 <script>try{var t=localStorage.getItem("tcdat25h-theme");if(t!=="light"&&(t==="dark"||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)))document.documentElement.setAttribute("data-theme","dark");else document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
@@ -2056,7 +2055,16 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     sn.next = [dx, dy];
     if (!sn.running) { snRun(true); snStatus(""); }
   }
+  function loadRetroFont() {
+    if (document.getElementById("retro-font")) return;
+    const l = document.createElement("link");
+    l.id = "retro-font"; l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap";
+    document.head.append(l);
+  }
+  gamesBtn.addEventListener("pointerenter", loadRetroFont, { once: true });
   document.getElementById("snake-open").addEventListener("click", () => {
+    loadRetroFont();
     closeGames();
     if (!sn) snReset();
     if (typeof snDlg.showModal === "function") snDlg.showModal(); else snDlg.setAttribute("open", "");
@@ -2158,7 +2166,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   setView(state.view === "list" ? "list" : "week");
   renderAll();
   applyHoliday();
-  refreshFactLine();
+  (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => refreshFactLine());
   setInterval(() => { if (factKey !== key(new Date())) refreshFactLine(); }, 60e3);
   setInterval(() => { if (!new URLSearchParams(location.search).get("tema")) { const k = key(new Date()); if (k !== applyHoliday.k) { applyHoliday.k = k; applyHoliday(); } } }, 60e3);
   renderWordle();
@@ -2166,6 +2174,12 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   setInterval(() => { if (!document.hidden && state.wordle) wlLoad(true); }, 2 * 60e3);
   renderOwn();
   if (normalizeOwn(ownGet())) refresh(true).then(() => { if (source !== "own") setMsg("Kunde inte hämta med din länk. Visar klassens schema.", true); });
+  // Instant repeat visits: register the service worker (only on the real site).
+  if ("serviceWorker" in navigator && location.protocol === "https:" && /github\.io$/.test(location.hostname)) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+  // If the page came from the cache and its data is older than 10 min, fetch the latest quietly.
+  if (Date.now() - new Date(SITE_DATA.generated) > 10 * 60e3 && !normalizeOwn(ownGet())) setTimeout(() => refresh(true), 0);
   setInterval(renderLive, 60000);
   // While the page stays open: re-fetch every 10 min with an own link, every 15 min otherwise.
   setInterval(() => { if (!document.hidden) refresh(true); }, normalizeOwn(ownGet()) ? 10 * 60e3 : 15 * 60e3);

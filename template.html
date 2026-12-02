@@ -476,7 +476,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       <fieldset id="f-course"><legend>Kurser</legend></fieldset>
       <div id="f-group"></div>
       <div id="f-kind"></div>
-      <fieldset><legend>Övrigt på sidan</legend><label class="opt" for="f-nd"><input type="checkbox" id="f-nd" checked>Namnsdagar</label><label class="opt" for="f-wl"><input type="checkbox" id="f-wl" checked>Wordle-topplista</label><label class="opt" for="f-hol"><input type="checkbox" id="f-hol" checked>Högtidsteman</label><label class="opt" for="f-cd"><input type="checkbox" id="f-cd" checked>Nedräkning till högtid</label><label class="opt" for="f-fact"><input type="checkbox" id="f-fact" checked>Dagens fakta</label></fieldset>
+      <fieldset><legend>Övrigt på sidan</legend><label class="opt" for="f-nd"><input type="checkbox" id="f-nd" checked>Namnsdagar</label><label class="opt" for="f-wl"><input type="checkbox" id="f-wl" checked>Wordle-topplista</label><label class="opt" for="f-hol"><input type="checkbox" id="f-hol" checked>Högtidsteman</label><label class="opt" for="f-cd"><input type="checkbox" id="f-cd" checked>Nedräkning till högtid</label></fieldset>
     </div>
   </aside>
 
@@ -1042,8 +1042,6 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
     document.getElementById("f-cd").checked = state.countdown;
     document.getElementById("f-cd").closest("label").classList.toggle("off", !state.countdown);
-    document.getElementById("f-fact").checked = factsOn();
-    document.getElementById("f-fact").closest("label").classList.toggle("off", !factsOn());
     document.getElementById("f-hol").checked = state.themes;
     document.getElementById("f-hol").closest("label").classList.toggle("off", !state.themes);
     document.getElementById("f-wl").checked = state.wordle;
@@ -1636,9 +1634,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         el("a", { href: "https://" + f.lang + ".wikipedia.org/wiki/" + (f.lang === "sv" ? d + "_" + MONTHS_SV[m - 1] : ["January","February","March","April","May","June","July","August","September","October","November","December"][m - 1] + "_" + d), target: "_blank", rel: "noopener" }, "Allt som hänt " + d + " " + MONTHS_SV[m - 1])),
       el("div", { class: "fact-src" }, "Källa: " + (f.lang === "sv" ? "svenska" : "engelska") + " Wikipedia · " + ((factIdx % facts.length) + 1) + " av " + facts.length));
   }
-  // Default: shown on computers, hidden on phones (space is tight). A choice in Visa/Filtrera overrides it.
   const isPhone = () => !!(window.matchMedia && matchMedia("(max-width: 760px)").matches);
-  const factsOn = () => typeof state.factsPref === "boolean" ? state.factsPref : !isPhone();
+  const factsOn = () => !isPhone();  // always on computers, hidden on phones
   let factLoading = null;
   function ensureFacts() {
     const k = key(new Date());
@@ -1674,7 +1671,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   async function refreshFactLine() { await ensureFacts(); renderFactLine(); }
   document.getElementById("fl-text").addEventListener("click", openFact);
-  document.getElementById("f-fact").addEventListener("change", ev => { state.factsPref = ev.target.checked; save(); renderFactLine(); ev.target.closest("label").classList.toggle("off", !ev.target.checked); });
+
   const closeFact = () => { const dlg = document.getElementById("fact"); if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
   document.getElementById("fact-open").addEventListener("click", openFact);
   document.getElementById("fact-next").addEventListener("click", () => { if (facts && facts.length) { factIdx++; renderFact(); } });

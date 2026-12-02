@@ -1442,6 +1442,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   window.addEventListener("hashchange", route);
   route();
+  window.addEventListener("load", () => { if (location.hash === "#guide") setTimeout(() => window.scrollTo(0, 0), 0); });
   setView(state.view === "list" ? "list" : "week");
   renderAll();
   renderWordle();

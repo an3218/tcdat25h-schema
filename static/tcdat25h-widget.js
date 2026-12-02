@@ -3,8 +3,8 @@
 // lägg sedan till en Scriptable-widget på hemskärmen och välj det här skriptet.
 //
 // ---------- Inställningar ----------
-// Din grupp per kurs: "" = alla grupper, "1" eller "2".
-const GROUPS = { CM143A: "", CD133A: "" };
+// Din grupp i Analys II: "" = alla grupper, "1" eller "2".
+const GROUPS = { CM143A: "" };
 // Kurskoder som inte ska visas, t.ex. ["CM132A"].
 const HIDE = [];
 // ------------------------------------

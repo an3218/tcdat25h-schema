@@ -156,6 +156,8 @@ def parse_ics(text: str) -> tuple[dict, list]:
 # ---------------------------------------------------------------- iCal-export
 
 SITE_URL = os.environ.get("SITE_URL", "https://an3218.github.io/tcdat25h-schema/")
+# Kurser där man väljer grupp (seminarier m.m.). Övriga kurser visar alla grupper.
+GROUP_COURSES = {"CM143A"}
 SHORT = {"CM143A": "Analys II", "CD133A": "MDI", "CD131A": "Datakom", "CM132A": "Tillämpad fysik"}
 ICS_BASE = "tcdat25h"
 
@@ -173,7 +175,7 @@ def group_courses(events: list) -> dict:
             n = group_no(g)
             if n and e["course"]:
                 out.setdefault(e["course"], set()).add(n)
-    return {c: sorted(ns) for c, ns in sorted(out.items()) if len(ns) > 1}
+    return {c: sorted(ns) for c, ns in sorted(out.items()) if len(ns) > 1 and c in GROUP_COURSES}
 
 
 def ics_name(choice: dict) -> str:

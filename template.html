@@ -339,7 +339,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
           <ul>
             <li>Installera den gratis appen <b>Scriptable</b> från App Store.</li>
             <li>Tryck på <b>Kopiera widget-skriptet</b> nedan. Öppna Scriptable, tryck på <b>+</b>, klistra in och döp skriptet till "Schema".</li>
-            <li>Ändra gärna raden <code>GROUPS</code> högst upp till dina grupper, till exempel <code>{ CM143A: "2", CD133A: "1" }</code>.</li>
+            <li>Ändra gärna raden <code>GROUPS</code> högst upp till dina grupper, till exempel <code>{ CM143A: "2" }</code>.</li>
             <li>Håll fingret på hemskärmen → <b>+</b> → Scriptable → välj storlek → Lägg till. Håll på widgeten → Redigera widget → Script: välj "Schema".</li>
             <li>Widgeten visar nästa pass med salen i stor blå text, och fler pass i de större storlekarna. Tryck på den för att öppna sidan.</li>
           </ul>
@@ -516,10 +516,11 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   const safeUrl = u => (typeof u === "string" && u.startsWith("https://")) ? u : null;
   const courseLabel = c => NAMES[c] || c;
 
+  const groupable = c => !!(SITE_DATA.icsGroups || {})[c];
   function visible(e) {
     if (e.course && state.hidden.includes(e.course)) return false;
     if (state.hiddenKinds.includes(e.kind)) return false;
-    const want = state.group[e.course];
+    const want = groupable(e.course) && state.group[e.course];
     if (want && e.groups.length) return e.groups.some(g => groupNo(g) === want);
     return true;
   }
@@ -552,7 +553,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
     const fg = document.getElementById("f-group");
     fg.replaceChildren();
-    const withGroups = courses.map(c => [c, [...new Set(events.filter(e => e.course === c).flatMap(e => e.groups.map(groupNo)).filter(Boolean))].sort()]).filter(([, g]) => g.length > 1);
+    const withGroups = courses.map(c => [c, [...new Set(events.filter(e => e.course === c).flatMap(e => e.groups.map(groupNo)).filter(Boolean))].sort()]).filter(([c, g]) => g.length > 1 && groupable(c));
     if (withGroups.length) {
       const fs = el("fieldset", null, el("legend", null, "Grupp"));
       for (const [c, nums] of withGroups) {

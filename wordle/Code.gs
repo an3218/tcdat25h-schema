@@ -11,10 +11,24 @@ const EPOCH = Date.UTC(2021, 5, 19); // Wordle nr 0
 /** Kör en gång från editorn: skapar fliken och ger skriptet behörighet. */
 function setup() {
   sheet_();
+  Logger.log("Klart. Resultaten sparas i: " + spreadsheet_().getUrl());
+}
+
+// Fungerar både när skriptet ligger i ett kalkylark och när det skapats fristående
+// på script.google.com (då skapas kalkylarket "Wordle-topplista" i din Drive).
+function spreadsheet_() {
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty("SHEET_ID");
+  if (id) return SpreadsheetApp.openById(id);
+  const ss = SpreadsheetApp.create("Wordle-topplista");
+  props.setProperty("SHEET_ID", ss.getId());
+  return ss;
 }
 
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = spreadsheet_();
   let sh = ss.getSheetByName(SHEET);
   if (!sh) {
     sh = ss.insertSheet(SHEET);

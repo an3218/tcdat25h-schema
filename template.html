@@ -157,7 +157,9 @@ tr.ev.exam td a { font-weight: 400; }
 .blk .bt { color: var(--muted); }
 .blk .bc { font-weight: 700; display: block; }
 .blk .bm { display: block; }
-.blk .br { display: block; color: var(--muted); }
+.blk .br { display: block; color: var(--link); margin: 1px 0; }
+.blk .br b { font-weight: 700; font-size: 12px; }
+.blk .br .bb { font-size: 10px; }
 .blk.exam { --kb: var(--ex-bg); --kd: var(--ex-bd); }
 .blk.exam .bc { color: var(--exam); }
 .blk.past { opacity: 0.45; }
@@ -795,8 +797,11 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
             title: time(e.s) + "–" + time(e.e) + " " + courseLabel(e.course) + ", " + (e.moment || e.kind) },
           el("span", { class: "bt tn" }, time(e.s) + "–" + time(e.e)),
           el("span", { class: "bc" }, isExam(e) ? e.kind + " " + shortName(e.course) : shortName(e.course)),
-          el("span", { class: "bm" }, isExam(e) ? (e.moment && !/^omtentamen/i.test(e.moment) ? e.moment : "") : (e.moment ? e.kind + ": " + e.moment : e.kind)),
-          e.rooms.length ? el("span", { class: "br" }, e.rooms.map(r => r.id).join(", ")) : null);
+          e.rooms.length ? el("span", { class: "br" }, e.rooms.map((r, i) => [
+            i ? ", " : "",
+            el("b", null, /^(Digital|Canvas)$/.test(r.id) && !r.building ? (r.id === "Canvas" ? "Canvas" : "Digitalt") : r.id),
+            r.building ? el("span", { class: "bb" }, " " + r.building) : null])) : null,
+          el("span", { class: "bm" }, isExam(e) ? (e.moment && !/^omtentamen/i.test(e.moment) ? e.moment : "") : (e.moment ? e.kind + ": " + e.moment : e.kind)));
         const w = 100 / it.n;
         b.style.top = "calc(" + (s - sh) + " * var(--hour) + 1px)";
         b.style.height = "calc(" + (en - s) + " * var(--hour) - 2px)";

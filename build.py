@@ -9,6 +9,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import sys
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -309,6 +310,14 @@ def main() -> int:
         html = (
             '<!doctype html>\n<html lang="sv">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            '<link rel="manifest" href="manifest.webmanifest">\n'
+            '<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">\n'
+            '<link rel="apple-touch-icon" href="apple-touch-icon.png">\n'
+            '<meta name="theme-color" content="#ffffff">\n'
+            '<meta name="mobile-web-app-capable" content="yes">\n'
+            '<meta name="apple-mobile-web-app-capable" content="yes">\n'
+            '<meta name="apple-mobile-web-app-title" content="Schema">\n'
+            '<meta name="apple-mobile-web-app-status-bar-style" content="default">\n'
             "</head>\n<body>\n" + html + "\n</body>\n</html>\n"
         )
 
@@ -317,6 +326,9 @@ def main() -> int:
     out.write_text(html, encoding="utf-8")
     print(f"{len(events)} händelser -> {out}")
     if not args.bare:
+        for f in (HERE / "static").glob("*"):
+            if f.is_file():
+                shutil.copyfile(f, out.parent / f.name)
         (out.parent / "schedule.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         names = write_ics_files(events, out.parent, now_utc.strftime("%Y%m%dT%H%M%SZ"))
         print(f"{len(names)} kalenderfiler: {', '.join(names)}")

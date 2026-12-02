@@ -217,6 +217,23 @@ table.wl tr.lead td { background: var(--note); }
 table.wl td.fail { color: var(--exam); font-weight: 700; }
 table.wl td.muted { color: var(--muted); }
 table.wl .grid { white-space: pre; font-size: 7px; line-height: 1.05; letter-spacing: -1px; display: inline-block; }
+/* Fact of the day dialog */
+dialog#fact { border: 0; padding: 0; background: transparent; max-width: min(520px, calc(100vw - 32px)); width: 100%; }
+dialog#fact::backdrop { background: rgba(0, 0, 0, 0.35); }
+.fact-box { background: var(--bg); border: 1px solid var(--rule); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
+.fact-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px 6px; border-bottom: 2px solid var(--yellow); }
+.fact-head h2 { border: 0; padding: 0; font-size: 17px; }
+.fact-x { font: inherit; font-size: 22px; line-height: 1; color: var(--muted); background: none; border: 0; cursor: pointer; padding: 0 4px; }
+.fact-x:hover { color: var(--text); }
+.fact-in { padding: 12px 14px 6px; display: flex; flex-direction: column; gap: 8px; }
+.fact-when { color: var(--muted); font-size: 12px; }
+.fact-when b { color: var(--head); font-size: 13px; }
+.fact-text { margin: 0; font-size: 15px; line-height: 1.45; }
+.fact-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; }
+.fact-src { color: var(--muted); font-size: 11px; }
+.fact-in .muted { color: var(--muted); margin: 0; }
+.fact-foot { padding: 8px 14px 12px; display: flex; justify-content: flex-end; }
+
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
 
 /* Narrow screens: filter column folds into a toggle, table rows reflow to time + details */
@@ -259,7 +276,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <header class="top">
   <div class="gutter">
     <div class="brand">TCDAT25h<small>Civilingenjör datateknik, Malmö universitet</small></div>
-    <div class="refresh-row"><span class="stamp tn" id="stamp"></span><button class="btn" type="button" id="refresh">Uppdatera nu</button><a class="btn" href="https://canvas.mau.se/" target="_blank" rel="noopener">Canvas</a><a class="btn" href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Wordle</a></div>
+    <div class="refresh-row"><span class="stamp tn" id="stamp"></span><button class="btn" type="button" id="refresh">Uppdatera nu</button><a class="btn" href="https://canvas.mau.se/" target="_blank" rel="noopener">Canvas</a><a class="btn" href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Wordle</a><button class="btn" type="button" id="fact-open">Dagens fakta</button></div>
   </div>
   <div class="gutter"><div class="refresh-msg" id="refresh-msg" role="status"></div></div>
 </header>
@@ -418,6 +435,14 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     <footer>Källa: Malmö universitets TimeEdit (prenumerationsflöde). Tider i svensk tid. Inofficiell sida, vid tveksamhet gäller TimeEdit.</footer>
   </div>
 </div>
+
+<dialog id="fact" aria-labelledby="fact-title">
+  <div class="fact-box">
+    <div class="fact-head"><h2 id="fact-title">Dagens fakta</h2><button class="fact-x" type="button" id="fact-close" aria-label="Stäng">×</button></div>
+    <div class="fact-in" id="fact-body" aria-live="polite"></div>
+    <div class="fact-foot"><button class="btn" type="button" id="fact-next">Visa en till</button></div>
+  </div>
+</dialog>
 
 <script id="schedule-data" type="application/json">__SCHEDULE_DATA__</script>
 <script>
@@ -1187,6 +1212,76 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     finally { btn.disabled = false; }
   });
   document.getElementById("f-wl").addEventListener("change", ev => { state.wordle = ev.target.checked; save(); renderWordle(); if (state.wordle) wlLoad(true); });
+
+  // ---------- Fact of the day (Wikipedia "on this day") ----------
+  const MONTHS_SV = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
+  let facts = null, factIdx = 0, factKey = "";
+  function cleanFact(t) { return String(t || "").replace(/\s*\((se|see) (bild|picture|image|ovan|nedan)[^)]*\)/gi, "").replace(/\s+/g, " ").trim(); }
+  async function loadFacts(mm, dd) {
+    const pick = (d, lang) => [...(d.selected || []), ...(d.events || [])]
+      .filter(e => e && e.text && Number.isFinite(e.year))
+      .map(e => {
+        const pg = (e.pages || []).find(p => p && p.content_urls && !/^\d+$/.test(p.normalizedtitle || p.title || "")) || null;
+        return { year: e.year, text: cleanFact(e.text), lang,
+          url: pg && pg.content_urls.desktop && pg.content_urls.desktop.page || "",
+          title: pg ? (pg.normalizedtitle || pg.titles && pg.titles.normalized || "").replace(/_/g, " ") : "" };
+      });
+    const get = async lang => {
+      const r = await fetch("https://" + lang + ".wikipedia.org/api/rest_v1/feed/onthisday/all/" + mm + "/" + dd);
+      if (!r.ok) throw new Error(String(r.status));
+      return pick(await r.json(), lang);
+    };
+    let list = [];
+    try { list = await get("sv"); } catch (_) {}
+    if (list.length < 5) { try { list = list.concat(await get("en")); } catch (_) {} }
+    const seen = new Set();
+    return list.filter(f => { const k = f.year + f.text.slice(0, 40); if (seen.has(k)) return false; seen.add(k); return true; });
+  }
+  function orderFacts(list, year, seed) {
+    // First the "round" anniversaries (100/50/25, then 10, then 5), then the rest; shuffled by date so everyone sees the same order today.
+    const rank = f => { const a = year - f.year; return a > 0 && a % 25 === 0 ? 0 : a > 0 && a % 10 === 0 ? 1 : a > 0 && a % 5 === 0 ? 2 : 3; };
+    let s = seed;
+    const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+    const keyed = list.map(f => ({ f, r: rank(f), x: rnd() }));
+    keyed.sort((a, b) => a.r - b.r || a.x - b.x);
+    return keyed.map(k => k.f);
+  }
+  function renderFact() {
+    const body = document.getElementById("fact-body");
+    body.replaceChildren();
+    const [y, m, d] = key(new Date()).split("-").map(Number);
+    document.getElementById("fact-title").textContent = "Dagens fakta: " + d + " " + MONTHS_SV[m - 1];
+    if (facts === null) { body.append(el("p", { class: "muted" }, "Hämtar från Wikipedia…")); return; }
+    if (!facts.length) { body.append(el("p", { class: "muted" }, "Kunde inte hämta något från Wikipedia just nu. Försök igen om en stund.")); return; }
+    const f = facts[factIdx % facts.length];
+    const ago = y - f.year;
+    const when = f.year < 0 ? (-f.year) + " f.Kr." : String(f.year);
+    body.append(
+      el("div", { class: "fact-when" }, el("b", null, d + " " + MONTHS_SV[m - 1] + " " + when), ago > 0 ? " · för " + ago + " år sedan" : null),
+      el("p", { class: "fact-text", lang: f.lang }, f.text),
+      el("div", { class: "fact-links" },
+        f.url && f.url.startsWith("https://") ? el("a", { href: f.url, target: "_blank", rel: "noopener" }, "Läs mer: " + (f.title || "Wikipedia")) : null,
+        el("a", { href: "https://" + f.lang + ".wikipedia.org/wiki/" + (f.lang === "sv" ? d + "_" + MONTHS_SV[m - 1] : ["January","February","March","April","May","June","July","August","September","October","November","December"][m - 1] + "_" + d), target: "_blank", rel: "noopener" }, "Allt som hänt " + d + " " + MONTHS_SV[m - 1])),
+      el("div", { class: "fact-src" }, "Källa: " + (f.lang === "sv" ? "svenska" : "engelska") + " Wikipedia · " + ((factIdx % facts.length) + 1) + " av " + facts.length));
+  }
+  async function openFact() {
+    const dlg = document.getElementById("fact");
+    const k = key(new Date());
+    if (factKey !== k) { factKey = k; facts = null; factIdx = 0; }
+    renderFact();
+    if (typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute("open", "");
+    if (facts === null) {
+      const [y, m, d] = k.split("-").map(Number);
+      const list = await loadFacts(String(m).padStart(2, "0"), String(d).padStart(2, "0"));
+      facts = orderFacts(list, y, y * 10000 + m * 100 + d);
+      renderFact();
+    }
+  }
+  const closeFact = () => { const dlg = document.getElementById("fact"); if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
+  document.getElementById("fact-open").addEventListener("click", openFact);
+  document.getElementById("fact-next").addEventListener("click", () => { if (facts && facts.length) { factIdx++; renderFact(); } });
+  document.getElementById("fact-close").addEventListener("click", closeFact);
+  document.getElementById("fact").addEventListener("click", ev => { if (ev.target.id === "fact") closeFact(); });
 
   function renderAll() { renderFilters(); renderLive(); renderIcs(); }
 

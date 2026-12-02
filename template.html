@@ -1534,7 +1534,9 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   // ---------- exam registration (MAU: opens 21 days before, closes 7 days before) ----------
   function renderAnmalan(now, list) {
     const sec = document.getElementById("anmalan"), body = document.getElementById("anm-body"), alert = document.getElementById("anm-alert");
-    const exams = list.filter(e => isExam(e) && e.s > now);
+    // Exams from now until 2 months ahead; not-yet-open ones show as grey "Öppnar om X dagar".
+    const horizon = new Date(now.getTime() + 61 * 864e5);
+    const exams = list.filter(e => isExam(e) && e.s > now && e.s <= horizon);
     sec.hidden = !exams.length;
     body.replaceChildren();
     if (!exams.length) return;

@@ -157,7 +157,7 @@ def parse_ics(text: str) -> tuple[dict, list]:
 
 SITE_URL = os.environ.get("SITE_URL", "https://an3218.github.io/tcdat25h-schema/")
 # Adressen till Wordle-topplistans Google Apps Script-webbapp (tom = topplistan döljs).
-WORDLE_API = os.environ.get("WORDLE_API", "")
+WORDLE_API = os.environ.get("WORDLE_API", "https://script.google.com/macros/s/AKfycbxyeuKMnGCJXQxSUWpzl4jigWd_db4hVfe6m0G1cc6bIyrfRGl8vadRUFo58lseOQ_xdg/exec")
 # Kurser där man väljer grupp (seminarier m.m.). Övriga kurser visar alla grupper.
 GROUP_COURSES = {"CM143A"}
 SHORT = {"CM143A": "Analys II", "CD133A": "MDI", "CD131A": "Datakom", "CM132A": "Tillämpad fysik"}

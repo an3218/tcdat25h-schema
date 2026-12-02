@@ -46,6 +46,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .refresh-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .refresh-msg { font-size: 12px; color: var(--head); padding-bottom: 6px; }
 .refresh-msg:empty { display: none; }
+.top .gutter.msgrow { padding-block: 0; }
+.top .gutter.msgrow:has(.refresh-msg:empty) { display: none; }
 .refresh-msg.bad { color: var(--exam); }
 .btn:disabled { opacity: 0.6; cursor: default; }
 .own-status { color: var(--muted); font-size: 12px; }
@@ -296,7 +298,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     <div class="brand">TCDAT25h<small>Civilingenjör datateknik, Malmö universitet</small></div>
     <div class="refresh-row"><span class="stamp tn" id="stamp"></span><button class="btn" type="button" id="refresh">Uppdatera nu</button><a class="btn" href="https://canvas.mau.se/" target="_blank" rel="noopener">Canvas</a><a class="btn" href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Wordle</a><button class="btn" type="button" id="fact-open">Dagens fakta</button></div>
   </div>
-  <div class="gutter"><div class="refresh-msg" id="refresh-msg" role="status"></div></div>
+  <div class="gutter msgrow"><div class="refresh-msg" id="refresh-msg" role="status"></div></div>
 </header>
 <div class="crumbs">
   <div class="gutter">

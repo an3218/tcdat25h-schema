@@ -68,8 +68,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .layout { transition: grid-template-columns 0.18s ease; }
 @media (prefers-reduced-motion: reduce) { .layout { transition: none; } }
 .sh-act { display: inline-flex; align-items: baseline; gap: 10px; }
-.side-fold { font: inherit; font-size: 15px; line-height: 1; color: var(--link); background: none; border: 1px solid var(--hair); padding: 0 6px 2px; cursor: pointer; }
-.side-fold:hover { background: var(--hover); }
+/* Fold handle sitting on the edge between the panel and the schedule */
+.side-fold { position: absolute; top: 14px; right: -15px; z-index: 5; width: 28px; height: 64px; display: flex; align-items: center; justify-content: center;
+  font: inherit; font-size: 18px; font-weight: 700; line-height: 1; color: var(--link); background: var(--panel); border: 1px solid var(--rule); border-radius: 0 6px 6px 0; box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.12); cursor: pointer; padding: 0; }
+.side-fold:hover { background: var(--hover); color: var(--text); }
+.layout.collapsed .side-fold { display: none; }
 .side-first { margin: -4px 0 0; font-size: 11px; font-weight: 700; color: var(--soon-fg); background: var(--soon-bg); border: 1px solid var(--soon-bd); padding: 4px 6px; }
 .side-rail { display: none; font: inherit; width: 100%; min-height: 220px; background: var(--panel); border: 0; cursor: pointer; padding: 12px 0; flex-direction: column; align-items: center; gap: 10px; color: var(--link); }
 .side-rail:hover { background: var(--hover); }
@@ -507,9 +510,10 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <div class="layout">
   <aside class="side" id="side">
     <button class="side-toggle" type="button" id="side-toggle" aria-expanded="false" aria-controls="side-in">Visa/Filtrera <span id="side-sum">Allt visas</span></button>
+    <button class="side-fold" id="side-fold" type="button" title="Fäll ihop panelen" aria-label="Fäll ihop panelen">«</button>
     <button class="side-rail" id="side-rail" type="button" aria-expanded="false" aria-label="Visa filterpanelen"><span class="rail-txt">Visa/Filtrera »</span><span class="rail-n" id="rail-n"></span></button>
     <div class="side-in" id="side-in">
-      <div class="side-head"><b>Visa/Filtrera</b><span class="sh-act"><button type="button" id="clear">Visa allt</button><button type="button" class="side-fold" id="side-fold" title="Fäll ihop panelen" aria-label="Fäll ihop panelen">«</button></span></div>
+      <div class="side-head"><b>Visa/Filtrera</b><button type="button" id="clear">Visa allt</button></div>
       <p class="side-first" id="side-first" hidden>Välj vad du vill se. Du kan fälla ihop panelen när du är klar.</p>
       <p class="side-hint">Det du kryssar ur döljs i schemat, under Tentor och under Inlämningar. <b>Dina inställningar sparas</b> till nästa gång du besöker sidan.</p>
       <fieldset id="f-course"><legend>Kurser</legend></fieldset>

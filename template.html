@@ -145,7 +145,8 @@ tr.ev.exam td a { font-weight: 400; }
   background-image: repeating-linear-gradient(to bottom, var(--hair) 0, var(--hair) 1px, transparent 1px, transparent var(--hour)); }
 .cal .col.today { background-color: #fffdf0; }
 .blk { position: absolute; overflow: hidden; text-align: left; font: inherit; font-size: 11px; line-height: 1.25; color: var(--text);
-  background: var(--kb, var(--k0-bg)); border: 1px solid var(--kd, var(--k0-bd)); padding: 2px 4px; cursor: pointer; }
+  background: var(--kb, var(--k0-bg)); border: 1px solid var(--kd, var(--k0-bd)); padding: 2px 4px; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
 .blk:hover { filter: brightness(0.97); z-index: 2; }
 .blk .bt { color: var(--muted); }
 .blk .bc { font-weight: 700; display: block; }
@@ -156,7 +157,7 @@ tr.ev.exam td a { font-weight: 400; }
 .blk.past { opacity: 0.45; }
 .blk.now { box-shadow: 0 0 0 2px var(--yellow); z-index: 1; }
 .blk.sel { box-shadow: 0 0 0 2px var(--text); z-index: 3; }
-.dlk { font: inherit; font-size: 10px; text-align: left; line-height: 1.2; padding: 2px 4px; cursor: pointer; background: var(--bg); border: 1px dashed var(--kd, var(--k0-bd)); color: var(--text); }
+.dlk { display: block; width: 100%; font: inherit; font-size: 10px; text-align: left; line-height: 1.2; padding: 2px 4px; cursor: pointer; background: var(--bg); border: 1px dashed var(--kd, var(--k0-bd)); color: var(--text); }
 .dlk b { display: block; }
 .nowline { position: absolute; left: -1px; right: 0; height: 0; border-top: 2px solid var(--nowline); z-index: 4; pointer-events: none; }
 .nowline::before { content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--nowline); }

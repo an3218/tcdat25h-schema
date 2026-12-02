@@ -69,8 +69,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 @media (prefers-reduced-motion: reduce) { .layout { transition: none; } }
 .sh-act { display: inline-flex; align-items: baseline; gap: 10px; }
 /* Fold handle sitting on the edge between the panel and the schedule */
-.side-fold { position: absolute; top: 14px; right: -15px; z-index: 5; width: 28px; height: 64px; display: flex; align-items: center; justify-content: center;
-  font: inherit; font-size: 18px; font-weight: 700; line-height: 1; color: var(--link); background: var(--panel); border: 1px solid var(--rule); border-radius: 0 6px 6px 0; box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.12); cursor: pointer; padding: 0; }
+.side-fold { position: absolute; top: 14px; right: -11px; z-index: 5; width: 20px; height: 42px; display: flex; align-items: center; justify-content: center;
+  font: inherit; font-size: 14px; font-weight: 700; line-height: 1; color: var(--link); background: var(--panel); border: 1px solid var(--rule); border-radius: 0 5px 5px 0; box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.12); cursor: pointer; padding: 0; }
 .side-fold:hover { background: var(--hover); color: var(--text); }
 .layout.collapsed .side-fold { display: none; }
 .side-first { margin: -4px 0 0; font-size: 11px; font-weight: 700; color: var(--soon-fg); background: var(--soon-bg); border: 1px solid var(--soon-bd); padding: 4px 6px; }
@@ -81,7 +81,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 @media (min-width: 761px) {
   .layout.collapsed { grid-template-columns: 30px minmax(0, 1fr); }
   .layout.collapsed .side-in { display: none; }
-  .side-in { padding-right: 20px; }
+  .side-in { padding-right: 16px; }
   .layout.collapsed .side-rail { display: flex; position: sticky; top: 0; }
 }
 @media (max-width: 760px) { .side-fold { display: none; } .side-first { margin-top: 6px; } #side-sum::after { content: " ▾"; } .side.open #side-sum::after { content: " ▴"; } }

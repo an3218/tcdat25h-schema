@@ -156,6 +156,8 @@ def parse_ics(text: str) -> tuple[dict, list]:
 # ---------------------------------------------------------------- iCal-export
 
 SITE_URL = os.environ.get("SITE_URL", "https://an3218.github.io/tcdat25h-schema/")
+# Adressen till Wordle-topplistans Google Apps Script-webbapp (tom = topplistan döljs).
+WORDLE_API = os.environ.get("WORDLE_API", "")
 # Kurser där man väljer grupp (seminarier m.m.). Övriga kurser visar alla grupper.
 GROUP_COURSES = {"CM143A"}
 SHORT = {"CM143A": "Analys II", "CD133A": "MDI", "CD131A": "Datakom", "CM132A": "Tillämpad fysik"}
@@ -303,6 +305,7 @@ def main() -> int:
         "courses": COURSES,
         "events": events,
         "siteUrl": SITE_URL,
+        "wordleApi": WORDLE_API,
         "icsBase": ICS_BASE,
         "icsGroups": group_courses(events),
         # Svensk namnsdagslängd, "MM-DD" -> namn (källa: sholiday.faboul.se)

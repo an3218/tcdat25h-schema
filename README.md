@@ -22,3 +22,10 @@ xdg-open site/index.html
 
 Prenumerationslänken är en nyckel till schemat: lägg den aldrig i koden.
 Kursnamn läggs till i `COURSES` i `build.py` när nya kurser dyker upp.
+
+## Wordle-topplista
+
+`wordle/Code.gs` är ett Google Apps Script som sparar resultat i ett Google Kalkylark.
+Klistra in det i kalkylarkets Apps Script, byt `GROUP_CODE`, kör `setup` en gång och
+distribuera som webbapp (Kör som: jag, Åtkomst: alla). Lägg webbappens adress i
+`WORDLE_API` i `build.py`. Gruppkoden ligger bara i Apps Script, aldrig i det här repot.

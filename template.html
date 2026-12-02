@@ -205,6 +205,18 @@ tr.day .nd-inline { font-weight: 400; color: var(--muted); font-size: 12px; marg
 .how ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Wordle leaderboard */
+.wl-form { gap: 6px; }
+.wl-row { display: flex; align-items: center; gap: 8px; }
+.wl-row label { font-weight: 700; font-size: 12px; }
+.wl-row input { font: inherit; font-size: 13px; border: 1px solid #bbbbbb; padding: 3px 6px; width: 14em; max-width: 100%; }
+.wl-form textarea { font: inherit; font-size: 12px; border: 1px solid #bbbbbb; padding: 4px 6px; resize: vertical; width: 100%; }
+table.wl td { padding-block: 4px; border-bottom: 1px solid var(--hair); vertical-align: middle; }
+table.wl tr.lead td { background: var(--note); }
+table.wl td.fail { color: var(--exam); font-weight: 700; }
+table.wl td.muted { color: var(--muted); }
+table.wl .grid { white-space: pre; font-size: 7px; line-height: 1.05; letter-spacing: -1px; display: inline-block; }
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
 
 /* Narrow screens: filter column folds into a toggle, table rows reflow to time + details */
@@ -254,7 +266,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <div class="crumbs">
   <div class="gutter">
     <div><b id="count">0 pass</b> | Schema &gt; TCDAT25h</div>
-    <nav><a href="#schema">Schema</a><a href="#tentor">Tentor och inlämningar</a><a href="#kalender">Lägg in i kalendern</a></nav>
+    <nav><a href="#schema">Schema</a><a href="#tentor">Tentor och inlämningar</a><a href="#wordle">Wordle</a><a href="#kalender">Lägg in i kalendern</a></nav>
   </div>
 </div>
 
@@ -266,7 +278,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       <fieldset id="f-course"><legend>Kurs</legend></fieldset>
       <div id="f-group"></div>
       <fieldset id="f-kind"><legend>Typ</legend></fieldset>
-      <fieldset><legend>Visa</legend><label class="opt" for="f-nd"><input type="checkbox" id="f-nd" checked>Namnsdagar</label></fieldset>
+      <fieldset><legend>Visa</legend><label class="opt" for="f-nd"><input type="checkbox" id="f-nd" checked>Namnsdagar</label><label class="opt" for="f-wl"><input type="checkbox" id="f-wl" checked>Wordle-topplista</label></fieldset>
     </div>
   </aside>
 
@@ -302,6 +314,34 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         </table>
       </div>
       <p class="empty" id="empty" hidden></p>
+      </div>
+    </section>
+
+    <section id="wordle" hidden>
+      <h2>Wordle-topplista</h2>
+      <form class="subbox" id="wl-join" autocomplete="off">
+        <p>Skriv in gruppens kod för att se topplistan och skicka in resultat. Fråga i gruppen om du inte har den.</p>
+        <div class="urlrow"><label for="wl-code" class="sr">Gruppkod</label><input id="wl-code" type="text" placeholder="Gruppkod" spellcheck="false"><button class="btn" type="submit">Gå med</button></div>
+      </form>
+      <div id="wl-main" hidden>
+        <form class="subbox wl-form" id="wl-form" autocomplete="off">
+          <div class="wl-row">
+            <label for="wl-name">Namn</label>
+            <input id="wl-name" type="text" maxlength="20" placeholder="Ditt namn" spellcheck="false">
+          </div>
+          <label for="wl-share" class="sr">Wordle-resultat</label>
+          <textarea id="wl-share" rows="3" placeholder="Tryck Dela i Wordle och klistra in här, t.ex. Wordle 1 992 3/6"></textarea>
+          <div class="btns"><button class="btn" type="submit" id="wl-send">Skicka resultat</button><a class="btn plain" href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Spela Wordle</a></div>
+        </form>
+        <p class="refresh-msg" id="wl-msg" role="status"></p>
+        <div class="bar"><div class="tabs" id="wl-tabs" role="tablist" aria-label="Topplista">
+          <button type="button" role="tab" data-tab="today">Idag</button>
+          <button type="button" role="tab" data-tab="week">Veckan</button>
+          <button type="button" role="tab" data-tab="total">Totalt</button>
+        </div></div>
+        <p class="own-status" id="wl-cap"></p>
+        <div class="scroll"><table class="wl"><thead id="wl-head"></thead><tbody id="wl-body"></tbody></table></div>
+        <p class="own-status"><button class="btn plain" type="button" id="wl-leave">Byt gruppkod</button></p>
       </div>
     </section>
 
@@ -469,10 +509,10 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   const fKeyEarly = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 
-  let state = { hidden: [], hiddenKinds: [], group: {}, view: "week", nameDays: true };
+  let state = { hidden: [], hiddenKinds: [], group: {}, view: "week", nameDays: true, wordle: true };
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week", nameDays: s.nameDays !== false };
+    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week", nameDays: s.nameDays !== false, wordle: s.wordle !== false };
   } catch (_) {}
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} };
 
@@ -577,6 +617,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       fg.append(fs);
     }
 
+    document.getElementById("f-wl").checked = state.wordle;
+    document.getElementById("f-wl").closest("label").classList.toggle("off", !state.wordle);
     const ndBox = document.getElementById("f-nd");
     ndBox.checked = state.nameDays;
     ndBox.closest("label").classList.toggle("off", !state.nameDays);
@@ -994,11 +1036,163 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     try { navigator.clipboard.writeText(widgetSrc).then(done, fail); } catch (_) { fail(); }
   });
 
+  // ---------- Wordle leaderboard ----------
+  const WL_API = SITE_DATA.wordleApi || "";
+  const WL_CODE = "tcdat25h-wordle-code", WL_NAME = "tcdat25h-wordle-name";
+  const WORDLE_EPOCH = Date.UTC(2021, 5, 19);
+  const lsGet = k => { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } };
+  const lsSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (_) {} };
+  function wordleToday() {
+    const [y, m, d] = key(new Date()).split("-").map(Number);
+    return Math.round((Date.UTC(y, m - 1, d) - WORDLE_EPOCH) / 864e5);
+  }
+  function parseShare(text) {
+    const m = String(text || "").match(/Wordle\s+(\d[\d\s.,  ]*?)\s+([1-6X])\/6/i);
+    if (!m) return null;
+    const n = parseInt(m[1].replace(/\D/g, ""), 10);
+    const g = m[2].toUpperCase() === "X" ? 7 : Number(m[2]);
+    const grid = (String(text).match(/[⬛⬜\u{1F7E9}\u{1F7E8}\u{1F7E6}\u{1F7E7}]{5}/gu) || []).slice(0, 6).join("\n");
+    return Number.isFinite(n) ? { n, g, grid } : null;
+  }
+  const points = g => (g >= 1 && g <= 6 ? 7 - g : 0);
+  function aggregate(results, from, to, today) {
+    const by = new Map();
+    for (const r of results) {
+      if (r.n < from || r.n > to) continue;
+      const k = r.name.toLowerCase();
+      if (!by.has(k)) by.set(k, { name: r.name, games: 0, pts: 0, sum: 0, solved: 0, dist: [0, 0, 0, 0, 0, 0, 0], days: new Set() });
+      const p = by.get(k);
+      p.name = r.name; p.games++; p.pts += points(r.g); p.sum += r.g; p.dist[r.g - 1]++; p.days.add(r.n);
+      if (r.g <= 6) p.solved++;
+    }
+    const rows = [...by.values()].map(p => {
+      let streak = 0, d = p.days.has(today) ? today : today - 1;
+      while (p.days.has(d)) { streak++; d--; }
+      return { ...p, avg: p.sum / p.games, streak };
+    });
+    rows.sort((a, b) => b.pts - a.pts || a.avg - b.avg || b.games - a.games || a.name.localeCompare(b.name, "sv"));
+    let place = 0, prev = null;
+    rows.forEach((r, i) => { const sig = r.pts + "|" + r.avg.toFixed(3); if (sig !== prev) place = i + 1; r.place = place; prev = sig; });
+    return rows;
+  }
+
+  let wlData = null, wlTab = "today", wlBusy = false;
+  const gLabel = g => (g === 7 ? "X" : String(g)) + "/6";
+  function wlMsg(t, bad) { const m = document.getElementById("wl-msg"); m.textContent = t || ""; m.classList.toggle("bad", !!bad); }
+
+  async function wlCall(body) {
+    const r = await fetch(WL_API, { method: "POST", body: JSON.stringify({ code: lsGet(WL_CODE), ...body }) });
+    if (!r.ok) throw new Error("Topplistan svarade " + r.status + ".");
+    return r.json();
+  }
+  async function wlLoad(quiet) {
+    if (!WL_API || !lsGet(WL_CODE) || wlBusy) return;
+    wlBusy = true;
+    if (!quiet) wlMsg("Hämtar topplistan…");
+    try {
+      const d = await wlCall({ action: "list" });
+      if (!d.ok) { if (d.badCode) { lsSet(WL_CODE, ""); renderWordle(); } wlMsg(d.error || "Något gick fel.", true); return; }
+      wlData = d; if (!quiet) wlMsg(""); renderWlTable();
+    } catch (_) { if (!quiet) wlMsg("Kunde inte nå topplistan. Försök igen om en stund.", true); }
+    finally { wlBusy = false; }
+  }
+
+  function renderWlTable() {
+    const head = document.getElementById("wl-head"), body = document.getElementById("wl-body");
+    head.replaceChildren(); body.replaceChildren();
+    document.querySelectorAll("#wl-tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === wlTab)));
+    if (!wlData) { body.append(el("tr", null, el("td", { colspan: 6, class: "muted" }, "Laddar…"))); return; }
+    const today = wlData.today || wordleToday(), res = wlData.results || [];
+    const th = (...c) => head.append(el("tr", null, c.map(x => el("th", null, x))));
+    const empty = txt => body.append(el("tr", null, el("td", { colspan: 6, class: "muted" }, txt)));
+    if (wlTab === "today") {
+      document.getElementById("wl-cap").textContent = "Wordle nr " + today + ". Färst försök vinner.";
+      th("Plats", "Namn", "Försök", "");
+      const rows = res.filter(r => r.n === today).sort((a, b) => a.g - b.g || String(a.ts).localeCompare(String(b.ts)));
+      if (!rows.length) return empty("Ingen har skickat in dagens Wordle än. Bli först!");
+      let place = 0, prev = null;
+      rows.forEach((r, i) => {
+        if (r.g !== prev) place = i + 1; prev = r.g;
+        body.append(el("tr", { class: place === 1 && r.g <= 6 ? "lead" : null },
+          el("td", { class: "tn" }, place + "."), el("td", null, el("b", null, r.name)),
+          el("td", { class: "tn" + (r.g === 7 ? " fail" : "") }, gLabel(r.g)),
+          el("td", null, r.grid ? el("span", { class: "grid", "aria-hidden": "true" }, r.grid) : null)));
+      });
+      return;
+    }
+    let from = 0, cap = "Alla resultat. Poäng: 1 försök = 6 p … 6 försök = 1 p, X = 0 p.";
+    if (wlTab === "week") {
+      const [y, m, d] = key(new Date()).split("-").map(Number);
+      const dow = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
+      from = today - dow;
+      cap = "Vecka " + isoWeek(key(new Date())) + " (måndag–söndag). Poäng: 1 försök = 6 p … 6 försök = 1 p, X = 0 p.";
+    }
+    document.getElementById("wl-cap").textContent = cap;
+    const rows = aggregate(res, from, today, today);
+    th("Plats", "Namn", "Poäng", "Spelade", "Snitt", wlTab === "week" ? "Fördelning 1–6, X" : "Dagar i rad");
+    if (!rows.length) return empty(wlTab === "week" ? "Inga resultat den här veckan än." : "Inga resultat än.");
+    for (const r of rows) {
+      body.append(el("tr", { class: r.place === 1 ? "lead" : null },
+        el("td", { class: "tn" }, r.place + "."), el("td", null, el("b", null, r.name)),
+        el("td", { class: "tn" }, el("b", null, r.pts)), el("td", { class: "tn" }, r.games),
+        el("td", { class: "tn" }, r.avg.toFixed(2).replace(".", ",")),
+        el("td", { class: "tn" }, wlTab === "week" ? r.dist.map((c, i) => c ? (i === 6 ? "X" : i + 1) + "×" + c : null).filter(Boolean).join("  ") : String(r.streak))));
+    }
+  }
+
+  function renderWordle() {
+    const sec = document.getElementById("wordle");
+    sec.hidden = !WL_API || !state.wordle;
+    if (sec.hidden) return;
+    const joined = !!lsGet(WL_CODE);
+    document.getElementById("wl-join").hidden = joined;
+    document.getElementById("wl-main").hidden = !joined;
+    if (joined) {
+      const nm = document.getElementById("wl-name");
+      if (document.activeElement !== nm) nm.value = lsGet(WL_NAME);
+      renderWlTable();
+    }
+  }
+
+  document.getElementById("wl-join").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const code = document.getElementById("wl-code").value.trim();
+    if (!code) return;
+    lsSet(WL_CODE, code);
+    renderWordle();
+    await wlLoad(false);
+  });
+  document.getElementById("wl-leave").addEventListener("click", () => { lsSet(WL_CODE, ""); wlData = null; wlMsg(""); renderWordle(); });
+  document.querySelectorAll("#wl-tabs button").forEach(b => b.addEventListener("click", () => { wlTab = b.dataset.tab; renderWlTable(); }));
+  document.getElementById("wl-form").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const name = document.getElementById("wl-name").value.replace(/\s+/g, " ").trim();
+    const share = document.getElementById("wl-share").value;
+    if (!name) return wlMsg("Skriv ditt namn först.", true);
+    if (!/^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,19}$/u.test(name)) return wlMsg("Namnet får bara innehålla bokstäver, siffror, mellanslag, punkt och bindestreck (max 20 tecken).", true);
+    const p = parseShare(share);
+    if (!p) return wlMsg("Hittade inget Wordle-resultat. Tryck Dela i Wordle och klistra in hela texten.", true);
+    const today = wordleToday();
+    if (p.n > today || p.n < today - 1) return wlMsg("Det där är Wordle nr " + p.n + ", men dagens är nr " + today + ".", true);
+    lsSet(WL_NAME, name);
+    const btn = document.getElementById("wl-send"); btn.disabled = true;
+    wlMsg("Skickar…");
+    try {
+      const d = await wlCall({ action: "submit", name, n: p.n, g: p.g, grid: p.grid });
+      if (d.results) wlData = d;
+      if (d.ok) { document.getElementById("wl-share").value = ""; wlTab = "today"; wlMsg("Sparat: " + name + ", " + gLabel(p.g) + " på Wordle nr " + p.n + "."); }
+      else { if (d.badCode) { lsSet(WL_CODE, ""); renderWordle(); } wlMsg(d.error || "Något gick fel.", true); }
+      renderWlTable();
+    } catch (_) { wlMsg("Kunde inte skicka. Kontrollera nätet och försök igen.", true); }
+    finally { btn.disabled = false; }
+  });
+  document.getElementById("f-wl").addEventListener("change", ev => { state.wordle = ev.target.checked; save(); renderWordle(); if (state.wordle) wlLoad(true); });
+
   function renderAll() { renderFilters(); renderLive(); renderIcs(); }
 
   document.getElementById("f-nd").addEventListener("change", ev => { state.nameDays = ev.target.checked; save(); renderAll(); });
   document.getElementById("clear").addEventListener("click", () => {
-    state = { hidden: [], hiddenKinds: [], group: {}, view: state.view, nameDays: state.nameDays }; save(); renderAll();
+    state = { hidden: [], hiddenKinds: [], group: {}, view: state.view, nameDays: state.nameDays, wordle: state.wordle }; save(); renderAll();
   });
   const side = document.getElementById("side"), tog = document.getElementById("side-toggle");
   tog.addEventListener("click", () => {
@@ -1022,6 +1216,9 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   setView(state.view === "list" ? "list" : "week");
   renderAll();
+  renderWordle();
+  wlLoad(true);
+  setInterval(() => { if (!document.hidden && state.wordle) wlLoad(true); }, 2 * 60e3);
   renderOwn();
   if (normalizeOwn(ownGet())) refresh(true).then(() => { if (source !== "own") setMsg("Kunde inte hämta med din länk. Visar klassens schema.", true); });
   setInterval(renderLive, 60000);

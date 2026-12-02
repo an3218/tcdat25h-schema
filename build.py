@@ -270,6 +270,32 @@ def write_ics_files(events: list, outdir: Path, stamp: str) -> list:
     return names
 
 
+def merge_exports(live: list) -> list:
+    """Fyller på med manuellt exporterade TimeEdit-filer i extra/*.ics.
+
+    Prenumerationen gäller alltid: exporterade pass används bara för dagar EFTER
+    prenumerationens sista pass. När prenumerationen rullar fram tar den över av sig själv,
+    så flyttade eller inställda pass rättas automatiskt.
+    """
+    files = sorted((HERE / "extra").glob("*.ics"))
+    if not files:
+        return live
+    day = lambda iso: datetime.fromisoformat(iso).astimezone(TZ).date()
+    cutoff = max((day(e["start"]) for e in live), default=datetime.now(TZ).date())
+    uids = {e["uid"] for e in live}
+    added = 0
+    for f in files:
+        _, extra = parse_ics(f.read_text(encoding="utf-8"))
+        for e in extra:
+            if e["uid"] in uids or day(e["start"]) <= cutoff:
+                continue
+            live.append(e)
+            uids.add(e["uid"])
+            added += 1
+    print(f"Export: {added} pass efter {cutoff} lagda till från {', '.join(f.name for f in files)}")
+    return live
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ics", help="läs en lokal .ics-fil i stället för att hämta")
@@ -293,6 +319,7 @@ def main() -> int:
         return 1
 
     cal, events = parse_ics(text)
+    events = merge_exports(events)
     # Behåll allt från början av dagens datum och framåt.
     today = datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0)
     events = [e for e in events if datetime.fromisoformat(e["end"]) >= today]

@@ -1,0 +1,657 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+METHOD:PUBLISH
+X-WR-CALNAME:TimeEdit-TCDAT-HT2025-58
+ 817\, Civilingenjör: Datat...-2026
+ 1202
+X-WR-CALDESC:Date limit -
+X-PUBLISHED-TTL:PT20M
+CALSCALE:GREGORIAN
+PRODID:-//TimeEdit\\\, //TimeEdit//EN
+BEGIN:VEVENT
+DTSTART:20261203T071500Z
+DTEND:20261203T100000Z
+UID:105769-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/wEQKqrAP
+SUMMARY:Program: TCDAT-HT2025-58817\, Grupp: CD133
+ A-HT2026-TS042-2\, Lärare: Mareike Glöss\, Work
+ shop
+LOCATION:Momenttext: Figma \nid: AS:U212. Lokaltyp: Lärosal. Byggna
+ d: Allmänna sjukhuset. 2. Mazemap: https://link.mazemap.com/wEQK
+ qrAP
+DESCRIPTION:ID 105769
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261203T141500Z
+DTEND:20261203T160000Z
+UID:73255-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/o6xuW9nn
+SUMMARY:Program: NZNTC-HT2026-68810\, Program: TCDAT-HT2025-58817
+ \, Program: THBYBBTAR-HT2026-68809\, Program: THDTB-HT2025-588
+ 02\, Program: THMMA-HT2026-68814\, Program: THPDA-HT2026-68818
+ \, Kurs: MA203A-HT2026-TS044\, Kurs: MA030C-HT2026-TS095\, Kur
+ s: MA203A-HT2026-68077\, Kurs: CM143A-HT2026-TS107\, Lärare: A
+ nna Råbe\, Lärare: Robert Jonsson\, Lärare: Daniel Lundmark\, 
+ Matematikverkstad
+LOCATION:id: NI:A0311. Lokaltyp: Lärosal. Byggnad: Niagara. 3. Maz
+ emap: https://link.mazemap.com/o6xuW9nn \nid: NI:A0507. Lokalty
+ p: Lärosal. Byggnad: Niagara. 5. Tillgänglighet: Höj och sänkba
+ rt skrivbord till en student. Mazemap: https://link.mazemap.com
+ /OiBhIWo9
+DESCRIPTION:ID 73255
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261204T071500Z
+DTEND:20261204T100000Z
+UID:105768-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/Z8S8xiqu
+SUMMARY:Program: TCDAT-HT2025-58817\, Grupp: CD133
+ A-HT2026-TS042-1\, Lärare: Mareike Glöss\, Work
+ shop
+LOCATION:Momenttext: Figma \nid: OR:F312. Lokaltyp: Lärosal. B
+ yggnad: Orkanen. 3. Mazemap: https://link.mazemap.com/Z8S8x
+ iqu
+DESCRIPTION:ID 105768
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261204T121500Z
+DTEND:20261204T140000Z
+UID:100856-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/OiBhIWo9
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143
+ A-HT2026-TS107\, Lärare: Per Jönsson\, Föreläs
+ ning
+LOCATION:id: NI:A0507. Lokaltyp: Lärosal. Byggnad: Niag
+ ara. 5. Tillgänglighet: Höj och sänkbart skrivbord t
+ ill en student. Mazemap: https://link.mazemap.com/Oi
+ BhIWo9
+DESCRIPTION:ID 100856
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261204T141500Z
+DTEND:20261204T160000Z
+UID:100857-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/OiBhIWo9
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143A-HT2026-
+ TS107\, Lärare: Jörgen Ekman\, Lärare: Per Jönsson\, Öv
+ ning
+LOCATION:id: NI:A0507. Lokaltyp: Lärosal. Byggnad: Niag
+ ara. 5. Tillgänglighet: Höj och sänkbart skrivbord t
+ ill en student. Mazemap: https://link.mazemap.com/Oi
+ BhIWo9
+DESCRIPTION:ID 100857
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261207T071500Z
+DTEND:20261207T090000Z
+UID:100858-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/WIn4pxBj
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143
+ A-HT2026-TS107\, Lärare: Per Jönsson\, Föreläs
+ ning
+LOCATION:id: NI:B0308. Lokaltyp: Lärosal. Byggnad: N
+ iagara. 3. Mazemap: https://link.mazemap.com/WIn4
+ pxBj
+DESCRIPTION:ID 100858
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261207T091500Z
+DTEND:20261207T110000Z
+UID:100859-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/WIn4pxBj
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143A-HT2026-
+ TS107\, Lärare: Jörgen Ekman\, Lärare: Per Jönsson\, Öv
+ ning
+LOCATION:id: NI:B0308. Lokaltyp: Lärosal. Byggnad: N
+ iagara. 3. Mazemap: https://link.mazemap.com/WIn4
+ pxBj
+DESCRIPTION:ID 100859
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261208T071500Z
+DTEND:20261208T090000Z
+UID:100860-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/OiBhIWo9
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143
+ A-HT2026-TS107\, Lärare: Per Jönsson\, Föreläs
+ ning
+LOCATION:id: NI:A0507. Lokaltyp: Lärosal. Byggnad: Niag
+ ara. 5. Tillgänglighet: Höj och sänkbart skrivbord t
+ ill en student. Mazemap: https://link.mazemap.com/Oi
+ BhIWo9
+DESCRIPTION:ID 100860
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261209T101500Z
+DTEND:20261209T110000Z
+UID:100861-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM1
+ 43A-HT2026-TS107\, Lärare: Jörgen Ekman\, Lä
+ rare: Yuanji Cheng\, Lärare: Per Jönsson\, I
+ nlämning
+LOCATION:Momenttext: Online Quiz 3 Inlämning 12:
+ 00 \nid: Digital. Lokaltyp: Digital. Byggnad:
+  All
+DESCRIPTION:ID 100861
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261210T071500Z
+DTEND:20261210T090000Z
+UID:100864-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/OiBhIWo9
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143
+ A-HT2026-TS107\, Lärare: Per Jönsson\, Föreläs
+ ning
+LOCATION:id: NI:A0507. Lokaltyp: Lärosal. Byggnad: Niag
+ ara. 5. Tillgänglighet: Höj och sänkbart skrivbord t
+ ill en student. Mazemap: https://link.mazemap.com/Oi
+ BhIWo9
+DESCRIPTION:ID 100864
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261210T091500Z
+DTEND:20261210T110000Z
+UID:100865-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/In5b0vbh
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143A-HT2026-
+ TS107\, Lärare: Jörgen Ekman\, Lärare: Per Jönsson\, Öv
+ ning
+LOCATION:id: NI:A0607. Lokaltyp: Lärosal. Byggnad: N
+ iagara. 6. Mazemap: https://link.mazemap.com/In5b
+ 0vbh
+DESCRIPTION:ID 100865
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261211T071500Z
+DTEND:20261211T121500Z
+UID:79668-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://student.mau.se/mina-studier/tentamen/
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM132A-HT2026-
+ TS041\, Lärare: Rickard du Rietz\, Lärare: Jörgen Ekman
+ \, Lärare: Anders Ive\, Salstentamen med anmälan via La
+ dok. Anmäl dig här!: https://student.mau.se/mina-studie
+ r/tentamen/\, 2601 Skriftlig tentamen\, Papperstentamen
+ \, Omtentamen 1
+LOCATION:Momenttext: Omtentamen 1 \nid: KR:Tent
+ amen 1-6. Lokaltyp: Tentasal. Byggnad: Krane
+ n. 2
+DESCRIPTION:ID 79668
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261211T121500Z
+DTEND:20261211T160000Z
+UID:100885-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/FjZdcbtp
+SUMMARY:Program: TCDAT-HT2025-58817\, Grupp: CM143A-
+ HT2026-TS107-1\, Grupp: CM143A-HT2026-TS107-2\, L
+ ärare: Jörgen Ekman\, Lärare: Per Jönsson\, Redov
+ isning
+LOCATION:Momenttext: Datorlaboration 1 \nid: OR:C402. Lokaltyp: Läro
+ sal. Byggnad: Orkanen. 4. Mazemap: https://link.mazemap.com/FjZdc
+ btp
+DESCRIPTION:ID 100885
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261212T221500Z
+DTEND:20261212T230000Z
+UID:105783-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CD133
+ A-HT2026-TS042\, Lärare: Mareike Glöss\, Inläm
+ ning
+LOCATION:Momenttext: Individuell inlämning 2
+  \nid: Canvas. Lokaltyp: Canvas. Byggnad:
+  All
+DESCRIPTION:ID 105783
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261214T071500Z
+DTEND:20261214T121500Z
+UID:79606-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://student.mau.se/mina-studier/tentamen/
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CD131A-HT2026-TS040
+ \, Lärare: Anders Ive\, Salstentamen med anmälan via Ladok. 
+ Anmäl dig här!: https://student.mau.se/mina-studier/tentamen
+ /\, 2602 Muntlig och/eller skriftlig tentamen\, Digitamen\, 
+ Omtentamen 1
+LOCATION:Momenttext: Omtentamen 1 Datakommunikation CD131A \
+ nid: KR:Tentamen 1-6. Lokaltyp: Tentasal. Byggnad: Kranen
+ . 2
+DESCRIPTION:ID 79606
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261214T121500Z
+DTEND:20261214T140000Z
+UID:100866-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/OiBhIWo9
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143
+ A-HT2026-TS107\, Lärare: Per Jönsson\, Föreläs
+ ning
+LOCATION:id: NI:A0507. Lokaltyp: Lärosal. Byggnad: Niag
+ ara. 5. Tillgänglighet: Höj och sänkbart skrivbord t
+ ill en student. Mazemap: https://link.mazemap.com/Oi
+ BhIWo9
+DESCRIPTION:ID 100866
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261214T141500Z
+DTEND:20261214T160000Z
+UID:100867-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/OiBhIWo9
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143A-HT2026-
+ TS107\, Lärare: Jörgen Ekman\, Lärare: Per Jönsson\, Öv
+ ning
+LOCATION:id: NI:A0507. Lokaltyp: Lärosal. Byggnad: Niag
+ ara. 5. Tillgänglighet: Höj och sänkbart skrivbord t
+ ill en student. Mazemap: https://link.mazemap.com/Oi
+ BhIWo9
+DESCRIPTION:ID 100867
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261215T071500Z
+DTEND:20261215T100000Z
+UID:105771-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/MbrxhvTG
+SUMMARY:Program: TCDAT-HT2025-58817\, Grupp: CD13
+ 3A-HT2026-TS042-1\, Lärare: Mareike Glöss\, Öv
+ ning
+LOCATION:Momenttext: Workshop: Survey \nid: NI:A0513. Lokaltyp: Läro
+ sal. Byggnad: Niagara. 5. Mazemap: https://link.mazemap.com/Mbrxh
+ vTG
+DESCRIPTION:ID 105771
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261215T121500Z
+DTEND:20261215T140000Z
+UID:100871-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/93wk0HcL
+SUMMARY:Program: TCDAT-HT2025-58817\, Grupp: CM143
+ A-HT2026-TS107-2\, Lärare: Per Jönsson\, Semina
+ rium
+LOCATION:id: OR:C377. Lokaltyp: Lärosal. Byggnad: Or
+ kanen. 3. Mazemap: https://link.mazemap.com/93wk0
+ HcL
+DESCRIPTION:ID 100871
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261215T121500Z
+DTEND:20261215T140000Z
+UID:100872-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/MbRqyR7F
+SUMMARY:Program: TCDAT-HT2025-58817\, Grupp: CM143A
+ -HT2026-TS107-1\, Lärare: Jörgen Ekman\, Seminar
+ ium
+LOCATION:id: OR:E477. Lokaltyp: Lärosal. Byggnad: Or
+ kanen. 4. Mazemap: https://link.mazemap.com/MbRqy
+ R7F
+DESCRIPTION:ID 100872
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261215T141500Z
+DTEND:20261215T160000Z
+UID:100874-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/OiBhIWo9
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143
+ A-HT2026-TS107\, Lärare: Per Jönsson\, Föreläs
+ ning
+LOCATION:id: NI:A0507. Lokaltyp: Lärosal. Byggnad: Niag
+ ara. 5. Tillgänglighet: Höj och sänkbart skrivbord t
+ ill en student. Mazemap: https://link.mazemap.com/Oi
+ BhIWo9
+DESCRIPTION:ID 100874
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261216T071500Z
+DTEND:20261216T090000Z
+UID:105773-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/gMPfYlaD
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CD133A
+ -HT2026-TS042\, Lärare: Mareike Glöss\, Föreläs
+ ning
+LOCATION:Momenttext: Kvantitativ analys \nid: NI:A0606. Lokaltyp: Lär
+ osal. Byggnad: Niagara. 6. Mazemap: https://link.mazemap.com/gMPfY
+ laD
+DESCRIPTION:ID 105773
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261216T091500Z
+DTEND:20261216T120000Z
+UID:105774-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/fsG7eHnY
+SUMMARY:Program: TCDAT-HT2025-58817\,
+  Grupp: CD133A-HT2026-TS042-1\, Öv
+ ning
+LOCATION:Momenttext: Kvantitativ analys \nid: OR:F409. Lokaltyp: 
+ Lärosal. Byggnad: Orkanen. 4. Tillgänglighet: Höj och sänkbart
+  skrivbord till en student. Mazemap: https://link.mazemap.com/
+ fsG7eHnY
+DESCRIPTION:ID 105774
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261216T131500Z
+DTEND:20261216T160000Z
+UID:105775-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/n97CWFgj
+SUMMARY:Program: TCDAT-HT2025-58817\, Grupp: CD13
+ 3A-HT2026-TS042-2\, Lärare: Mareike Glöss\, Öv
+ ning
+LOCATION:Momenttext: Kvantitativ analys \nid: OR:E239. Lokaltyp: Lär
+ osal. Byggnad: Orkanen. 2. Mazemap: https://link.mazemap.com/n97C
+ WFgj
+DESCRIPTION:ID 105775
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261217T071500Z
+DTEND:20261217T090000Z
+UID:100876-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/WIn4pxBj
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143
+ A-HT2026-TS107\, Lärare: Per Jönsson\, Föreläs
+ ning
+LOCATION:id: NI:B0308. Lokaltyp: Lärosal. Byggnad: N
+ iagara. 3. Mazemap: https://link.mazemap.com/WIn4
+ pxBj
+DESCRIPTION:ID 100876
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261217T091500Z
+DTEND:20261217T110000Z
+UID:100877-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/gMPfYlaD
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143A-HT2026-
+ TS107\, Lärare: Jörgen Ekman\, Lärare: Per Jönsson\, Öv
+ ning
+LOCATION:id: NI:A0606. Lokaltyp: Lärosal. Byggnad: N
+ iagara. 6. Mazemap: https://link.mazemap.com/gMPf
+ YlaD
+DESCRIPTION:ID 100877
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261217T141500Z
+DTEND:20261217T160000Z
+UID:73271-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/qNSmqJ7E
+SUMMARY:Program: NZNTC-HT2026-68810\, Program: TCDAT-HT2025-58817
+ \, Program: THBYBBTAR-HT2026-68809\, Program: THDTB-HT2025-588
+ 02\, Program: THMMA-HT2026-68814\, Program: THPDA-HT2026-68818
+ \, Kurs: MA203A-HT2026-TS044\, Kurs: MA030C-HT2026-TS095\, Kur
+ s: MA203A-HT2026-68077\, Kurs: CM143A-HT2026-TS107\, Lärare: A
+ nna Råbe\, Lärare: Robert Jonsson\, Lärare: Daniel Lundmark\, 
+ Matematikverkstad
+LOCATION:id: NI:A0307. Lokaltyp: Lärosal. Byggnad: Niagara. 
+ 3. Mazemap: https://link.mazemap.com/qNSmqJ7E \nid: NI:A0
+ 406. Lokaltyp: Lärosal. Byggnad: Niagara. 4. Tillgängligh
+ et: Höj och sänkbart skrivbord till en student. Mazemap: 
+ https://link.mazemap.com/VSilTwCs \nid: NI:A0506. Lokalty
+ p: Lärosal. Byggnad: Niagara. 5. Mazemap: https://link.ma
+ zemap.com/R8CmeBQe
+DESCRIPTION:ID 73271
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261218T071500Z
+DTEND:20261218T090000Z
+UID:105776-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/R8CmeBQe
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CD133A
+ -HT2026-TS042\, Lärare: Mareike Glöss\, Föreläs
+ ning
+LOCATION:Momenttext: Extra Föreläsning \nid: 
+ NI:A0506. Lokaltyp: Lärosal. Byggnad: Niag
+ ara. 5. Mazemap: https://link.mazemap.com/
+ R8CmeBQe
+DESCRIPTION:ID 105776
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261221T071500Z
+DTEND:20261221T090000Z
+UID:100878-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/OiBhIWo9
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143A-HT2026-
+ TS107\, Lärare: Jörgen Ekman\, Lärare: Per Jönsson\, Öv
+ ning
+LOCATION:id: NI:A0507. Lokaltyp: Lärosal. Byggnad: Niag
+ ara. 5. Tillgänglighet: Höj och sänkbart skrivbord t
+ ill en student. Mazemap: https://link.mazemap.com/Oi
+ BhIWo9
+DESCRIPTION:ID 100878
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261222T121500Z
+DTEND:20261222T140000Z
+UID:100880-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/OiBhIWo9
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143
+ A-HT2026-TS107\, Lärare: Per Jönsson\, Föreläs
+ ning
+LOCATION:id: NI:A0507. Lokaltyp: Lärosal. Byggnad: Niag
+ ara. 5. Tillgänglighet: Höj och sänkbart skrivbord t
+ ill en student. Mazemap: https://link.mazemap.com/Oi
+ BhIWo9
+DESCRIPTION:ID 100880
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261223T101500Z
+DTEND:20261223T110000Z
+UID:100881-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM1
+ 43A-HT2026-TS107\, Lärare: Jörgen Ekman\, Lä
+ rare: Yuanji Cheng\, Lärare: Per Jönsson\, I
+ nlämning
+LOCATION:Momenttext: Online Quiz 4 Inlämning 12:
+ 00 \nid: Digital. Lokaltyp: Digital. Byggnad:
+  All
+DESCRIPTION:ID 100881
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20270107T071500Z
+DTEND:20270107T090000Z
+UID:100869-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/93wk0HcL
+SUMMARY:Program: TCDAT-HT2025-58817\, Grupp: CM143
+ A-HT2026-TS107-1\, Lärare: Per Jönsson\, Semina
+ rium
+LOCATION:id: OR:C377. Lokaltyp: Lärosal. Byggnad: Or
+ kanen. 3. Mazemap: https://link.mazemap.com/93wk0
+ HcL
+DESCRIPTION:ID 100869
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20270107T071500Z
+DTEND:20270107T090000Z
+UID:100870-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/MbRqyR7F
+SUMMARY:Program: TCDAT-HT2025-58817\, Grupp: CM143A
+ -HT2026-TS107-2\, Lärare: Jörgen Ekman\, Seminar
+ ium
+LOCATION:id: OR:E477. Lokaltyp: Lärosal. Byggnad: Or
+ kanen. 4. Mazemap: https://link.mazemap.com/MbRqy
+ R7F
+DESCRIPTION:ID 100870
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20270107T121500Z
+DTEND:20270107T140000Z
+UID:100875-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/OiBhIWo9
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143
+ A-HT2026-TS107\, Lärare: Per Jönsson\, Föreläs
+ ning
+LOCATION:Momenttext: Repetition \nid: NI:A0507. Lokaltyp: Läros
+ al. Byggnad: Niagara. 5. Tillgänglighet: Höj och sänkbart sk
+ rivbord till en student. Mazemap: https://link.mazemap.com/O
+ iBhIWo9
+DESCRIPTION:ID 100875
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20270107T221500Z
+DTEND:20270107T230000Z
+UID:105778-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CD133
+ A-HT2026-TS042\, Lärare: Mareike Glöss\, Inläm
+ ning
+LOCATION:Momenttext: Inlämning projekt rappor
+ t \nid: Canvas. Lokaltyp: Canvas. Byggnad:
+  All
+DESCRIPTION:ID 105778
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20270108T071500Z
+DTEND:20270108T090000Z
+UID:105780-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/R8CmeBQe
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CD133A-HT202
+ 6-TS042\, Lärare: Mareike Glöss\, Examinerande semina
+ rium
+LOCATION:Momenttext: Slutpresentation \nid: NI:A0506. Lokaltyp: Läro
+ sal. Byggnad: Niagara. 5. Mazemap: https://link.mazemap.com/R8Cme
+ BQe
+DESCRIPTION:ID 105780
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20270108T121500Z
+DTEND:20270108T160000Z
+UID:100882-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/gMPfYlaD
+SUMMARY:Program: TCDAT-HT2025-58817\, Grupp: CM143A-
+ HT2026-TS107-1\, Grupp: CM143A-HT2026-TS107-2\, L
+ ärare: Jörgen Ekman\, Lärare: Per Jönsson\, Redov
+ isning
+LOCATION:Momenttext: Datorlaboration 2 \nid: NI:A0606. Lokaltyp: Lär
+ osal. Byggnad: Niagara. 6. Mazemap: https://link.mazemap.com/gMPf
+ YlaD
+DESCRIPTION:ID 100882
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20270111T091500Z
+DTEND:20270111T110000Z
+UID:100879-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/VtGj4eQM
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143A-HT2026-
+ TS107\, Lärare: Jörgen Ekman\, Lärare: Per Jönsson\, Öv
+ ning
+LOCATION:id: NI:C0319. Lokaltyp: Lärosal. Byggnad: N
+ iagara. 3. Mazemap: https://link.mazemap.com/VtGj
+ 4eQM
+DESCRIPTION:ID 100879
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20270112T071500Z
+DTEND:20270112T090000Z
+UID:105781-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://link.mazemap.com/gMPfYlaD
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CD133A-HT202
+ 6-TS042\, Lärare: Mareike Glöss\, Examinerande semina
+ rium
+LOCATION:Momenttext: Slutpresentation \nid: NI:A0606. Lokaltyp: Läro
+ sal. Byggnad: Niagara. 6. Mazemap: https://link.mazemap.com/gMPfY
+ laD
+DESCRIPTION:ID 105781
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20270113T131500Z
+DTEND:20270113T171500Z
+UID:74592-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://student.mau.se/mina-studier/tentamen/
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CD133A-HT2026-T
+ S042\, Lärare: Mareike Glöss\, Salstentamen med anmälan 
+ via Ladok. Anmäl dig här!: https://student.mau.se/mina-s
+ tudier/tentamen/\, 2602 Skriftlig tentamen\, Digitamen\,
+  Ordinarie
+LOCATION:id: KR:Tentamen 1-6. Lokaltyp: Tentasal. Byggnad: Kranen. 2
+DESCRIPTION:ID 74592
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20270114T131500Z
+DTEND:20270114T181500Z
+UID:75236-2024543038-0@timeedit.com
+DTSTAMP:20261202T170306Z
+LAST-MODIFIED:20261202T170306Z
+URL:https://student.mau.se/mina-studier/tentamen/
+SUMMARY:Program: TCDAT-HT2025-58817\, Kurs: CM143A-HT2026-TS107\, 
+ Lärare: Jörgen Ekman\, Lärare: Per Jönsson\, Salstentamen med a
+ nmälan via Ladok. Anmäl dig här!: https://student.mau.se/mina-s
+ tudier/tentamen/\, 2702 Skriftlig tentamen\, Papperstentamen\, 
+ Ordinarie
+LOCATION:id: KR:Tentamen 1-6. Lokaltyp: Tentasal. Byggnad: Kranen. 2
+DESCRIPTION:ID 75236
+END:VEVENT
+END:VCALENDAR

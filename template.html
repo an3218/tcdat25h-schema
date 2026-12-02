@@ -80,7 +80,7 @@ legend { font-weight: 700; font-size: 12px; padding: 0; margin-bottom: 4px; }
 .side-hint b { color: var(--text); }
 .cgroup { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
 .opt.ghead { color: var(--text); font-weight: 700; font-size: 12px; }
-.opt.sub { padding-left: 18px; }
+.opt.subopt { padding-left: 18px; }
 .opt.off { color: var(--muted); }
 .radios { display: flex; flex-wrap: wrap; gap: 2px 10px; padding-left: 2px; }
 .radios label { color: var(--link); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
@@ -847,7 +847,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         state.hiddenKinds = box.checked ? state.hiddenKinds.filter(k => k !== it.key) : [...state.hiddenKinds, it.key];
         save(); renderAll();
       });
-      wrap.append(el("label", { class: "opt sub" + (on ? "" : " off"), for: fid }, box, it.label, el("span", { class: "n" }, it.n)));
+      wrap.append(el("label", { class: "opt subopt" + (on ? "" : " off"), for: fid }, box, it.label, el("span", { class: "n" }, it.n)));
     }
     container.append(wrap);
   }
@@ -895,7 +895,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
           state.hidden = box.checked ? state.hidden.filter(x => x !== c) : [...state.hidden, c];
           save(); renderAll();
         });
-        wrap.append(el("label", { class: "opt sub" + (on ? "" : " off"), for: id }, box, courseLabel(c), el("span", { class: "n" }, n)));
+        wrap.append(el("label", { class: "opt subopt" + (on ? "" : " off"), for: id }, box, courseLabel(c), el("span", { class: "n" }, n)));
       }
       fc.append(wrap);
     }

@@ -816,10 +816,10 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   const fKeyEarly = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 
-  let state = { hidden: [], hiddenKinds: [], group: {}, view: "week", nameDays: true, wordle: true, themes: true, facts: true };
+  let state = { hidden: [], hiddenKinds: [], group: {}, view: "week", nameDays: true, wordle: true, themes: true, factsPref: null };
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week", nameDays: s.nameDays !== false, wordle: s.wordle !== false, themes: s.themes !== false, facts: s.facts !== false };
+    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week", nameDays: s.nameDays !== false, wordle: s.wordle !== false, themes: s.themes !== false, factsPref: typeof s.factsPref === "boolean" ? s.factsPref : null };
   } catch (_) {}
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} };
   // Older saves hid all deadlines as "Inlämning"; map that to the new sub-categories.
@@ -998,8 +998,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       fg.append(fs);
     }
 
-    document.getElementById("f-fact").checked = state.facts;
-    document.getElementById("f-fact").closest("label").classList.toggle("off", !state.facts);
+    document.getElementById("f-fact").checked = factsOn();
+    document.getElementById("f-fact").closest("label").classList.toggle("off", !factsOn());
     document.getElementById("f-hol").checked = state.themes;
     document.getElementById("f-hol").closest("label").classList.toggle("off", !state.themes);
     document.getElementById("f-wl").checked = state.wordle;
@@ -1589,6 +1589,9 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         el("a", { href: "https://" + f.lang + ".wikipedia.org/wiki/" + (f.lang === "sv" ? d + "_" + MONTHS_SV[m - 1] : ["January","February","March","April","May","June","July","August","September","October","November","December"][m - 1] + "_" + d), target: "_blank", rel: "noopener" }, "Allt som hänt " + d + " " + MONTHS_SV[m - 1])),
       el("div", { class: "fact-src" }, "Källa: " + (f.lang === "sv" ? "svenska" : "engelska") + " Wikipedia · " + ((factIdx % facts.length) + 1) + " av " + facts.length));
   }
+  // Default: shown on computers, hidden on phones (space is tight). A choice in Visa/Filtrera overrides it.
+  const isPhone = () => !!(window.matchMedia && matchMedia("(max-width: 760px)").matches);
+  const factsOn = () => typeof state.factsPref === "boolean" ? state.factsPref : !isPhone();
   let factLoading = null;
   function ensureFacts() {
     const k = key(new Date());
@@ -1605,7 +1608,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   // One-line "fact of the day" under the header; the button opens the full popup.
   function renderFactLine() {
     const box = document.getElementById("factline");
-    if (!state.facts) { box.hidden = true; return; }
+    if (!factsOn()) { box.hidden = true; return; }
     if (!facts || !facts.length) { box.hidden = true; return; }
     const f = facts[0];
     const ago = Number(key(new Date()).slice(0, 4)) - f.year;
@@ -1624,7 +1627,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   async function refreshFactLine() { await ensureFacts(); renderFactLine(); }
   document.getElementById("fl-text").addEventListener("click", openFact);
-  document.getElementById("f-fact").addEventListener("change", ev => { state.facts = ev.target.checked; save(); renderFactLine(); });
+  document.getElementById("f-fact").addEventListener("change", ev => { state.factsPref = ev.target.checked; save(); renderFactLine(); ev.target.closest("label").classList.toggle("off", !ev.target.checked); });
   const closeFact = () => { const dlg = document.getElementById("fact"); if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
   document.getElementById("fact-open").addEventListener("click", openFact);
   document.getElementById("fact-next").addEventListener("click", () => { if (facts && facts.length) { factIdx++; renderFact(); } });
@@ -1817,7 +1820,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
   document.getElementById("f-nd").addEventListener("change", ev => { state.nameDays = ev.target.checked; save(); renderAll(); });
   document.getElementById("clear").addEventListener("click", () => {
-    state = { hidden: [], hiddenKinds: [], group: {}, view: state.view, nameDays: state.nameDays, wordle: state.wordle, themes: state.themes, facts: state.facts }; save(); renderAll();
+    state = { hidden: [], hiddenKinds: [], group: {}, view: state.view, nameDays: state.nameDays, wordle: state.wordle, themes: state.themes, factsPref: state.factsPref }; save(); renderAll();
   });
   const side = document.getElementById("side"), tog = document.getElementById("side-toggle");
   tog.addEventListener("click", () => {

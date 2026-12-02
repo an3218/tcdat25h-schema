@@ -309,7 +309,7 @@ dialog#fact::backdrop { background: rgba(0, 0, 0, 0.35); }
 table.anm td { padding-block: 5px; border-bottom: 1px solid var(--hair); vertical-align: middle; }
 table.anm td.when, table.anm td.period { white-space: nowrap; }
 table.anm td.when b { display: block; }
-.pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border: 1px solid var(--hair); color: var(--muted); white-space: nowrap; }
+.pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border: 1px solid var(--hair); color: var(--muted); }
 .pill.open { background: var(--ok-bg); color: var(--ok-fg); border-color: transparent; }
 .pill.urgent { background: var(--warn-bg); color: var(--exam); border-color: var(--exam); }
 .pill.closed { text-decoration: line-through; }
@@ -1550,7 +1550,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       if (today < open) { const n = diff(today, open); pill = el("span", { class: "pill" }, "Öppnar om " + n + (n === 1 ? " dag" : " dagar")); }
       else if (today <= close) {
         const n = diff(today, close);
-        const txt = n === 0 ? "Öppen – stänger idag" : "Öppen – stänger om " + n + (n === 1 ? " dag" : " dagar");
+        const txt = n === 0 ? "Öppen · sista dagen" : "Öppen · " + n + (n === 1 ? " dag kvar" : " dagar kvar");
         pill = el("span", { class: "pill " + (n <= 3 ? "urgent" : "open") }, txt);
         if (n <= 3) urgent.push((e.kind === "Omtentamen" ? "omtentan" : "tentan") + " i " + courseLabel(e.course) + (n === 0 ? " stänger idag" : " stänger " + fdn(close)));
       } else pill = el("span", { class: "pill closed" }, "Stängd");
@@ -1558,7 +1558,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         el("td", { class: "when tn" }, el("b", null, fd(k)), time(e.s) + "–" + time(e.e)),
         el("td", null, el("b", null, courseLabel(e.course)), NAMES[e.course] ? el("span", { class: "code" }, e.course) : null),
         el("td", { "data-label": "Typ:" }, e.kind === "Omtentamen" ? "Omtenta" : "Ordinarie"),
-        el("td", { class: "tn period", "data-label": "Anmälan:" }, fd(open).replace(/\.$/, "") + " – " + fd(close)),
+        el("td", { class: "tn period", "data-label": "Anmälan:" }, fdn(open) + "–" + fdn(close)),
         el("td", null, pill)));
     }
     alert.hidden = !urgent.length;

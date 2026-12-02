@@ -25,6 +25,7 @@ COURSES = {
     "CD133A": "Människa-datorinteraktion",
     "CD131A": "Datakommunikation",
     "CM132A": "Tillämpad fysik",
+    "CM123A": "Linjär algebra",
 }
 
 ROOM_RE = re.compile(
@@ -160,7 +161,7 @@ SITE_URL = os.environ.get("SITE_URL", "https://an3218.github.io/tcdat25h-schema/
 WORDLE_API = os.environ.get("WORDLE_API", "https://script.google.com/macros/s/AKfycbxyeuKMnGCJXQxSUWpzl4jigWd_db4hVfe6m0G1cc6bIyrfRGl8vadRUFo58lseOQ_xdg/exec")
 # Kurser där man väljer grupp (seminarier m.m.). Övriga kurser visar alla grupper.
 GROUP_COURSES = {"CM143A"}
-SHORT = {"CM143A": "Analys II", "CD133A": "MDI", "CD131A": "Datakom", "CM132A": "Tillämpad fysik"}
+SHORT = {"CM143A": "Analys II", "CD133A": "MDI", "CD131A": "Datakom", "CM132A": "Tillämpad fysik", "CM123A": "Linjär algebra"}
 ICS_BASE = "tcdat25h"
 
 
@@ -296,6 +297,38 @@ def merge_exports(live: list) -> list:
     return live
 
 
+def keep_week_history(live: list) -> list:
+    """Behåller veckans redan avslutade pass.
+
+    TimeEdit-prenumerationen tar bort pass när de är slut. För att visa hela den aktuella
+    veckan läser vi förra publicerade schedule.json (och manuella exporter) och behåller
+    pass som redan har slutat, från måndag denna vecka. Nästa vecka faller de bort av sig själva.
+    """
+    now = datetime.now(TZ)
+    monday = (now - timedelta(days=now.weekday())).date()
+    day = lambda iso: datetime.fromisoformat(iso).astimezone(TZ).date()
+    candidates = []
+    try:
+        req = urllib.request.Request(SITE_URL + "schedule.json", headers={"User-Agent": "tcdat25h-schema/1.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            candidates += json.loads(r.read().decode("utf-8")).get("events", [])
+    except Exception as err:  # första bygget eller nätfel: ingen historik den här gången
+        print(f"Historik: kunde inte läsa förra versionen ({err})")
+    for f in sorted((HERE / "extra").glob("*.ics")):
+        candidates += parse_ics(f.read_text(encoding="utf-8"))[1]
+    uids = {e["uid"] for e in live}
+    kept = 0
+    for e in candidates:
+        if e.get("uid") in uids:
+            continue
+        if monday <= day(e["start"]) and datetime.fromisoformat(e["end"]) <= now:
+            live.append(e)
+            uids.add(e["uid"])
+            kept += 1
+    print(f"Historik: {kept} avslutade pass från veckan (från {monday}) behållna")
+    return live
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ics", help="läs en lokal .ics-fil i stället för att hämta")
@@ -320,9 +353,11 @@ def main() -> int:
 
     cal, events = parse_ics(text)
     events = merge_exports(events)
-    # Behåll allt från början av dagens datum och framåt.
-    today = datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0)
-    events = [e for e in events if datetime.fromisoformat(e["end"]) >= today]
+    events = keep_week_history(events)
+    # Behåll allt från måndag den här veckan och framåt (förra veckan faller bort).
+    now = datetime.now(TZ)
+    monday = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    events = [e for e in events if datetime.fromisoformat(e["start"]) >= monday]
     events.sort(key=lambda e: (e["start"], e["course"]))
 
     now_utc = datetime.now(timezone.utc)

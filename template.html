@@ -888,7 +888,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const empty = document.getElementById("empty");
     tb.replaceChildren();
     const todayKey = key(now), tomorrowKey = addDays(todayKey, 1);
-    const upcoming = list.filter(e => key(e.s) >= todayKey);
+    const weekStart = monday(todayKey);
+    const upcoming = list.filter(e => key(e.s) >= weekStart);  // whole current week; passed rows are faded
     document.getElementById("count").textContent = upcoming.length + (upcoming.length === 1 ? " pass" : " pass");
     empty.hidden = !!upcoming.length;
     empty.textContent = (state.hidden.length || state.hiddenKinds.length) ? "Inga pass matchar filtren." : "Inga pass inlagda framåt ännu.";
@@ -930,7 +931,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
 
   // ---------- week grid ----------
-  const SHORT = { CM143A: "Analys II", CD133A: "MDI", CD131A: "Datakom", CM132A: "Tillämpad fysik" };
+  const SHORT = { CM143A: "Analys II", CD133A: "MDI", CD131A: "Datakom", CM132A: "Tillämpad fysik", CM123A: "Linjär algebra" };
   const shortName = c => SHORT[c] || NAMES[c] || c || "";
   const fWd = fmt({ weekday: "short" });
   const fDm = fmt({ day: "numeric", month: "numeric" });

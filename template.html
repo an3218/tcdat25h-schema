@@ -37,9 +37,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 }
 
 /* Header */
-.top { border-bottom: 2px solid var(--yellow); background: var(--bg); }
+.top { border-bottom: 2px solid var(--toprule, var(--yellow)); background: var(--bg); }
 .top .gutter { padding-block: 12px 10px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
-.brand { font-size: 22px; font-weight: 700; color: var(--head); letter-spacing: -0.01em; }
+.brand { font-size: 22px; font-weight: 700; color: var(--brand, var(--head)); letter-spacing: -0.01em; }
 .brand small { font-size: 13px; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-left: 8px; }
 .stamp { color: var(--muted); font-size: 12px; }
 .stamp.stale { color: var(--exam); font-weight: 700; }
@@ -254,6 +254,25 @@ dialog#fact::backdrop { background: rgba(0, 0, 0, 0.35); }
 .gsec li ul { margin-top: 4px; }
 .gsec .tip { background: var(--note); border: 1px solid var(--note-line); padding: 6px 10px; font-size: 12px; }
 .gsec .sample { font-family: inherit; font-size: 12px; background: var(--panel); border: 1px solid var(--hair); padding: 6px 10px; margin: 6px 0 0; white-space: pre; line-height: 1.3; overflow-x: auto; }
+
+/* Holiday themes (automatic by Swedish date; preview with ?tema=jul etc.) */
+.holiday { background: var(--hol-bg, var(--note)); color: var(--hol-fg, var(--text)); border-bottom: 1px solid var(--hol-line, var(--note-line)); }
+.hol-in { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding-block: 7px; font-size: 13px; }
+.hol-title { font-size: 15px; }
+.hol-sub { opacity: 0.9; }
+.hol-emoji { font-size: 18px; line-height: 1; }
+:root[data-holiday="advent"] { --toprule: #b3121f; --hol-bg: #fbeaea; --hol-fg: #7a1414; --hol-line: #efc4c4; }
+:root[data-holiday="lucia"] { --toprule: #e0b040; --hol-bg: #fff6dc; --hol-fg: #6b4b00; --hol-line: #f0dca0; }
+:root[data-holiday="jul"] { --brand: #b3121f; --toprule: #1d6b3a; --hol-bg: #b3121f; --hol-fg: #ffffff; --hol-line: #8e0e18; }
+:root[data-holiday="nyar"] { --brand: #1b2a4a; --toprule: #d4af37; --hol-bg: #1b2a4a; --hol-fg: #f5e6b0; --hol-line: #0f1a30; }
+:root[data-holiday="hjarta"] { --brand: #c2185b; --toprule: #f48fb1; --hol-bg: #fde4ee; --hol-fg: #8c1042; --hol-line: #f6c0d4; }
+:root[data-holiday="semla"] { --toprule: #d9c08a; --hol-bg: #fbf4e4; --hol-fg: #6b4f1d; --hol-line: #eadcb8; }
+:root[data-holiday="pask"] { --toprule: #f5d300; --hol-bg: #fffbd6; --hol-fg: #4d5a00; --hol-line: #efe5a0; }
+:root[data-holiday="valborg"] { --toprule: #e65100; --hol-bg: #fff0e0; --hol-fg: #8a3200; --hol-line: #f6cfa8; }
+:root[data-holiday="nationaldag"] { --brand: #005293; --toprule: #fecb00; --hol-bg: #005293; --hol-fg: #fecb00; --hol-line: #003d6e; }
+:root[data-holiday="midsommar"] { --brand: #2e7d32; --toprule: #f9d71c; --hol-bg: #eef7e6; --hol-fg: #2e5e1e; --hol-line: #cfe6bd; }
+:root[data-holiday="kanel"] { --toprule: #a0522d; --hol-bg: #f7ebe0; --hol-fg: #6b3a1a; --hol-line: #e8cdb4; }
+:root[data-holiday="halloween"] { --brand: #d35400; --toprule: #222222; --hol-bg: #222222; --hol-fg: #ff9800; --hol-line: #000000; }
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
 
 /* Narrow screens: filter column folds into a toggle, table rows reflow to time + details */
@@ -300,6 +319,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   </div>
   <div class="gutter msgrow"><div class="refresh-msg" id="refresh-msg" role="status"></div></div>
 </header>
+<div class="holiday" id="holiday" hidden></div>
 <div class="crumbs">
   <div class="gutter">
     <nav class="vtabs" aria-label="Sidor"><a href="#" id="vt-schema">Schema</a><a href="#guide" id="vt-guide">Guide</a></nav>
@@ -315,7 +335,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       <fieldset id="f-course"><legend>Kurs</legend></fieldset>
       <div id="f-group"></div>
       <fieldset id="f-kind"><legend>Typ</legend></fieldset>
-      <fieldset><legend>Visa</legend><label class="opt" for="f-nd"><input type="checkbox" id="f-nd" checked>Namnsdagar</label><label class="opt" for="f-wl"><input type="checkbox" id="f-wl" checked>Wordle-topplista</label></fieldset>
+      <fieldset><legend>Visa</legend><label class="opt" for="f-nd"><input type="checkbox" id="f-nd" checked>Namnsdagar</label><label class="opt" for="f-wl"><input type="checkbox" id="f-wl" checked>Wordle-topplista</label><label class="opt" for="f-hol"><input type="checkbox" id="f-hol" checked>Högtidsteman</label></fieldset>
     </div>
   </aside>
 
@@ -653,10 +673,10 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   const fKeyEarly = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 
-  let state = { hidden: [], hiddenKinds: [], group: {}, view: "week", nameDays: true, wordle: true };
+  let state = { hidden: [], hiddenKinds: [], group: {}, view: "week", nameDays: true, wordle: true, themes: true };
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week", nameDays: s.nameDays !== false, wordle: s.wordle !== false };
+    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week", nameDays: s.nameDays !== false, wordle: s.wordle !== false, themes: s.themes !== false };
   } catch (_) {}
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} };
 
@@ -761,6 +781,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       fg.append(fs);
     }
 
+    document.getElementById("f-hol").checked = state.themes;
+    document.getElementById("f-hol").closest("label").classList.toggle("off", !state.themes);
     document.getElementById("f-wl").checked = state.wordle;
     document.getElementById("f-wl").closest("label").classList.toggle("off", !state.wordle);
     const ndBox = document.getElementById("f-nd");
@@ -1402,11 +1424,93 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   document.getElementById("fact-close").addEventListener("click", closeFact);
   document.getElementById("fact").addEventListener("click", ev => { if (ev.target.id === "fact") closeFact(); });
 
+  // ---------- holiday themes ----------
+  // All dates are Swedish (Europe/Stockholm). holidayFor(y, m, d) -> { id, title, sub, fx, candles } or null.
+  function easter(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+    return Date.UTC(y, month - 1, day);
+  }
+  const DAY = 864e5;
+  function holidayFor(y, m, d) {
+    const t = Date.UTC(y, m - 1, d);
+    const md = m * 100 + d;
+    const daysTo = (mm, dd, yy = y) => Math.round((Date.UTC(yy, mm - 1, dd) - t) / DAY);
+    if (md === 1231) return { id: "nyar", title: "Nyårsafton", sub: "Snart " + (y + 1) + ". Gott nytt år!", countdown: Date.UTC(y + 1, 0, 1) };
+    if (md === 101) return { id: "nyar", title: "Gott nytt år " + y + "!", sub: "Nyårsdagen. Hoppas firandet var bra." };
+    if (md === 1224) return { id: "jul", title: "God jul!", sub: "Julafton. Kalle Anka kl. 15:00." };
+    if (md === 1225) return { id: "jul", title: "God jul!", sub: "Juldagen." };
+    if (md === 1226) return { id: "jul", title: "God fortsättning!", sub: "Annandag jul." };
+    if (md === 1213) return { id: "lucia", title: "Glad Lucia!", sub: "Luciatåg och lussekatter idag.", candles: 4 };
+    // Advent: first Sunday on or after 27 November, until 23 December.
+    const nov27 = Date.UTC(y, 10, 27), first = nov27 + ((7 - new Date(nov27).getUTCDay()) % 7) * DAY;
+    if (t >= first && md <= 1223) {
+      const n = Math.min(4, 1 + Math.floor((t - first) / (7 * DAY)));
+      const left = daysTo(12, 24);
+      return { id: "advent", title: ["Första", "Andra", "Tredje", "Fjärde"][n - 1] + " advent", sub: left === 1 ? "1 dag kvar till julafton." : left + " dagar kvar till julafton.", candles: n };
+    }
+    if (md === 214) return { id: "hjarta", title: "Glad alla hjärtans dag!", sub: "Glöm inte att säga något snällt idag." };
+    const e = easter(y);
+    if (t === e - 47 * DAY) return { id: "semla", title: "Fettisdagen", sub: "Officiell semmeldag. Mandelmassa eller vaniljkräm?" };
+    if (t >= e - 3 * DAY && t <= e + DAY) {
+      const names = { "-3": "Skärtorsdagen", "-2": "Långfredagen", "-1": "Påskafton", "0": "Påskdagen", "1": "Annandag påsk" };
+      return { id: "pask", title: "Glad påsk!", sub: names[String(Math.round((t - e) / DAY))] + "." };
+    }
+    if (md === 430) return { id: "valborg", title: "Valborgsmässoafton", sub: "Vårbrasor och körsång ikväll." };
+    if (md === 606) return { id: "nationaldag", title: "Sveriges nationaldag", sub: "Hipp hipp hurra för Sverige!" };
+    // Midsommarafton: Friday between 19 and 25 June; midsommardagen the day after.
+    for (let dd = 19; dd <= 25; dd++) {
+      if (new Date(Date.UTC(y, 5, dd)).getUTCDay() === 5) {
+        if (m === 6 && d === dd) return { id: "midsommar", title: "Glad midsommar!", sub: "Midsommarafton. Sill, jordgubbar och små grodorna." };
+        if (m === 6 && d === dd + 1) return { id: "midsommar", title: "Glad midsommar!", sub: "Midsommardagen." };
+      }
+    }
+    if (md === 1004) return { id: "kanel", title: "Kanelbullens dag", sub: "Dagens viktigaste beslut: fika." };
+    if (md === 1031) return { id: "halloween", title: "Halloween", sub: "Bus eller godis?" };
+    return null;
+  }
+
+  let holidayTimer = null;
+  const HOLIDAY_EMOJI = { lucia: "👑🕯️", jul: "🎅🎄", nyar: "🎆🥂", hjarta: "❤️", semla: "🧁", pask: "🐣🥚", valborg: "🔥", nationaldag: "🇸🇪", midsommar: "🌸🍓", kanel: "☕", halloween: "🎃" };
+  function applyHoliday() {
+    const params = new URLSearchParams(location.search);
+    const preview = params.get("tema");
+    let h = null;
+    if (preview) {
+      const samples = { advent: [2026, 12, 7], lucia: [2026, 12, 13], jul: [2026, 12, 24], nyar: [2026, 12, 31], hjarta: [2027, 2, 14], semla: [2027, 2, 9], pask: [2027, 3, 28], valborg: [2027, 4, 30], nationaldag: [2027, 6, 6], midsommar: [2027, 6, 25], kanel: [2027, 10, 4], halloween: [2027, 10, 31] };
+      const s = samples[preview]; if (s) h = holidayFor(...s);
+    } else if (state.themes) {
+      const [y, m, d] = key(new Date()).split("-").map(Number);
+      h = holidayFor(y, m, d);
+    }
+    const root = document.documentElement, box = document.getElementById("holiday");
+    if (h) root.setAttribute("data-holiday", h.id); else root.removeAttribute("data-holiday");
+    clearInterval(holidayTimer);
+    box.replaceChildren();
+    box.hidden = !h;
+    if (!h) return;
+    const sub = el("span", { class: "hol-sub" }, h.sub);
+    box.append(el("div", { class: "gutter hol-in" },
+      el("span", { class: "hol-emoji", "aria-hidden": "true" }, h.id === "advent" ? "🕯️".repeat(h.candles || 1) : (HOLIDAY_EMOJI[h.id] || "")),
+      el("b", { class: "hol-title" }, h.title), sub,
+      preview ? el("span", { class: "hol-sub" }, " (förhandsvisning)") : null));
+    if (h.countdown && !preview) {
+      const tick = () => {
+        const ms = h.countdown - Date.now() - 3600e3; // Stockholm is UTC+1 at New Year
+        sub.textContent = ms > 0 ? Math.floor(ms / 3600e3) + " h " + Math.floor(ms / 60000) % 60 + " min kvar till " + (new Date(h.countdown).getUTCFullYear()) + "." : "Gott nytt år!";
+      };
+      tick(); holidayTimer = setInterval(tick, 30000);
+    }
+  }
+  document.getElementById("f-hol").addEventListener("change", ev => { state.themes = ev.target.checked; save(); applyHoliday(); });
+
   function renderAll() { renderFilters(); renderLive(); renderIcs(); }
 
   document.getElementById("f-nd").addEventListener("change", ev => { state.nameDays = ev.target.checked; save(); renderAll(); });
   document.getElementById("clear").addEventListener("click", () => {
-    state = { hidden: [], hiddenKinds: [], group: {}, view: state.view, nameDays: state.nameDays, wordle: state.wordle }; save(); renderAll();
+    state = { hidden: [], hiddenKinds: [], group: {}, view: state.view, nameDays: state.nameDays, wordle: state.wordle, themes: state.themes }; save(); renderAll();
   });
   const side = document.getElementById("side"), tog = document.getElementById("side-toggle");
   tog.addEventListener("click", () => {
@@ -1447,6 +1551,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   window.addEventListener("load", () => { if (location.hash === "#guide") setTimeout(() => window.scrollTo(0, 0), 0); });
   setView(state.view === "list" ? "list" : "week");
   renderAll();
+  applyHoliday();
+  setInterval(() => { if (!new URLSearchParams(location.search).get("tema")) { const k = key(new Date()); if (k !== applyHoliday.k) { applyHoliday.k = k; applyHoliday(); } } }, 60e3);
   renderWordle();
   wlLoad(true);
   setInterval(() => { if (!document.hidden && state.wordle) wlLoad(true); }, 2 * 60e3);

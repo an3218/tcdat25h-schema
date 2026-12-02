@@ -317,6 +317,7 @@ def main() -> int:
     out.write_text(html, encoding="utf-8")
     print(f"{len(events)} händelser -> {out}")
     if not args.bare:
+        (out.parent / "schedule.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         names = write_ics_files(events, out.parent, now_utc.strftime("%Y%m%dT%H%M%SZ"))
         print(f"{len(names)} kalenderfiler: {', '.join(names)}")
     return 0

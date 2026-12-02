@@ -42,6 +42,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .brand small { font-size: 13px; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-left: 8px; }
 .stamp { color: var(--muted); font-size: 12px; }
 .stamp.stale { color: var(--exam); font-weight: 700; }
+.refresh-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.refresh-msg { font-size: 12px; color: var(--head); padding-bottom: 6px; }
+.refresh-msg:empty { display: none; }
+.refresh-msg.bad { color: var(--exam); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.own-status { color: var(--muted); font-size: 12px; }
 
 .crumbs { border-bottom: 1px solid var(--hair); }
 .crumbs .gutter { padding-block: 6px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: 12px; }
@@ -234,8 +240,9 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <header class="top">
   <div class="gutter">
     <div class="brand">TCDAT25h<small>Civilingenjör datateknik, Malmö universitet</small></div>
-    <div class="stamp tn" id="stamp"></div>
+    <div class="refresh-row"><span class="stamp tn" id="stamp"></span><button class="btn" type="button" id="refresh">Uppdatera nu</button></div>
   </div>
+  <div class="gutter"><div class="refresh-msg" id="refresh-msg" role="status"></div></div>
 </header>
 <div class="crumbs">
   <div class="gutter">
@@ -318,6 +325,29 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       </div>
     </section>
 
+    <section id="egen">
+      <h2>Hämta direkt från TimeEdit</h2>
+      <div class="subbox">
+        <p>Klistra in din egen prenumerationslänk från TimeEdit. Då hämtar sidan schemat direkt från TimeEdit när du öppnar den och när du trycker på <b>Uppdatera nu</b>, och visar det schema som din länk gäller (till exempel bara dina kurser). Länken sparas bara i den här webbläsaren och skickas bara till TimeEdit.</p>
+        <form class="urlrow" id="own-form" autocomplete="off">
+          <label for="own-url" class="sr">Din TimeEdit-länk</label>
+          <input id="own-url" type="url" inputmode="url" spellcheck="false" placeholder="https://cloud.timeedit.net/se_mau/web/…/….ics">
+          <button class="btn" type="submit">Spara och hämta</button>
+          <button class="btn plain" type="button" id="own-clear" hidden>Ta bort</button>
+        </form>
+        <p class="own-status" id="own-status"></p>
+        <details class="how">
+          <summary>Så hittar du din länk</summary>
+          <ul>
+            <li>Logga in på TimeEdit för Malmö universitet med ditt MauID och välj Viewer → Student.</li>
+            <li>Sök fram schemat du vill ha, till exempel TCDAT25h eller dina kurskoder.</li>
+            <li>Klicka på <b>Prenumerera</b> uppe till höger och kopiera länken. Den börjar med https://cloud.timeedit.net/ och slutar på .ics.</li>
+            <li>Dela inte länken med andra. Den fungerar som en nyckel till schemat.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
     <footer>Källa: Malmö universitets TimeEdit (prenumerationsflöde). Tider i svensk tid. Inofficiell sida, vid tveksamhet gäller TimeEdit.</footer>
   </div>
 </div>
@@ -326,14 +356,91 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <script>
 (function () {
   "use strict";
-  const DATA = JSON.parse(document.getElementById("schedule-data").textContent);
+  let DATA = JSON.parse(document.getElementById("schedule-data").textContent);
   const TZ = "Europe/Stockholm";
   const STORE = "tcdat25h-filters-v2";
+  const OWN_KEY = "tcdat25h-own-ics";
   const NAMES = DATA.courses || {};
+  const SITE_DATA = DATA;          // what GitHub built; kept for the calendar links
+  let source = "github";           // "github" | "own"
 
-  const events = DATA.events.map(e => ({ ...e, s: new Date(e.start), e: new Date(e.end) }));
-  const courses = [...new Set(events.map(e => e.course).filter(Boolean))].sort((a, b) => (NAMES[a] || a).localeCompare(NAMES[b] || b, "sv"));
-  const kinds = [...new Set(events.map(e => e.kind))].sort((a, b) => a.localeCompare(b, "sv"));
+  let events = [], courses = [], kinds = [], weeks = [];
+  function loadData(d) {
+    DATA = d;
+    events = d.events.map(e => ({ ...e, s: new Date(e.start), e: new Date(e.end) }));
+    courses = [...new Set(events.map(e => e.course).filter(Boolean))].sort((a, b) => (NAMES[a] || a).localeCompare(NAMES[b] || b, "sv"));
+    kinds = [...new Set(events.map(e => e.kind))].sort((a, b) => a.localeCompare(b, "sv"));
+  }
+  loadData(DATA);
+
+  // ---------- iCal parser (same rules as build.py) ----------
+  const ROOM_RE = /^id: (.+?)\. Lokaltyp: (.+?)\. Byggnad: ([^.]+?)(?:\. (\d+))?(?:\. Tillgänglighet: (.+?))?(?:\. Mazemap: (\S+))?\s*$/;
+  const unesc = s => s.replace(/\\n/gi, "\n").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\").trim();
+  function parseDt(v) {
+    const m = v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/);
+    if (!m) return new Date(NaN);
+    const [, y, mo, d, h, mi, s, z] = m.map(x => x);
+    return z ? new Date(Date.UTC(+y, mo - 1, +d, +h, +mi, +s)) : new Date(+y, mo - 1, +d, +h, +mi, +s);
+  }
+  const codeOf = s => s.split("-")[0].trim();
+  function parseEvent(block) {
+    const p = {};
+    for (const line of block.split("\n")) {
+      const m = line.match(/^([A-Z-]+)(?:;[^:]*)?:(.*)$/);
+      if (m) p[m[1]] = m[2];
+    }
+    const kurser = [], grupper = [], larare = [], other = [];
+    for (const raw of (p.SUMMARY || "").split(/\\, ?/)) {
+      const part = unesc(raw);
+      if (!part) continue;
+      const i = part.indexOf(": ");
+      const k = i >= 0 ? part.slice(0, i) : part, v = i >= 0 ? part.slice(i + 2) : "";
+      if (k === "Kurs") kurser.push(v);
+      else if (k === "Grupp") grupper.push(v);
+      else if (k === "Lärare") larare.push(v);
+      else if (k !== "Program") other.push(part);
+    }
+    const links = [], notes = [];
+    for (const o of other) {
+      const u = o.match(/https:\/\/\S+/);
+      if (u) links.push({ label: o.slice(0, u.index).replace(/[ :!]+$/, "") || "Länk", url: u[0] });
+      else notes.push(o);
+    }
+    let kind, details;
+    if ([...notes, ...links.map(l => l.label)].some(n => /tentamen/i.test(n))) {
+      kind = notes.some(n => n.toLowerCase().startsWith("omtentamen")) ? "Omtentamen" : "Tentamen";
+      details = notes.filter(n => !n.toLowerCase().startsWith("omtentamen"));
+    } else {
+      kind = notes.length ? notes[notes.length - 1] : "Aktivitet";
+      details = notes.slice(0, -1);
+    }
+    const codes = [...kurser.map(codeOf), ...grupper.map(codeOf)];
+    const code = codes.find(c => NAMES[c]) || codes[0] || "";
+    let moment = "";
+    const rooms = [];
+    for (let seg of unesc(p.LOCATION || "").split("\n")) {
+      seg = seg.trim();
+      if (!seg) continue;
+      if (seg.startsWith("Momenttext:")) { moment = seg.slice(seg.indexOf(":") + 1).trim(); continue; }
+      const m = seg.match(ROOM_RE);
+      if (m) {
+        const rid = m[1];
+        rooms.push({ id: rid.includes(":") ? rid.slice(rid.indexOf(":") + 1) : rid, kind: m[2],
+          building: m[3] === "All" ? "" : m[3], floor: m[4] || "", access: m[5] || "", map: m[6] || "" });
+      } else rooms.push({ id: seg, kind: "", building: "", floor: "", access: "", map: "" });
+    }
+    return { uid: p.UID || "", start: parseDt(p.DTSTART || "").toISOString(), end: parseDt(p.DTEND || "").toISOString(),
+      kind, course: code, courseName: NAMES[code] || "", groups: grupper, teachers: larare, moment, details, links, rooms };
+  }
+  function parseIcs(text) {
+    const t = text.replace(/\r\n/g, "\n").replace(/\n[ \t]/g, "");
+    const today = fKeyEarly.format(new Date());
+    return t.split("BEGIN:VEVENT").slice(1)
+      .map(b => { try { return parseEvent(b.split("END:VEVENT")[0]); } catch (_) { return null; } })
+      .filter(e => e && !isNaN(new Date(e.start)) && fKeyEarly.format(new Date(e.end)) >= today)
+      .sort((a, b) => a.start.localeCompare(b.start) || a.course.localeCompare(b.course));
+  }
+  const fKeyEarly = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 
   let state = { hidden: [], hiddenKinds: [], group: {}, view: "week" };
   try {
@@ -560,13 +667,14 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   const keyDate = k => { const [y, m, d] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); };
 
-  const weeks = (() => {
+  function computeWeeks() {
     const first = monday(key(new Date()));
     const lastKey = events.length ? key(events[events.length - 1].s) : first;
     const out = [first];
     while (addDays(out[out.length - 1], 7) <= monday(lastKey)) out.push(addDays(out[out.length - 1], 7));
     return out;
-  })();
+  }
+  weeks = computeWeeks();
   let wkIdx = 0;
   let selUid = null;
 
@@ -721,9 +829,91 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   function renderStamp(now) {
     const g = new Date(DATA.generated), age = now - g;
     const s = document.getElementById("stamp");
-    s.textContent = "Uppdaterad från TimeEdit " + fStamp.format(g) + (age < 60000 ? " (just nu)" : " (" + rel(age) + " sedan)");
+    const ago = age < 60000 ? " (just nu)" : " (" + rel(age) + " sedan)";
+    s.textContent = (source === "own" ? "Hämtat direkt från TimeEdit med din länk " : "Uppdaterad från TimeEdit ") + fStamp.format(g) + ago;
     s.classList.toggle("stale", age > 26 * 3600e3);
   }
+
+  // ---------- refresh: own TimeEdit link, or the latest GitHub build ----------
+  const ownGet = () => { try { return localStorage.getItem(OWN_KEY) || ""; } catch (_) { return ""; } };
+  const ownSet = v => { try { v ? localStorage.setItem(OWN_KEY, v) : localStorage.removeItem(OWN_KEY); } catch (_) {} };
+  function normalizeOwn(v) {
+    v = (v || "").trim().replace(/^webcal:\/\//i, "https://");
+    return /^https:\/\/cloud\.timeedit\.net\/[^\s"'<>]+\.ics(\?[^\s"'<>]*)?$/i.test(v) ? v : "";
+  }
+  function setMsg(text, bad) {
+    const m = document.getElementById("refresh-msg");
+    m.textContent = text || "";
+    m.classList.toggle("bad", !!bad);
+  }
+  function applyData(d, src) {
+    source = src;
+    loadData(d);
+    weeks = computeWeeks();
+    wkIdx = Math.min(wkIdx, weeks.length - 1);
+    if (selUid && !events.some(e => e.uid === selUid)) selUid = null;
+    renderAll();
+    renderOwn();
+  }
+  async function fetchOwn(url) {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? "TimeEdit nekade länken (" + r.status + "). Är det prenumerationslänken?" : "TimeEdit svarade " + r.status + ".");
+    const text = await r.text();
+    if (!text.includes("BEGIN:VCALENDAR")) throw new Error("Svaret var ingen kalender. Kontrollera att länken slutar på .ics.");
+    return { ...SITE_DATA, generated: new Date().toISOString(), events: parseIcs(text) };
+  }
+  let busy = false;
+  async function refresh(quiet) {
+    if (busy) return;
+    busy = true;
+    const btn = document.getElementById("refresh");
+    btn.disabled = true;
+    if (!quiet) setMsg("Hämtar…");
+    const own = normalizeOwn(ownGet());
+    try {
+      if (own) {
+        applyData(await fetchOwn(own), "own");
+        if (!quiet) setMsg("Klart. " + events.length + " pass hämtade från TimeEdit.");
+      } else {
+        const r = await fetch("schedule.json", { cache: "no-store" });
+        if (!r.ok) throw new Error("Kunde inte hämta senaste versionen (" + r.status + ").");
+        const d = await r.json();
+        const newer = new Date(d.generated) > new Date(DATA.generated);
+        applyData(d, "github");
+        if (!quiet) setMsg(newer ? "Klart. Visar senaste versionen." : "Redan senaste versionen. Sidan hämtar från TimeEdit var 30:e minut. Lägg in din egen länk längre ned för att hämta direkt.");
+      }
+    } catch (err) {
+      if (quiet && !own) return;
+      setMsg((err && err.message && !/fetch|network|load/i.test(err.message) ? err.message : "Kunde inte nå servern. Kontrollera nätet och försök igen.") , true);
+    } finally {
+      busy = false;
+      btn.disabled = false;
+    }
+  }
+  function renderOwn() {
+    const saved = normalizeOwn(ownGet());
+    const inp = document.getElementById("own-url");
+    if (document.activeElement !== inp) inp.value = saved ? saved : "";
+    document.getElementById("own-clear").hidden = !saved;
+    document.getElementById("own-status").textContent = saved
+      ? (source === "own" ? "Aktiv: sidan visar schemat från din länk och hämtar direkt från TimeEdit." : "Sparad. Tryck på Uppdatera nu för att hämta.")
+      : "Ingen egen länk sparad. Sidan visar klassens schema, uppdaterat var 30:e minut.";
+  }
+  document.getElementById("refresh").addEventListener("click", () => refresh(false));
+  document.getElementById("own-form").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const v = normalizeOwn(document.getElementById("own-url").value);
+    if (!v) { document.getElementById("own-status").textContent = "Det ser inte ut som en TimeEdit-prenumerationslänk. Den börjar med https://cloud.timeedit.net/ och slutar på .ics."; return; }
+    ownSet(v);
+    document.getElementById("own-url").blur();
+    renderOwn();
+    refresh(false);
+  });
+  document.getElementById("own-clear").addEventListener("click", () => {
+    ownSet("");
+    applyData(SITE_DATA, "github");
+    setMsg("Din länk är borttagen. Sidan visar klassens schema igen.");
+  });
 
   function renderLive() {
     const now = new Date(), list = events.filter(visible);
@@ -731,11 +921,11 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   // ---------- calendar subscription ----------
   function renderIcs() {
-    const site = (DATA.siteUrl || "").replace(/\/?$/, "/");
-    const gc = DATA.icsGroups || {};
+    const site = (SITE_DATA.siteUrl || "").replace(/\/?$/, "/");
+    const gc = SITE_DATA.icsGroups || {};
     const parts = Object.keys(gc).sort().filter(c => state.group[c] && gc[c].includes(state.group[c]))
       .map(c => "-" + c.toLowerCase() + "-g" + state.group[c]);
-    const file = (DATA.icsBase || "tcdat25h") + parts.join("") + ".ics";
+    const file = (SITE_DATA.icsBase || "tcdat25h") + parts.join("") + ".ics";
     const https = site + file;
     const webcal = https.replace(/^https:/, "webcal:");
     document.getElementById("ics-url").value = https;
@@ -782,6 +972,10 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   setView(state.view === "list" ? "list" : "week");
   renderAll();
+  renderOwn();
+  if (normalizeOwn(ownGet())) refresh(true).then(() => { if (source !== "own") setMsg("Kunde inte hämta med din länk. Visar klassens schema.", true); });
   setInterval(renderLive, 60000);
+  // While the page stays open: re-fetch every 10 min with an own link, every 15 min otherwise.
+  setInterval(() => { if (!document.hidden) refresh(true); }, normalizeOwn(ownGet()) ? 10 * 60e3 : 15 * 60e3);
 })();
 </script>

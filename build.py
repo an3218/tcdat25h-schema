@@ -156,6 +156,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ics", help="läs en lokal .ics-fil i stället för att hämta")
     ap.add_argument("--out", default=str(HERE / "site" / "index.html"))
+    ap.add_argument("--bare", action="store_true", help="utan <!doctype>/<head>-skal (för claude.ai-artifact)")
     args = ap.parse_args()
 
     if args.ics:
@@ -187,6 +188,12 @@ def main() -> int:
     }
     payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     html = (HERE / "template.html").read_text(encoding="utf-8").replace("__SCHEDULE_DATA__", payload)
+    if not args.bare:
+        html = (
+            '<!doctype html>\n<html lang="sv">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            "</head>\n<body>\n" + html + "\n</body>\n</html>\n"
+        )
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

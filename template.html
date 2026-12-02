@@ -23,7 +23,8 @@
 }
 * { box-sizing: border-box; }
 html, body { background: var(--bg); color: var(--text); }
-body { font-family: var(--font); font-size: 13px; line-height: 1.35; }
+body { margin: 0; font-family: var(--font); font-size: 13px; line-height: 1.35; }
+table, th, td, button, input { font-size: inherit; }
 a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; }
 a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
@@ -85,7 +86,7 @@ section { display: flex; flex-direction: column; gap: 8px; }
 table { border-collapse: collapse; width: 100%; }
 th { text-align: left; vertical-align: bottom; color: var(--muted); font-weight: 700; font-size: 12px; padding: 6px 10px 3px 0; white-space: nowrap; border-bottom: 1px solid var(--hair); }
 td { padding: 3px 10px 3px 0; vertical-align: top; }
-tbody.week > tr.wk td { background: var(--panel); font-size: 14px; font-weight: 700; padding: 5px 8px; border-top: 8px solid var(--bg); }
+tr.wk td { background: var(--panel); font-size: 14px; font-weight: 700; padding: 5px 8px; border-top: 8px solid var(--bg); }
 tr.day td { font-weight: 700; padding-top: 9px; padding-bottom: 2px; }
 tr.day .tag { display: inline-block; background: var(--yellow); color: var(--text); font-size: 11px; font-weight: 700; padding: 0 5px; margin-left: 6px; }
 tr.ev:hover td { background: var(--hover); }
@@ -98,7 +99,8 @@ tr.ev.exam td a { font-weight: 400; }
 .code { color: var(--muted); font-size: 11px; margin-left: 4px; }
 .sub { color: var(--muted); font-size: 12px; font-weight: 400; display: block; }
 .dl { font-size: 10px; font-weight: 700; border: 1px solid var(--rule); color: var(--text); padding: 0 3px; margin-left: 4px; vertical-align: 1px; }
-.rooms a, .rooms span { white-space: nowrap; }
+.c-grp { white-space: nowrap; }
+.c-room { min-width: 7em; }
 .rooms > * + *::before { content: ", "; color: var(--text); }
 .empty { color: var(--muted); padding: 12px 0; }
 

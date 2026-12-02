@@ -1,6 +1,7 @@
 <title>TCDAT25h-schema</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="robots" content="noindex, nofollow">
+<script>try{var t=localStorage.getItem("tcdat25h-theme");if(t!=="light"&&(t==="dark"||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)))document.documentElement.setAttribute("data-theme","dark");else document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
 <style>
 /* Layout: catalog-style. Header with yellow rule, grey filter column on the left, dense tables on white to the right.
    Deliberately light-only: every color is set explicitly below. */
@@ -19,6 +20,9 @@
   --hover: #fffbe0;
   --exam: #a32020;
   --font: Arial, Helvetica, sans-serif;
+  --past-text: #a0a0a0; --past-link: #7aa7bf; --disabled: #b5b5b5; --today-col: #fffdf0;
+  --btn-top: #ffffff; --btn-bot: #e6e6e6; --btn-bot-hover: #dcdcdc; --btn-border: #aaaaaa; --btn-border-b: #777777;
+  --input-bg: #fafafa; --input-border: #bbbbbb; --code-bg: #f3f3f3;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -97,10 +101,10 @@ th { text-align: left; vertical-align: bottom; color: var(--muted); font-weight:
 td { padding: 3px 10px 3px 0; vertical-align: top; }
 tr.wk td { background: var(--panel); font-size: 14px; font-weight: 700; padding: 5px 8px; border-top: 8px solid var(--bg); }
 tr.day td { font-weight: 700; padding-top: 9px; padding-bottom: 2px; }
-tr.day .tag { display: inline-block; background: var(--yellow); color: var(--text); font-size: 11px; font-weight: 700; padding: 0 5px; margin-left: 6px; }
+tr.day .tag { display: inline-block; background: var(--yellow); color: #222222; font-size: 11px; font-weight: 700; padding: 0 5px; margin-left: 6px; }
 tr.ev:hover td { background: var(--hover); }
-tr.ev.past td { color: #a0a0a0; }
-tr.ev.past a { color: #7aa7bf; }
+tr.ev.past td { color: var(--past-text); }
+tr.ev.past a { color: var(--past-link); }
 tr.ev.now td { background: var(--note); }
 tr.ev.exam td { color: var(--exam); font-weight: 700; }
 tr.ev.exam td a { font-weight: 400; }
@@ -125,7 +129,7 @@ tr.ev.exam td a { font-weight: 400; }
 .wknav b { font-size: 14px; }
 .wknav .range { color: var(--muted); }
 .wknav button { font: inherit; color: var(--link); background: none; border: 0; padding: 2px 0; cursor: pointer; }
-.wknav button:disabled { color: #b5b5b5; cursor: default; }
+.wknav button:disabled { color: var(--disabled); cursor: default; }
 .wknav button:not(:disabled):hover { text-decoration: underline; }
 
 /* Week grid */
@@ -144,9 +148,10 @@ tr.ev.exam td a { font-weight: 400; }
 .cal .dh { background: var(--panel); border-bottom: 1px solid var(--rule); border-left: 1px solid var(--hair); padding: 5px 6px; font-weight: 700; font-size: 12px; white-space: nowrap; }
 .cal .dh .d { color: var(--muted); font-weight: 400; margin-left: 4px; }
 .cal .dh .nd { display: block; font-size: 10px; font-weight: 400; color: var(--muted); white-space: normal; line-height: 1.2; margin-top: 1px; }
-.cal .dh.today .nd { color: var(--text); }
+.cal .dh.today .nd { color: #333333; }
 tr.day .nd-inline { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 10px; }
-.cal .dh.today { background: var(--yellow); }
+.cal .dh.today { background: var(--yellow); color: #222222; }
+.cal .dh.today .d { color: #555555; }
 .cal .corner { background: var(--panel); border-bottom: 1px solid var(--rule); }
 .cal .strip { border-left: 1px solid var(--hair); border-bottom: 1px solid var(--hair); padding: 2px; display: flex; flex-direction: column; gap: 2px; min-height: 6px; }
 .cal .strip-lbl { font-size: 10px; color: var(--muted); padding: 3px 4px; border-bottom: 1px solid var(--hair); }
@@ -155,7 +160,7 @@ tr.day .nd-inline { font-weight: 400; color: var(--muted); font-size: 12px; marg
 .cal .gut span:first-child { transform: none; }
 .cal .col { position: relative; height: calc(var(--hours) * var(--hour)); border-left: 1px solid var(--hair);
   background-image: repeating-linear-gradient(to bottom, var(--hair) 0, var(--hair) 1px, transparent 1px, transparent var(--hour)); }
-.cal .col.today { background-color: #fffdf0; }
+.cal .col.today { background-color: var(--today-col); }
 .blk { position: absolute; overflow: hidden; text-align: left; font: inherit; font-size: 11px; line-height: 1.25; color: var(--text);
   background: var(--kb, var(--k0-bg)); border: 1px solid var(--kd, var(--k0-bd)); padding: 2px 4px; cursor: pointer;
   display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
@@ -195,15 +200,15 @@ tr.day .nd-inline { font-weight: 400; color: var(--muted); font-size: 12px; marg
 .subbox { border: 1px solid var(--rule); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 .subbox p { margin: 0; max-width: 70ch; }
 .btns { display: flex; flex-wrap: wrap; gap: 6px; }
-.btn { font: inherit; font-size: 12px; font-weight: 700; color: var(--text); background: linear-gradient(#ffffff, #e6e6e6); border: 1px solid #aaaaaa; border-bottom-color: #777777; border-radius: 3px; padding: 4px 10px; cursor: pointer; text-decoration: none; display: inline-block; }
-.btn:hover { background: linear-gradient(#ffffff, #dcdcdc); text-decoration: none; }
+.btn { font: inherit; font-size: 12px; font-weight: 700; color: var(--text); background: linear-gradient(var(--btn-top), var(--btn-bot)); border: 1px solid var(--btn-border); border-bottom-color: var(--btn-border-b); border-radius: 3px; padding: 4px 10px; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn:hover { background: linear-gradient(var(--btn-top), var(--btn-bot-hover)); text-decoration: none; }
 .btn.plain { font-weight: 400; color: var(--link); background: none; border-color: transparent; }
 .urlrow { display: flex; gap: 6px; align-items: center; }
-.urlrow input { flex: 1; min-width: 0; font: inherit; font-size: 12px; color: var(--text); background: #fafafa; border: 1px solid #bbbbbb; padding: 3px 6px; }
+.urlrow input { flex: 1; min-width: 0; font: inherit; font-size: 12px; color: var(--text); background: var(--input-bg); border: 1px solid var(--input-border); padding: 3px 6px; }
 .copied { color: var(--head); font-size: 12px; }
 .how { font-size: 12px; }
 .how summary { color: var(--link); cursor: pointer; }
-.how code { font-size: 11px; background: #f3f3f3; padding: 0 3px; }
+.how code { font-size: 11px; background: var(--code-bg); padding: 0 3px; }
 .how ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -212,8 +217,8 @@ tr.day .nd-inline { font-weight: 400; color: var(--muted); font-size: 12px; marg
 .wl-form { gap: 6px; }
 .wl-row { display: flex; align-items: center; gap: 8px; }
 .wl-row label { font-weight: 700; font-size: 12px; }
-.wl-row input { font: inherit; font-size: 13px; border: 1px solid #bbbbbb; padding: 3px 6px; width: 14em; max-width: 100%; }
-.wl-form textarea { font: inherit; font-size: 12px; border: 1px solid #bbbbbb; padding: 4px 6px; resize: vertical; width: 100%; }
+.wl-row input { font: inherit; font-size: 13px; color: var(--text); background: var(--input-bg); border: 1px solid var(--input-border); padding: 3px 6px; width: 14em; max-width: 100%; }
+.wl-form textarea { font: inherit; font-size: 12px; color: var(--text); background: var(--input-bg); border: 1px solid var(--input-border); padding: 4px 6px; resize: vertical; width: 100%; }
 table.wl td { padding-block: 4px; border-bottom: 1px solid var(--hair); vertical-align: middle; }
 table.wl tr.lead td { background: var(--note); }
 table.wl td.fail { color: var(--exam); font-weight: 700; }
@@ -273,6 +278,28 @@ dialog#fact::backdrop { background: rgba(0, 0, 0, 0.35); }
 :root[data-holiday="midsommar"] { --brand: #2e7d32; --toprule: #f9d71c; --hol-bg: #eef7e6; --hol-fg: #2e5e1e; --hol-line: #cfe6bd; }
 :root[data-holiday="kanel"] { --toprule: #a0522d; --hol-bg: #f7ebe0; --hol-fg: #6b3a1a; --hol-line: #e8cdb4; }
 :root[data-holiday="halloween"] { --brand: #d35400; --toprule: #222222; --hol-bg: #222222; --hol-fg: #ff9800; --hol-line: #000000; }
+
+/* Dark view: toggled with the "Mörkt läge" button (saved per browser), otherwise follows the device setting. */
+:root[data-theme="dark"] {
+  --bg: #16181b; --panel: #222529; --text: #e3e5e8; --muted: #9aa0a8; --rule: #5a6068; --hair: #2f3338;
+  --link: #6cb6e0; --head: #8fcf8f; --note: #2b2812; --note-line: #5c5320; --hover: #23251c; --exam: #ff8a80;
+  --past-text: #6b7077; --past-link: #4f7a92; --disabled: #5a6068; --today-col: #1d1c14;
+  --btn-top: #3a3e44; --btn-bot: #2a2d31; --btn-bot-hover: #24272b; --btn-border: #5a6068; --btn-border-b: #44484e;
+  --input-bg: #1d1f22; --input-border: #4a4f56; --code-bg: #2a2d31;
+  --k0-bg: #2a2d31; --k0-bd: #6b7077; --k1-bg: #1d3220; --k1-bd: #5f9a58; --k2-bg: #1b2a3b; --k2-bd: #5b88b8;
+  --k3-bg: #382916; --k3-bd: #c08a48; --k4-bg: #2a2440; --k4-bd: #8f7cc0; --ex-bg: #3b1b1b; --ex-bd: #ff8a80; --nowline: #ff5252;
+  color-scheme: dark;
+}
+:root[data-theme="dark"][data-holiday="advent"] { --hol-bg: #3a1717; --hol-fg: #ffc9c9; --hol-line: #5a2323; }
+:root[data-theme="dark"][data-holiday="lucia"] { --hol-bg: #3a3016; --hol-fg: #ffe7a6; --hol-line: #5a4a20; }
+:root[data-theme="dark"][data-holiday="nyar"] { --brand: #d4af37; }
+:root[data-theme="dark"][data-holiday="hjarta"] { --hol-bg: #3d1a2a; --hol-fg: #ffc1d8; --hol-line: #5c2640; --brand: #f48fb1; }
+:root[data-theme="dark"][data-holiday="semla"] { --hol-bg: #332b1c; --hol-fg: #f0dcb0; --hol-line: #4d4128; }
+:root[data-theme="dark"][data-holiday="pask"] { --hol-bg: #33321a; --hol-fg: #f2ea8a; --hol-line: #4d4b24; }
+:root[data-theme="dark"][data-holiday="valborg"] { --hol-bg: #3a2414; --hol-fg: #ffc79a; --hol-line: #5a361d; }
+:root[data-theme="dark"][data-holiday="nationaldag"] { --brand: #4ea3e0; }
+:root[data-theme="dark"][data-holiday="midsommar"] { --hol-bg: #1f3319; --hol-fg: #cfeab8; --hol-line: #2e4a25; --brand: #8fcf8f; }
+:root[data-theme="dark"][data-holiday="kanel"] { --hol-bg: #33241a; --hol-fg: #f0cfae; --hol-line: #4d3626; }
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
 
 /* Narrow screens: filter column folds into a toggle, table rows reflow to time + details */
@@ -315,7 +342,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <header class="top">
   <div class="gutter">
     <div class="brand">TCDAT25h<small>Civilingenjör datateknik, Malmö universitet</small></div>
-    <div class="refresh-row"><span class="stamp tn" id="stamp"></span><button class="btn" type="button" id="refresh">Uppdatera nu</button><a class="btn" href="https://canvas.mau.se/" target="_blank" rel="noopener">Canvas</a><a class="btn" href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Wordle</a><button class="btn" type="button" id="fact-open">Dagens fakta</button></div>
+    <div class="refresh-row"><span class="stamp tn" id="stamp"></span><button class="btn" type="button" id="refresh">Uppdatera nu</button><a class="btn" href="https://canvas.mau.se/" target="_blank" rel="noopener">Canvas</a><a class="btn" href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Wordle</a><button class="btn" type="button" id="fact-open">Dagens fakta</button><button class="btn" type="button" id="theme-btn" aria-pressed="false">Mörkt läge</button></div>
   </div>
   <div class="gutter msgrow"><div class="refresh-msg" id="refresh-msg" role="status"></div></div>
 </header>
@@ -1529,6 +1556,21 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   window.addEventListener("hashchange", route);
   route();
   window.addEventListener("load", () => { if (location.hash === "#guide") setTimeout(() => window.scrollTo(0, 0), 0); });
+
+  // ---------- dark view ----------
+  function setTheme(mode, persist) {
+    const dark = mode === "dark";
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    const b = document.getElementById("theme-btn");
+    b.textContent = dark ? "Ljust läge" : "Mörkt läge";
+    b.setAttribute("aria-pressed", String(dark));
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", dark ? "#16181b" : "#ffffff");
+    if (persist) { try { localStorage.setItem("tcdat25h-theme", dark ? "dark" : "light"); } catch (_) {} }
+  }
+  setTheme(document.documentElement.getAttribute("data-theme"), false);
+  document.getElementById("theme-btn").addEventListener("click", () =>
+    setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark", true));
   setView(state.view === "list" ? "list" : "week");
   renderAll();
   applyHoliday();

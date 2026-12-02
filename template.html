@@ -76,6 +76,8 @@ legend { font-weight: 700; font-size: 12px; padding: 0; margin-bottom: 4px; }
 .opt .n { color: var(--muted); font-size: 11px; margin-left: auto; }
 .side-hint { margin: -6px 0 0; font-size: 11px; color: var(--muted); line-height: 1.35; }
 #f-kind { display: flex; flex-direction: column; gap: 14px; }
+.cgroup .opt { width: 100%; box-sizing: border-box; }
+.side-hint b { color: var(--text); }
 .cgroup { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
 .opt.ghead { color: var(--text); font-weight: 700; font-size: 12px; }
 .opt.sub { padding-left: 18px; }
@@ -384,7 +386,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     <button class="side-toggle" type="button" id="side-toggle" aria-expanded="false" aria-controls="side-in">Visa på sidan <span id="side-sum">Allt visas</span></button>
     <div class="side-in" id="side-in">
       <div class="side-head"><b>Visa på sidan</b><button type="button" id="clear">Visa allt</button></div>
-      <p class="side-hint">Det du kryssar ur döljs i schemat, under Tentor och under Inlämningar. Valen sparas.</p>
+      <p class="side-hint">Det du kryssar ur döljs i schemat, under Tentor och under Inlämningar. <b>Dina inställningar sparas</b> till nästa gång du besöker sidan.</p>
       <fieldset id="f-course"><legend>Kurser</legend></fieldset>
       <div id="f-group"></div>
       <div id="f-kind"></div>

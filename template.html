@@ -234,6 +234,24 @@ dialog#fact::backdrop { background: rgba(0, 0, 0, 0.35); }
 .fact-in .muted { color: var(--muted); margin: 0; }
 .fact-foot { padding: 8px 14px 12px; display: flex; justify-content: flex-end; }
 
+
+/* Top-level view tabs + guide */
+.crumbs .vtabs { display: flex; align-items: flex-end; gap: 0; margin-bottom: -7px; }
+.crumbs .vtabs a { font-weight: 700; font-size: 12px; color: var(--link); padding: 5px 14px 6px; border: 1px solid transparent; border-bottom: 0; text-decoration: none; }
+.crumbs .vtabs a[aria-selected="true"] { color: var(--text); background: var(--bg); border-color: var(--hair); position: relative; top: 1px; }
+.crumbs .vtabs a:hover { text-decoration: underline; }
+.crumbs .vtabs a + a::before { content: none; }
+.crumbs .gutter { align-items: flex-end; }
+.guide { padding-block: 16px 48px; }
+.guide-in { max-width: 72ch; display: flex; flex-direction: column; gap: 26px; }
+.guide-lead { margin: 0; color: var(--muted); }
+.gsec { display: flex; flex-direction: column; gap: 6px; }
+.gsec h3 { margin: 10px 0 0; font-size: 14px; }
+.gsec p { margin: 0; line-height: 1.5; }
+.gsec ol, .gsec ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; line-height: 1.45; }
+.gsec li ul { margin-top: 4px; }
+.gsec .tip { background: var(--note); border: 1px solid var(--note-line); padding: 6px 10px; font-size: 12px; }
+.gsec .sample { font-family: inherit; font-size: 12px; background: var(--panel); border: 1px solid var(--hair); padding: 6px 10px; margin: 6px 0 0; white-space: pre; line-height: 1.3; overflow-x: auto; }
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
 
 /* Narrow screens: filter column folds into a toggle, table rows reflow to time + details */
@@ -282,8 +300,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 </header>
 <div class="crumbs">
   <div class="gutter">
-    <div><b id="count">0 pass</b> | Schema &gt; TCDAT25h</div>
-    <nav><a href="#schema">Schema</a><a href="#tentor">Tentor och inlämningar</a><a href="#kalender">Lägg in i kalendern</a><a href="#wordle">Wordle</a></nav>
+    <nav class="vtabs" aria-label="Sidor"><a href="#" id="vt-schema">Schema</a><a href="#guide" id="vt-guide">Guide</a></nav>
+    <nav id="crumb-nav"><b id="count">0 pass</b> &nbsp;|&nbsp; <a href="#schema">Schema</a><a href="#tentor">Tentor och inlämningar</a><a href="#kalender">Lägg in i kalendern</a><a href="#wordle">Wordle</a></nav>
   </div>
 </div>
 
@@ -359,14 +377,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
             <li><b>Ladda ned .ics-fil</b> ger en engångskopia som inte uppdateras. Välj prenumeration om du vill ha ändringar automatiskt.</li>
           </ul>
         </details>
-        <details class="how">
-          <summary>Lägg sidan på hemskärmen som en app</summary>
-          <ul>
-            <li><b>iPhone (Safari):</b> tryck på Dela-knappen (fyrkant med pil upp) → Lägg till på hemskärmen → Lägg till.</li>
-            <li><b>Android (Chrome):</b> tryck på menyn ⋮ → Lägg till på startskärmen (eller Installera app) → Lägg till.</li>
-            <li>Ikonen öppnar schemat i helskärm, utan webbläsarens adressfält.</li>
-          </ul>
-        </details>
+        <p class="own-status">Vill du ha sidan som en app på mobilen? Se <a href="#g-app">Guide</a>.</p>
         <details class="how" id="widget">
           <summary>Widget med schemat på iPhones hemskärm (utan Apples kalender)</summary>
           <ul>
@@ -433,6 +444,112 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     </section>
 
     <footer>Källa: Malmö universitets TimeEdit (prenumerationsflöde). Tider i svensk tid. Inofficiell sida, vid tveksamhet gäller TimeEdit.</footer>
+  </div>
+</div>
+
+<div class="guide gutter" id="guide" hidden>
+  <div class="guide-in">
+    <p class="guide-lead">Här finns instruktioner för sidans funktioner. Hoppa direkt till: <a href="#g-app">App på mobilen</a> · <a href="#g-wordle">Wordle-tävlingen</a> · <a href="#g-kalender">Kalendern</a> · <a href="#g-ovrigt">Övrigt</a></p>
+
+    <section class="gsec" id="g-app">
+      <h2>Lägg schemat som en app på mobilen</h2>
+      <p>Sidan kan ligga som en ikon på hemskärmen. Den heter "Schema", har en egen ikon och öppnas i helskärm utan webbläsarens adressfält. Inget laddas ned från App Store eller Play Butik, och appen får inga behörigheter. Den uppdateras som sidan.</p>
+      <h3>iPhone (Safari)</h3>
+      <ol>
+        <li>Öppna sidan i <b>Safari</b>.</li>
+        <li>Tryck på <b>Dela</b>-knappen (fyrkanten med pil uppåt), längst ned eller uppe till höger.</li>
+        <li>Scrolla ned och välj <b>Lägg till på hemskärmen</b>.</li>
+        <li>Tryck <b>Lägg till</b>.</li>
+      </ol>
+      <p class="tip">Syns inte "Lägg till på hemskärmen"? Scrolla längst ned i Dela-menyn och tryck <b>Redigera åtgärder</b> för att lägga till den. iPhone frågar aldrig själv, så man måste göra det via Dela.</p>
+      <h3>iPhone (Chrome)</h3>
+      <ol>
+        <li>Tryck på <b>Dela</b>-ikonen i adressfältet.</li>
+        <li>Välj <b>Lägg till på hemskärmen</b> och tryck <b>Lägg till</b>. Det kräver iOS 16.4 eller senare.</li>
+      </ol>
+      <h3>Android (Chrome)</h3>
+      <ol>
+        <li>Öppna sidan i <b>Chrome</b>. Ofta frågar Chrome direkt "Vill du installera appen?". Tryck då <b>Installera</b>, så är du klar.</li>
+        <li>Annars: tryck på menyn <b>⋮</b> uppe till höger och välj <b>Lägg till på startskärmen</b> eller <b>Installera app</b>.</li>
+      </ol>
+      <p>Du tar bort den som vilken app som helst: håll på ikonen och välj Ta bort eller Avinstallera.</p>
+      <h3>Dator</h3>
+      <p>Spara sidan som bokmärke med <b>Ctrl+D</b> (Mac: Cmd+D). I Chrome och Edge kan du också installera den som app via installationsikonen längst till höger i adressfältet.</p>
+    </section>
+
+    <section class="gsec" id="g-wordle">
+      <h2>Wordle-tävlingen</h2>
+      <p>Spela dagens Wordle som vanligt och skicka in resultatet här. Topplistan längst ned på schemasidan visar vem som leder idag, den här veckan och totalt.</p>
+      <h3>Första gången: gå med</h3>
+      <ol>
+        <li>Hämta <b>gruppkoden</b> i klassens gruppchatt.</li>
+        <li>Gå till <a href="#wordle">Wordle-topplistan</a> längst ned på schemasidan.</li>
+        <li>Skriv in koden och tryck <b>Gå med</b>. Sidan kommer ihåg koden på den telefonen eller datorn.</li>
+      </ol>
+      <h3>Varje dag: skicka in ditt resultat</h3>
+      <ol>
+        <li>Spela dagens Wordle, till exempel via knappen <b>Wordle</b> överst på sidan.</li>
+        <li>När du är klar visas din statistik. Tryck på <b>Share</b> (Dela).
+          <ul>
+            <li><b>iPhone:</b> en meny öppnas. Välj <b>Kopiera</b>.</li>
+            <li><b>Android:</b> välj <b>Kopiera</b> eller "Kopiera till urklipp" i menyn.</li>
+            <li><b>Dator:</b> resultatet kopieras direkt ("Copied results to clipboard").</li>
+          </ul>
+        </li>
+        <li>Gå tillbaka till schemasidan och scrolla ned till <a href="#wordle">Wordle-topplistan</a>.</li>
+        <li>Skriv ditt <b>namn</b>. Använd samma namn varje dag, annars räknas du som två olika personer. Namnet sparas till nästa gång.</li>
+        <li>Håll fingret i den stora rutan och välj <b>Klistra in</b>. På dator: Ctrl+V. Texten ser ut ungefär så här:
+          <pre class="sample">Wordle 1 992 3/6
+
+⬛🟨⬛⬛⬛
+⬛🟩🟩⬛🟨
+🟩🟩🟩🟩🟩</pre>
+        </li>
+        <li>Tryck <b>Skicka resultat</b>. Du hamnar direkt på fliken <b>Idag</b>.</li>
+      </ol>
+      <p class="tip">Det räcker att raden "Wordle 1 992 3/6" kommer med. Rutorna är bara för syns skull. Ändra inte i texten.</p>
+      <h3>Regler och poäng</h3>
+      <ul>
+        <li><b>Idag:</b> färst försök vinner. Lika antal ger delad plats.</li>
+        <li><b>Veckan och Totalt:</b> poäng per dag: 1 försök = 6 p, 2 = 5 p, 3 = 4 p, 4 = 3 p, 5 = 2 p, 6 = 1 p, X (inte klarat) = 0 p. Flest poäng leder. Vid lika poäng vinner lägst snitt antal försök.</li>
+        <li>Ett resultat per person och dag. Det första som skickas in gäller.</li>
+        <li>Bara <b>dagens</b> Wordle tas emot. Strax efter midnatt går gårdagens fortfarande att skicka in.</li>
+        <li>Veckan räknas måndag till söndag. "Dagar i rad" är hur många dagar i följd du har skickat in.</li>
+      </ul>
+      <h3>Om något går fel</h3>
+      <ul>
+        <li><b>"Fel gruppkod."</b> Kolla stavningen mot gruppchatten. Stora och små bokstäver spelar ingen roll.</li>
+        <li><b>"Hittade inget Wordle-resultat."</b> Klistra in hela texten från Dela, inte en länk eller en skärmdump.</li>
+        <li><b>"Det där är inte dagens Wordle."</b> Du har kopierat ett gammalt resultat. Öppna Wordle igen och tryck Share på dagens spel.</li>
+        <li><b>"… har redan skickat in."</b> Du, eller någon med samma namn, har redan ett resultat idag. Välj ett unikt namn.</li>
+        <li>Fel resultat eller fel namn? Säg till den som driver sidan, så rättas det i listan.</li>
+      </ul>
+    </section>
+
+    <section class="gsec" id="g-kalender">
+      <h2>Schemat i din kalender</h2>
+      <p>Du kan prenumerera på schemat i mobilens kalender. Då kommer ändringar in automatiskt. Knapparna finns under <a href="#kalender">Lägg in i din kalender</a> på schemasidan.</p>
+      <ol>
+        <li>Välj först din grupp i Analys II i filterspalten (Grupp 1 eller 2), om du bara vill se dina seminarier.</li>
+        <li><b>iPhone / Mac:</b> tryck på knappen <b>iPhone / Mac</b> och sedan <b>Prenumerera</b>.</li>
+        <li><b>Android / Google:</b> tryck på <b>Google Kalender</b>, gärna på en dator. Kalendern syns sedan i Google Kalender-appen. Google uppdaterar ibland bara en gång per dygn.</li>
+        <li><b>Outlook och andra:</b> tryck <b>Kopiera länk</b> och lägg till den som "prenumerera från webben".</li>
+      </ol>
+      <p class="tip">"Ladda ned .ics-fil" ger en engångskopia som inte uppdateras. Välj prenumeration om du vill ha ändringar automatiskt.</p>
+    </section>
+
+    <section class="gsec" id="g-ovrigt">
+      <h2>Övrigt</h2>
+      <ul>
+        <li><b>Blockvy och Textvy:</b> växla mellan veckoschema i block och en tät lista. Byt vecka med Föreg. och Nästa. Klicka på ett block för lärare, sal och detaljer.</li>
+        <li><b>Filter:</b> i sidofältet (på mobil: tryck <b>Filtrera</b>) kan du dölja kurser och typer, välja grupp i Analys II, och slå av och på namnsdagar och Wordle-topplistan. Valen sparas i din webbläsare.</li>
+        <li><b>Salen</b> står i fet blå text i varje block. I textvyn och i detaljrutan är salen en länk till Mazemap.</li>
+        <li><b>Uppdatera nu:</b> sidan hämtar schemat från TimeEdit var 30:e minut. Knappen hämtar den senaste versionen direkt.</li>
+        <li><b>Egen TimeEdit-länk:</b> under <a href="#egen">Hämta direkt från TimeEdit</a> kan du klistra in din egen prenumerationslänk från TimeEdit. Då hämtar sidan direkt därifrån och visar det schema som din länk gäller. Länken sparas bara hos dig.</li>
+        <li><b>Dagens fakta:</b> knappen överst visar vad som hänt den här dagen i historien, från Wikipedia.</li>
+      </ul>
+      <p class="tip">Sidan är inofficiell. Om något skiljer sig från TimeEdit är det TimeEdit som gäller.</p>
+    </section>
   </div>
 </div>
 
@@ -1309,6 +1426,22 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const left = events.filter(visible).some(e => e.e > now && key(e.s) < next);
     if (!left && weeks.length > 1) wkIdx = 1;
   }
+
+  // ---------- top-level views: Schema / Guide (hash "#guide") ----------
+  function route() {
+    const h = location.hash.slice(1);
+    const inGuide = h === "guide" || h.startsWith("g-");
+    document.querySelector(".layout").hidden = inGuide;
+    document.getElementById("guide").hidden = !inGuide;
+    document.getElementById("vt-schema").setAttribute("aria-selected", String(!inGuide));
+    document.getElementById("vt-guide").setAttribute("aria-selected", String(inGuide));
+    document.getElementById("crumb-nav").hidden = inGuide;
+    const target = h && h !== "guide" ? document.getElementById(h) : null;
+    if (target) requestAnimationFrame(() => target.scrollIntoView());
+    else if (h === "guide") window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+  route();
   setView(state.view === "list" ? "list" : "week");
   renderAll();
   renderWordle();

@@ -81,6 +81,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 @media (min-width: 761px) {
   .layout.collapsed { grid-template-columns: 30px minmax(0, 1fr); }
   .layout.collapsed .side-in { display: none; }
+  .side-in { padding-right: 20px; }
   .layout.collapsed .side-rail { display: flex; position: sticky; top: 0; }
 }
 @media (max-width: 760px) { .side-fold { display: none; } .side-first { margin-top: 6px; } #side-sum::after { content: " ▾"; } .side.open #side-sum::after { content: " ▴"; } }

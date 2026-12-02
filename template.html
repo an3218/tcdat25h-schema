@@ -255,9 +255,6 @@ dialog#fact::backdrop { background: rgba(0, 0, 0, 0.35); }
 .crumbs .vtabs a:hover { text-decoration: underline; }
 .crumbs .vtabs a + a::before { content: none; }
 .vtabs .wip { font-weight: 400; color: var(--muted); font-size: 11px; }
-.ics-groups { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; }
-.ics-groups label { display: inline-flex; align-items: center; gap: 4px; color: var(--link); cursor: pointer; }
-.ics-groups .cap2 { color: var(--text); font-weight: 700; }
 .crumbs .gutter { align-items: flex-end; }
 .guide { padding-block: 16px 48px; }
 .guide-in { max-width: 72ch; display: flex; flex-direction: column; gap: 26px; }
@@ -570,8 +567,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       <p>Prenumerera på schemat i mobilens eller datorns kalender. Den uppdateras av sig själv när schemat ändras i TimeEdit, och passen syns bredvid dina egna händelser.</p>
       <div id="kalender">
         <div class="subbox">
-          <p>Länken nedan ger hela klassens schema. Välj grupp först om du bara vill ha dina seminarier: <b id="ics-choice">alla grupper</b>.</p>
-          <div id="ics-groups" class="ics-groups"></div>
+          <p>Länken ger hela klassens schema med alla grupper.</p>
           <div class="btns">
             <a class="btn" id="ics-apple" href="#">iPhone / Mac</a>
             <a class="btn" id="ics-google" href="#" target="_blank" rel="noopener">Google Kalender</a>
@@ -1352,11 +1348,9 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   // ---------- calendar subscription ----------
   function renderIcs() {
+    // One subscription for everyone: the whole class schedule, all groups.
     const site = (SITE_DATA.siteUrl || "").replace(/\/?$/, "/");
-    const gc = SITE_DATA.icsGroups || {};
-    const parts = Object.keys(gc).sort().filter(c => state.group[c] && gc[c].includes(state.group[c]))
-      .map(c => "-" + c.toLowerCase() + "-g" + state.group[c]);
-    const file = (SITE_DATA.icsBase || "tcdat25h") + parts.join("") + ".ics";
+    const file = (SITE_DATA.icsBase || "tcdat25h") + ".ics";
     const https = site + file;
     const webcal = https.replace(/^https:/, "webcal:");
     document.getElementById("ics-url").value = https;
@@ -1364,23 +1358,6 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     document.getElementById("ics-google").href = "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(webcal);
     document.getElementById("ics-dl").href = https;
     document.getElementById("ics-dl").setAttribute("download", file);
-    const chosen = Object.keys(gc).sort().filter(c => state.group[c] && gc[c].includes(state.group[c]))
-      .map(c => courseLabel(c) + " grupp " + state.group[c]);
-    document.getElementById("ics-choice").textContent = chosen.length ? chosen.join(", ") : "alla grupper";
-    // Group picker right in the export box (same setting as in "Visa på sidan").
-    const gbox = document.getElementById("ics-groups");
-    gbox.replaceChildren();
-    for (const c of Object.keys(gc).sort()) {
-      const row = el("span", { class: "ics-grow" }, el("span", { class: "cap2" }, courseLabel(c) + ":"));
-      for (const v of ["", ...gc[c]]) {
-        const id = "ics-g-" + c + "-" + (v || "alla");
-        const r = el("input", { type: "radio", name: "ics-g-" + c, id, value: v });
-        r.checked = (state.group[c] || "") === v;
-        r.addEventListener("change", () => { state.group[c] = v; save(); renderAll(); });
-        row.append(" ", el("label", { for: id }, r, v ? "Grupp " + v : "Alla"));
-      }
-      gbox.append(row);
-    }
   }
   document.getElementById("ics-copy").addEventListener("click", () => {
     const inp = document.getElementById("ics-url");

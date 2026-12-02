@@ -256,10 +256,7 @@ def to_ics(events: list, title: str, stamp: str) -> str:
 
 
 def write_ics_files(events: list, outdir: Path, stamp: str) -> list:
-    gc = group_courses(events)
-    combos = [{}]
-    for c, nums in gc.items():
-        combos = [dict(x, **{c: n}) for x in combos for n in ["", *nums]]
+    combos = [{}]  # en kalender för alla: hela klassens schema, alla grupper
     names = []
     for choice in combos:
         def keep(e):

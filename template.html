@@ -603,7 +603,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         <li>Tryck <b>Ladok</b> och logga in med ditt MauID.</li>
         <li>På startsidan eller under <b>Examinationstillfällen</b>: välj tentan och tryck <b>Anmäl</b>. En grön bekräftelse visar att det gick.</li>
       </ol>
-      <p class="tip">Du får inga mejl om att anmälan öppnat. Status: grön = öppen, gul = 5 dagar eller färre kvar, röd = stängd.</p>
+      <p class="tip">Du får inga mejl om att anmälan öppnat. Status: grön = öppen, gul = 3 dagar eller färre kvar, röd = stängd.</p>
     </section>
 
     <section class="gsec" id="g-kalender">
@@ -1550,8 +1550,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       else if (today <= close) {
         const n = diff(today, close);
         const txt = n === 0 ? "Öppen · sista dagen" : "Öppen · " + n + (n === 1 ? " dag kvar" : " dagar kvar");
-        pill = el("span", { class: "pill " + (n <= 5 ? "soon" : "open") }, txt);
-        if (n <= 5) urgent.push((e.kind === "Omtentamen" ? "omtentan" : "tentan") + " i " + courseLabel(e.course) + (n === 0 ? " stänger idag" : " stänger " + fdn(close)));
+        pill = el("span", { class: "pill " + (n <= 3 ? "soon" : "open") }, txt);
+        if (n <= 3) urgent.push((e.kind === "Omtentamen" ? "omtentan" : "tentan") + " i " + courseLabel(e.course) + (n === 0 ? " stänger idag" : " stänger " + fdn(close)));
       } else pill = el("span", { class: "pill closed" }, "Stängd");
       body.append(el("tr", null,
         el("td", { class: "when tn" }, el("b", null, fd(k)), time(e.s) + "–" + time(e.e)),

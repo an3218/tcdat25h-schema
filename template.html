@@ -485,7 +485,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       if (v == null || v === false) continue;
       if (k === "class") n.className = v; else n.setAttribute(k, v === true ? "" : v);
     }
-    for (const k of kids.flat()) if (k != null && k !== false && k !== "") n.append(k.nodeType ? k : String(k));
+    for (const k of kids.flat(Infinity)) if (k != null && k !== false && k !== "") n.append(k.nodeType ? k : String(k));
     return n;
   }
   function rel(ms) {

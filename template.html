@@ -74,6 +74,9 @@ legend { font-weight: 700; font-size: 12px; padding: 0; margin-bottom: 4px; }
 .opt { display: flex; align-items: center; gap: 6px; color: var(--link); cursor: pointer; padding: 1px 0 1px 2px; }
 .opt input { margin: 0; accent-color: var(--check, var(--head)); }
 .opt .n { color: var(--muted); font-size: 11px; margin-left: auto; }
+.cgroup { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
+.opt.ghead { color: var(--text); font-weight: 700; font-size: 12px; }
+.opt.sub { padding-left: 18px; }
 .opt.off { color: var(--muted); }
 .radios { display: flex; flex-wrap: wrap; gap: 2px 10px; padding-left: 2px; }
 .radios label { color: var(--link); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
@@ -719,7 +722,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       } else rooms.push({ id: seg, kind: "", building: "", floor: "", access: "", map: "" });
     }
     return { uid: p.UID || "", start: parseDt(p.DTSTART || "").toISOString(), end: parseDt(p.DTEND || "").toISOString(),
-      kind, course: code, courseName: NAMES[code] || "", groups: grupper, teachers: larare, moment, details, links, rooms };
+      kind, course: code, courseName: NAMES[code] || "", term: ((kurser.concat(grupper).join(" ").match(/-(HT|VT)(\d{4})/) || []).slice(1).join("")), groups: grupper, teachers: larare, moment, details, links, rooms };
   }
   function parseIcs(text) {
     const t = text.replace(/\r\n/g, "\n").replace(/\n[ \t]/g, "");
@@ -784,6 +787,29 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
   // Name days: "YYYY-MM-DD" key -> "Beata, Beatrice" (or "" when hidden / none).
   const nameDay = k => (state.nameDays && SITE_DATA.namnsdagar && (SITE_DATA.namnsdagar[k.slice(5)] || []).join(", ")) || "";
+  // Course groups for the filter: current study period (has regular teaching), previous period
+  // (same term, only exams left) and earlier terms (older course instances).
+  function courseGroups() {
+    const info = new Map();
+    for (const e of events) {
+      if (!e.course) continue;
+      if (!info.has(e.course)) info.set(e.course, { teaching: false, terms: new Map() });
+      const i = info.get(e.course);
+      if (!isExam(e)) i.teaching = true;
+      if (e.term) i.terms.set(e.term, (i.terms.get(e.term) || 0) + 1);
+    }
+    const termOf = c => { const m = info.get(c).terms; return [...m.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || ""; };
+    const cur = courses.filter(c => info.get(c)?.teaching);
+    const curTerms = new Set(cur.map(termOf).filter(Boolean));
+    const prev = courses.filter(c => !cur.includes(c) && curTerms.has(termOf(c)));
+    const old = courses.filter(c => !cur.includes(c) && !prev.includes(c));
+    const oldTerms = [...new Set(old.map(termOf).filter(Boolean))].sort().reverse();
+    return [
+      { id: "nu", label: "Pågående läsperiod", courses: cur },
+      { id: "forra", label: "Förra läsperioden", courses: prev },
+      { id: "aldre", label: "Tidigare terminer" + (oldTerms.length ? " (" + oldTerms.join(", ") + ")" : ""), courses: old },
+    ].filter(g => g.courses.length);
+  }
   const groupable = c => !!(SITE_DATA.icsGroups || {})[c];
   function visible(e) {
     if (e.course && state.hidden.includes(e.course)) return false;
@@ -805,18 +831,32 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   // ---------- filters ----------
   function renderFilters() {
     const fc = document.getElementById("f-course");
-    fc.querySelectorAll(".opt").forEach(n => n.remove());
-    for (const c of courses) {
-      const n = events.filter(e => e.course === c).length;
-      const on = !state.hidden.includes(c);
-      const id = "fc-" + c;
-      const box = el("input", { type: "checkbox", id });
-      box.checked = on;
-      box.addEventListener("change", () => {
-        state.hidden = box.checked ? state.hidden.filter(x => x !== c) : [...state.hidden, c];
+    fc.querySelectorAll(".opt, .cgroup").forEach(n => n.remove());
+    for (const grp of courseGroups()) {
+      const allOn = grp.courses.every(c => !state.hidden.includes(c));
+      const someOn = grp.courses.some(c => !state.hidden.includes(c));
+      const gid = "fg-period-" + grp.id;
+      const gbox = el("input", { type: "checkbox", id: gid });
+      gbox.checked = allOn; gbox.indeterminate = someOn && !allOn;
+      gbox.addEventListener("change", () => {
+        state.hidden = allOn ? [...new Set([...state.hidden, ...grp.courses])] : state.hidden.filter(x => !grp.courses.includes(x));
         save(); renderAll();
       });
-      fc.append(el("label", { class: "opt" + (on ? "" : " off"), for: id }, box, courseLabel(c), el("span", { class: "n" }, n)));
+      const wrap = el("div", { class: "cgroup" },
+        el("label", { class: "opt ghead" + (someOn ? "" : " off"), for: gid }, gbox, grp.label));
+      for (const c of grp.courses) {
+        const n = events.filter(e => e.course === c).length;
+        const on = !state.hidden.includes(c);
+        const id = "fc-" + c;
+        const box = el("input", { type: "checkbox", id });
+        box.checked = on;
+        box.addEventListener("change", () => {
+          state.hidden = box.checked ? state.hidden.filter(x => x !== c) : [...state.hidden, c];
+          save(); renderAll();
+        });
+        wrap.append(el("label", { class: "opt sub" + (on ? "" : " off"), for: id }, box, courseLabel(c), el("span", { class: "n" }, n)));
+      }
+      fc.append(wrap);
     }
 
     const fg = document.getElementById("f-group");

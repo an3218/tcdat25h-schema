@@ -417,11 +417,13 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   .hol-in { padding-block: 5px; font-size: 12px; }
   .hol-title { font-size: 14px; }
   /* Tabs + section links: one line each, swipe if needed */
-  .crumbs .gutter { flex-direction: column; align-items: stretch; gap: 4px; padding-block: 4px 6px; }
-  .crumbs .vtabs, #crumb-nav { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
-  .crumbs .vtabs::-webkit-scrollbar, #crumb-nav::-webkit-scrollbar { display: none; }
-  .crumbs .vtabs { margin-bottom: -5px; }
-  .crumbs .vtabs a { padding: 5px 11px 6px; flex: none; }
+  /* Tabs as a clean full-width segmented row; section jump links are hidden (sections follow each other anyway) */
+  .crumbs .gutter { padding-block: 0; display: block; }
+  #crumb-nav { display: none !important; }
+  .crumbs .vtabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; }
+  .crumbs .vtabs a { text-align: center; padding: 10px 4px 9px; border: 0; border-bottom: 3px solid transparent; font-size: 13px; white-space: nowrap; top: 0; }
+  .crumbs .vtabs a[aria-selected="true"] { border: 0; border-bottom: 3px solid var(--toprule, var(--yellow)); background: transparent; color: var(--text); top: 0; }
+  .crumbs { border-bottom: 1px solid var(--hair); }
   .lg { display: none; }
   .sm { display: inline; }
   /* Week grid: all weekdays fit the screen, blocks show what you need */

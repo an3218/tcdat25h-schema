@@ -319,6 +319,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
     <section id="wordle" hidden>
       <h2>Wordle-topplista</h2>
+      <p class="refresh-msg" id="wl-msg" role="status"></p>
       <form class="subbox" id="wl-join" autocomplete="off">
         <p>Skriv in gruppens kod för att se topplistan och skicka in resultat. Fråga i gruppen om du inte har den.</p>
         <div class="urlrow"><label for="wl-code" class="sr">Gruppkod</label><input id="wl-code" type="text" placeholder="Gruppkod" spellcheck="false"><button class="btn" type="submit">Gå med</button></div>
@@ -333,7 +334,6 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
           <textarea id="wl-share" rows="3" placeholder="Tryck Dela i Wordle och klistra in här, t.ex. Wordle 1 992 3/6"></textarea>
           <div class="btns"><button class="btn" type="submit" id="wl-send">Skicka resultat</button><a class="btn plain" href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Spela Wordle</a></div>
         </form>
-        <p class="refresh-msg" id="wl-msg" role="status"></p>
         <div class="bar"><div class="tabs" id="wl-tabs" role="tablist" aria-label="Topplista">
           <button type="button" role="tab" data-tab="today">Idag</button>
           <button type="button" role="tab" data-tab="week">Veckan</button>

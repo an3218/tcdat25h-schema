@@ -327,6 +327,39 @@ table.anm td.when b { display: block; }
   table.anm td:nth-child(n+2) { grid-column: 2; }
   table.anm td[data-label]::before { content: attr(data-label) " "; color: var(--muted); }
 }
+
+/* "När kommer omtentan?!?" tab */
+.om-in { max-width: 900px; display: flex; flex-direction: column; gap: 22px; padding-block: 16px 48px; }
+.om-intro { display: flex; flex-direction: column; gap: 6px; max-width: 75ch; }
+.om-intro p, .om-intro ul { margin: 0; line-height: 1.5; }
+.om-intro ul { padding-left: 20px; display: flex; flex-direction: column; gap: 3px; }
+.om-note { font-size: 12px; color: var(--muted); }
+.om-h { margin: 0; font-size: 14px; }
+.om-tl-scroll { overflow-x: auto; border: 1px solid var(--hair); }
+.om-tl { min-width: 640px; position: relative; padding: 6px 10px 10px; }
+.om-months { position: relative; height: 18px; margin-left: 120px; border-bottom: 1px solid var(--rule); }
+.om-months span { position: absolute; top: 0; font-size: 11px; color: var(--muted); padding-left: 4px; border-left: 1px solid var(--hair); height: 100%; }
+.om-lane { display: flex; align-items: center; height: 34px; border-bottom: 1px solid var(--hair); }
+.om-lane .lab { width: 120px; flex: none; font-size: 12px; font-weight: 700; padding-right: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.om-track { position: relative; flex: 1; height: 100%; }
+.om-dot { position: absolute; top: 7px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid var(--exam); background: var(--bg); box-sizing: border-box; }
+.om-dot.re { background: var(--exam); }
+.om-dot-l { position: absolute; top: 20px; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
+.om-today { position: absolute; top: 0; bottom: 0; border-left: 2px solid var(--nowline); }
+.om-today-l { position: absolute; top: -1px; font-size: 10px; color: var(--nowline); transform: translateX(3px); }
+.om-mgrid { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--hair); }
+.om-list { display: flex; flex-direction: column; gap: 12px; }
+.om-course { border: 1px solid var(--hair); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.om-course h4 { margin: 0; font-size: 14px; }
+.om-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.om-step { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 2px 10px; align-items: baseline; }
+.om-step .tag2 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.om-step.re .tag2 { color: var(--exam); }
+.om-step .main2 b { font-size: 13px; }
+.om-step .meta2 { grid-column: 2; font-size: 12px; color: var(--muted); }
+.om-step .krock { grid-column: 2; font-size: 12px; font-weight: 700; color: var(--soon-fg); background: var(--soon-bg); border: 1px solid var(--soon-bd); padding: 1px 6px; justify-self: start; }
+.om-step .fri { grid-column: 2; font-size: 12px; color: var(--ok-fg); }
+.om-arrow { color: var(--muted); font-size: 12px; padding-left: 30px; line-height: 1; }
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
 
 /* Narrow screens: filter column folds into a toggle, table rows reflow to time + details */
@@ -376,7 +409,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <div class="holiday" id="holiday" hidden></div>
 <div class="crumbs">
   <div class="gutter">
-    <nav class="vtabs" aria-label="Sidor"><a href="#" id="vt-schema">Schema</a><a href="#guide" id="vt-guide">Guide</a></nav>
+    <nav class="vtabs" aria-label="Sidor"><a href="#" id="vt-schema">Schema</a><a href="#omtentor" id="vt-om">När kommer omtentan?!?</a><a href="#guide" id="vt-guide">Guide</a></nav>
     <nav id="crumb-nav"><b id="count">0 pass</b> &nbsp;|&nbsp; <a href="#schema">Schema</a><a href="#tentor">Inlämningar</a><a href="#anmalan">Tentor</a><a href="#kalender">Lägg in i kalendern</a><a href="#wordle">Wordle</a></nav>
   </div>
 </div>
@@ -523,9 +556,33 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   </div>
 </div>
 
+<div class="guide gutter" id="omtentor" hidden>
+  <div class="om-in">
+    <div class="om-intro">
+      <h2>När kommer omtentan?!?</h2>
+      <p><b>Syfte:</b> att snabbt se <b>när nästa chans kommer</b> om en tenta inte går vägen, och om den omtentan <b>krockar med andra tentor</b>. Då kan du planera vilken tenta du satsar på och när.</p>
+      <p><b>Vad den gör:</b> samlar <b>alla tentor och omtentor</b> som finns i schemat, per kurs och i datumordning, och markerar när två tentor ligger nära varandra.</p>
+      <ul>
+        <li><b>Tidslinjen</b> visar var tentorna ligger månad för månad. Ring = ordinarie tenta, fylld prick = omtenta.</li>
+        <li><b>Under tidslinjen</b> står varje kurs med tentorna i ordning: ordinarie → omtenta → omtenta 2, med anmälningsperiod.</li>
+        <li><b>⚠ Krock</b> betyder att en annan tenta ligger inom en vecka före eller efter. Grön bock = ingen annan tenta den veckan.</li>
+      </ul>
+      <p class="om-note">Fliken visar alltid allt, oavsett vad du valt under "Visa på sidan". Omtentor som TimeEdit inte har schemalagt än (till exempel i augusti) syns först när de läggs in.</p>
+    </div>
+    <section class="gsec">
+      <h3 class="om-h">Tidslinje</h3>
+      <div class="om-tl-scroll"><div class="om-tl" id="om-tl"></div></div>
+    </section>
+    <section class="gsec">
+      <h3 class="om-h">Per kurs</h3>
+      <div class="om-list" id="om-list"></div>
+    </section>
+  </div>
+</div>
+
 <div class="guide gutter" id="guide" hidden>
   <div class="guide-in">
-    <p class="guide-lead">Här finns instruktioner för sidans funktioner. Hoppa direkt till: <a href="#g-app">App på mobilen</a> · <a href="#g-wordle">Wordle-tävlingen</a> · <a href="#g-tenta">Tentaanmälan</a> · <a href="#g-kalender">Kalendern</a> · <a href="#g-ovrigt">Övrigt</a></p>
+    <p class="guide-lead">Här finns instruktioner för sidans funktioner. Hoppa direkt till: <a href="#g-app">App på mobilen</a> · <a href="#g-wordle">Wordle-tävlingen</a> · <a href="#g-tenta">Tentaanmälan</a> · <a href="#g-omtenta">Omtentor</a> · <a href="#g-kalender">Kalendern</a> · <a href="#g-ovrigt">Övrigt</a></p>
 
     <section class="gsec" id="g-app">
       <h2>Lägg schemat som en app på mobilen</h2>
@@ -611,6 +668,17 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         <li>På startsidan eller under <b>Examinationstillfällen</b>: välj tentan och tryck <b>Anmäl</b>. En grön bekräftelse visar att det gick.</li>
       </ol>
       <p class="tip">Du får inga mejl om att anmälan öppnat. Status: grön = öppen, gul = 3 dagar eller färre kvar, röd = stängd.</p>
+    </section>
+
+    <section class="gsec" id="g-omtenta">
+      <h2>När kommer omtentan?!?</h2>
+      <p>Fliken <a href="#omtentor">När kommer omtentan?!?</a> överst på sidan visar alla tentor och omtentor i schemat, per kurs. Den hjälper dig planera om en tenta inte går vägen.</p>
+      <ul>
+        <li><b>Tidslinjen</b>: en rad per kurs, månad för månad. Ring = ordinarie tenta, fylld prick = omtenta, röd linje = idag.</li>
+        <li><b>Per kurs</b>: ordinarie → omtenta → omtenta 2, med datum, tid, plats och anmälningsperiod.</li>
+        <li><b>⚠ Krock</b>: en annan tenta ligger inom en vecka. <b>✓</b> betyder fritt.</li>
+        <li>Fliken visar alltid allt, oberoende av filtren. Omtentor som inte är schemalagda än syns först när TimeEdit lägger in dem.</li>
+      </ul>
     </section>
 
     <section class="gsec" id="g-kalender">
@@ -1642,7 +1710,73 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     alert.hidden = !urgent.length;
     alert.textContent = urgent.length ? "Snart stängt: anmälan till " + urgent.join(" och ") + "." : "";
   }
-  function renderAll() { renderFilters(); renderLive(); renderIcs(); }
+
+  // ---------- "När kommer omtentan?!?" ----------
+  function renderOmtentor() {
+    const tl = document.getElementById("om-tl"), list = document.getElementById("om-list");
+    if (!tl) return;
+    tl.replaceChildren(); list.replaceChildren();
+    const now = new Date();
+    const exams = events.filter(e => isExam(e) && e.e > now).sort((a, b) => a.s - b.s);
+    if (!exams.length) { list.append(el("p", { class: "om-note" }, "Inga tentor i schemat just nu.")); return; }
+    const byCourse = new Map();
+    for (const e of exams) { const c = e.course || "?"; if (!byCourse.has(c)) byCourse.set(c, []); byCourse.get(c).push(e); }
+    const courseOrder = [...byCourse.keys()].sort((a, b) => byCourse.get(a)[0].s - byCourse.get(b)[0].s);
+    const fdn = d => fShort.format(d).replace(/\.$/, "");
+    const label = e => e.kind === "Omtentamen" ? "Omtenta" : "Ordinarie";
+
+    // Timeline: from the start of this month to the end of the last exam month.
+    const [y0, m0] = key(now).split("-").map(Number);
+    const last = exams[exams.length - 1].s;
+    const [y1, m1] = key(last).split("-").map(Number);
+    const start = Date.UTC(y0, m0 - 1, 1), end = Date.UTC(y1, m1, 1);
+    const pct = d => ((d - start) / (end - start)) * 100;
+    const months = [];
+    for (let y = y0, m = m0; Date.UTC(y, m - 1, 1) < end; m === 12 ? (y++, m = 1) : m++) months.push([y, m]);
+    const fMon = fmt({ month: "short" });
+    const head = el("div", { class: "om-months" });
+    for (const [y, m] of months) {
+      const s = el("span", null, cap(fMon.format(new Date(Date.UTC(y, m - 1, 15)))).replace(".", "") + (m === 1 || (y === y0 && m === m0) ? " " + y : ""));
+      s.style.left = pct(Date.UTC(y, m - 1, 1)) + "%";
+      head.append(s);
+    }
+    tl.append(head);
+    for (const c of courseOrder) {
+      const track = el("div", { class: "om-track" });
+      for (const [y, m] of months) { const g = el("div", { class: "om-mgrid" }); g.style.left = pct(Date.UTC(y, m - 1, 1)) + "%"; track.append(g); }
+      const tdy = el("div", { class: "om-today", title: "Idag" }); tdy.style.left = pct(now) + "%"; track.append(tdy);
+      for (const e of byCourse.get(c)) {
+        const dot = el("div", { class: "om-dot" + (e.kind === "Omtentamen" ? " re" : ""), title: label(e) + " " + courseLabel(c) + ": " + fdn(e.s) + " " + time(e.s) });
+        dot.style.left = pct(e.s) + "%";
+        const l = el("div", { class: "om-dot-l" }, fDm.format(e.s)); l.style.left = pct(e.s) + "%";
+        track.append(dot, l);
+      }
+      tl.append(el("div", { class: "om-lane" }, el("div", { class: "lab", title: courseLabel(c) }, shortName(c)), track));
+    }
+
+    // Per course: ordinary -> retake -> retake 2, with registration window and clash check (other exams within ±7 days).
+    for (const c of courseOrder) {
+      const steps = el("ol", { class: "om-steps" });
+      const list2 = byCourse.get(c);
+      let reN = 0;
+      list2.forEach((e, i) => {
+        if (i) steps.append(el("li", { class: "om-arrow", "aria-hidden": "true" }, "↓"));
+        const k = key(e.s), open = addDays(k, -21), close = addDays(k, -7);
+        const isRe = e.kind === "Omtentamen";
+        if (isRe) reN++;
+        const near = exams.filter(o => o !== e && Math.abs(o.s - e.s) <= 7 * 864e5)
+          .map(o => { const dd = Math.round((keyDate(key(o.s)) - keyDate(k)) / 864e5); return (dd === 0 ? "samma dag som " : Math.abs(dd) + (Math.abs(dd) === 1 ? " dag " : " dagar ") + (dd > 0 ? "före " : "efter ")) + label(o).toLowerCase() + " i " + shortName(o.course) + " (" + fdn(o.s) + ")"; });
+        const where = [...new Set(e.rooms.map(r => r.building || r.id))].join(", ");
+        steps.append(el("li", { class: "om-step" + (isRe ? " re" : "") },
+          el("span", { class: "tag2" }, isRe ? "Omtenta" + (reN > 1 ? " " + reN : "") : "Ordinarie"),
+          el("span", { class: "main2" }, el("b", null, cap(fLong.format(e.s))), " " + time(e.s) + "–" + time(e.e)),
+          el("span", { class: "meta2" }, (where ? where + " · " : "") + "anmälan " + fdn(keyDate(open)) + "–" + fdn(keyDate(close))),
+          near.length ? el("span", { class: "krock" }, "⚠ Krock: " + near.join("; ")) : el("span", { class: "fri" }, "✓ Ingen annan tenta inom en vecka")));
+      });
+      list.append(el("div", { class: "om-course" }, el("h4", null, courseLabel(c), NAMES[c] ? el("span", { class: "code" }, c) : null), steps));
+    }
+  }
+  function renderAll() { renderFilters(); renderLive(); renderIcs(); if (!document.getElementById("omtentor").hidden) renderOmtentor(); }
 
   document.getElementById("f-nd").addEventListener("change", ev => { state.nameDays = ev.target.checked; save(); renderAll(); });
   document.getElementById("clear").addEventListener("click", () => {
@@ -1673,18 +1807,22 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   function route() {
     const h = location.hash.slice(1);
     const inGuide = h === "guide" || h.startsWith("g-");
-    document.querySelector(".layout").hidden = inGuide;
+    const inOm = h === "omtentor";
+    document.querySelector(".layout").hidden = inGuide || inOm;
     document.getElementById("guide").hidden = !inGuide;
-    document.getElementById("vt-schema").setAttribute("aria-selected", String(!inGuide));
+    document.getElementById("omtentor").hidden = !inOm;
+    document.getElementById("vt-schema").setAttribute("aria-selected", String(!inGuide && !inOm));
     document.getElementById("vt-guide").setAttribute("aria-selected", String(inGuide));
-    document.getElementById("crumb-nav").hidden = inGuide;
-    const target = h && h !== "guide" ? document.getElementById(h) : null;
+    document.getElementById("vt-om").setAttribute("aria-selected", String(inOm));
+    document.getElementById("crumb-nav").hidden = inGuide || inOm;
+    if (inOm) renderOmtentor();
+    const target = h && h !== "guide" && !inOm ? document.getElementById(h) : null;
     if (target) requestAnimationFrame(() => target.scrollIntoView());
-    else if (h === "guide") window.scrollTo(0, 0);
+    else if (h === "guide" || inOm) window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
   route();
-  window.addEventListener("load", () => { if (location.hash === "#guide") setTimeout(() => window.scrollTo(0, 0), 0); });
+  window.addEventListener("load", () => { if (location.hash === "#guide" || location.hash === "#omtentor") setTimeout(() => window.scrollTo(0, 0), 0); });
 
   // ---------- dark view ----------
   function setTheme(mode, persist) {

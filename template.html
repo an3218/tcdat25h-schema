@@ -831,6 +831,18 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   function renderFilters() {
     const fc = document.getElementById("f-course");
     fc.querySelectorAll(".opt, .cgroup").forEach(n => n.remove());
+    // "Omtentor" sits first: one switch for all retakes (same setting as Typ → Omtentamen).
+    if (kinds.includes("Omtentamen")) {
+      const on = !state.hiddenKinds.includes("Omtentamen");
+      const box = el("input", { type: "checkbox", id: "f-omt" });
+      box.checked = on;
+      box.addEventListener("change", () => {
+        state.hiddenKinds = box.checked ? state.hiddenKinds.filter(x => x !== "Omtentamen") : [...state.hiddenKinds, "Omtentamen"];
+        save(); renderAll();
+      });
+      const n = events.filter(e => e.kind === "Omtentamen").length;
+      fc.append(el("div", { class: "cgroup" }, el("label", { class: "opt ghead" + (on ? "" : " off"), for: "f-omt" }, box, "Omtentor", el("span", { class: "n" }, n))));
+    }
     for (const grp of courseGroups()) {
       const allOn = grp.courses.every(c => !state.hidden.includes(c));
       const someOn = grp.courses.some(c => !state.hidden.includes(c));
@@ -887,7 +899,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     ndBox.closest("label").classList.toggle("off", !state.nameDays);
     const fk = document.getElementById("f-kind");
     fk.querySelectorAll(".opt").forEach(n => n.remove());
-    for (const k of kinds) {
+    for (const k of kinds.filter(k => k !== "Omtentamen")) {
       const n = events.filter(e => e.kind === k).length;
       const on = !state.hiddenKinds.includes(k);
       const id = "fk-" + k.replace(/\W+/g, "_");

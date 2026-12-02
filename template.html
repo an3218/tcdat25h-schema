@@ -64,7 +64,23 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 
 /* Two columns */
 .layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: start; }
-.side { background: var(--panel); border-right: 1px solid var(--hair); min-height: 100%; }
+.side { background: var(--panel); border-right: 1px solid var(--hair); min-height: 100%; position: relative; }
+.layout { transition: grid-template-columns 0.18s ease; }
+@media (prefers-reduced-motion: reduce) { .layout { transition: none; } }
+.sh-act { display: inline-flex; align-items: baseline; gap: 10px; }
+.side-fold { font: inherit; font-size: 15px; line-height: 1; color: var(--link); background: none; border: 1px solid var(--hair); padding: 0 6px 2px; cursor: pointer; }
+.side-fold:hover { background: var(--hover); }
+.side-first { margin: -4px 0 0; font-size: 11px; font-weight: 700; color: var(--soon-fg); background: var(--soon-bg); border: 1px solid var(--soon-bd); padding: 4px 6px; }
+.side-rail { display: none; font: inherit; width: 100%; min-height: 220px; background: var(--panel); border: 0; cursor: pointer; padding: 12px 0; flex-direction: column; align-items: center; gap: 10px; color: var(--link); }
+.side-rail:hover { background: var(--hover); }
+.rail-txt { writing-mode: vertical-rl; font-weight: 700; font-size: 12px; letter-spacing: 0.04em; }
+.rail-n { writing-mode: vertical-rl; font-size: 11px; color: var(--exam); font-weight: 700; }
+@media (min-width: 761px) {
+  .layout.collapsed { grid-template-columns: 30px minmax(0, 1fr); }
+  .layout.collapsed .side-in { display: none; }
+  .layout.collapsed .side-rail { display: flex; position: sticky; top: 0; }
+}
+@media (max-width: 760px) { .side-fold { display: none; } .side-first { margin-top: 6px; } #side-sum::after { content: " ▾"; } .side.open #side-sum::after { content: " ▴"; } }
 .side-in { padding: 10px 12px 24px; display: flex; flex-direction: column; gap: 14px; }
 .side-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--rule); padding-bottom: 5px; }
 .side-head b { font-size: 12px; }
@@ -491,8 +507,10 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <div class="layout">
   <aside class="side" id="side">
     <button class="side-toggle" type="button" id="side-toggle" aria-expanded="false" aria-controls="side-in">Visa/Filtrera <span id="side-sum">Allt visas</span></button>
+    <button class="side-rail" id="side-rail" type="button" aria-expanded="false" aria-label="Visa filterpanelen"><span class="rail-txt">Visa/Filtrera »</span><span class="rail-n" id="rail-n"></span></button>
     <div class="side-in" id="side-in">
-      <div class="side-head"><b>Visa/Filtrera</b><button type="button" id="clear">Visa allt</button></div>
+      <div class="side-head"><b>Visa/Filtrera</b><span class="sh-act"><button type="button" id="clear">Visa allt</button><button type="button" class="side-fold" id="side-fold" title="Fäll ihop panelen" aria-label="Fäll ihop panelen">«</button></span></div>
+      <p class="side-first" id="side-first" hidden>Välj vad du vill se. Du kan fälla ihop panelen när du är klar.</p>
       <p class="side-hint">Det du kryssar ur döljs i schemat, under Tentor och under Inlämningar. <b>Dina inställningar sparas</b> till nästa gång du besöker sidan.</p>
       <fieldset id="f-course"><legend>Kurser</legend></fieldset>
       <div id="f-group"></div>
@@ -902,10 +920,10 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   const fKeyEarly = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 
-  let state = { hidden: [], hiddenKinds: [], group: {}, view: "week", nameDays: true, wordle: true, themes: true, factsPref: null, countdown: true };
+  let state = { hidden: [], hiddenKinds: [], group: {}, view: "week", nameDays: true, wordle: true, themes: true, factsPref: null, countdown: true, sideOpen: null };
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week", nameDays: s.nameDays !== false, wordle: s.wordle !== false, themes: s.themes !== false, factsPref: typeof s.factsPref === "boolean" ? s.factsPref : null, countdown: s.countdown !== false };
+    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week", nameDays: s.nameDays !== false, wordle: s.wordle !== false, themes: s.themes !== false, factsPref: typeof s.factsPref === "boolean" ? s.factsPref : null, countdown: s.countdown !== false, sideOpen: typeof s.sideOpen === "boolean" ? s.sideOpen : null };
   } catch (_) {}
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} };
   // Older saves hid all deadlines as "Inlämning"; map that to the new sub-categories.
@@ -1106,6 +1124,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
     const active = state.hidden.length + state.hiddenKinds.length + Object.values(state.group).filter(Boolean).length;
     document.getElementById("side-sum").textContent = active ? active + " dolda" : "Allt visas";
+    document.getElementById("rail-n").textContent = active ? active + " dolda" : "";
   }
 
   // ---------- exams / deadlines ----------
@@ -2067,14 +2086,22 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
   document.getElementById("f-nd").addEventListener("change", ev => { state.nameDays = ev.target.checked; save(); renderAll(); });
   document.getElementById("clear").addEventListener("click", () => {
-    state = { hidden: [], hiddenKinds: [], group: {}, view: state.view, nameDays: state.nameDays, wordle: state.wordle, themes: state.themes, factsPref: state.factsPref, countdown: state.countdown }; save(); renderAll();
+    state = { hidden: [], hiddenKinds: [], group: {}, view: state.view, nameDays: state.nameDays, wordle: state.wordle, themes: state.themes, factsPref: state.factsPref, countdown: state.countdown, sideOpen: state.sideOpen }; save(); renderAll();
   });
-  const side = document.getElementById("side"), tog = document.getElementById("side-toggle");
-  tog.addEventListener("click", () => {
-    const open = !side.classList.contains("open");
+  // Filter panel: open on the first visit, then remembered per device.
+  const side = document.getElementById("side"), tog = document.getElementById("side-toggle"), layoutEl = document.querySelector(".layout");
+  function setSide(open, persist) {
     side.classList.toggle("open", open);
+    layoutEl.classList.toggle("collapsed", !open);
     tog.setAttribute("aria-expanded", String(open));
-  });
+    document.getElementById("side-rail").setAttribute("aria-expanded", String(open));
+    if (persist) { state.sideOpen = open; save(); }
+    document.getElementById("side-first").hidden = typeof state.sideOpen === "boolean";
+  }
+  setSide(state.sideOpen !== false, false);
+  tog.addEventListener("click", () => setSide(!side.classList.contains("open"), true));
+  document.getElementById("side-fold").addEventListener("click", () => setSide(false, true));
+  document.getElementById("side-rail").addEventListener("click", () => setSide(true, true));
 
   document.getElementById("tab-week").addEventListener("click", () => setView("week"));
   document.getElementById("tab-list").addEventListener("click", () => setView("list"));

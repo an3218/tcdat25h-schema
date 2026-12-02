@@ -378,6 +378,25 @@ table.anm td.when b { display: block; }
 @media (min-width: 761px) { .holiday.desk-hide { display: none !important; } }
 @media (max-width: 760px) { .hol-chip { display: none !important; } }
 
+
+/* Spel menu + Snake */
+.games-list { position: fixed; z-index: 60; min-width: 160px; background: var(--bg); border: 1px solid var(--rule); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); display: flex; flex-direction: column; padding: 4px 0; }
+.games-list a, .games-list button { font: inherit; font-size: 13px; text-align: left; color: var(--link); background: none; border: 0; padding: 7px 14px; cursor: pointer; text-decoration: none; }
+.games-list a:hover, .games-list button:hover { background: var(--hover); }
+.games-list .gl-note { color: var(--muted); font-size: 11px; }
+dialog#snake { border: 0; padding: 0; background: transparent; max-width: min(400px, calc(100vw - 24px)); width: 100%; }
+dialog#snake::backdrop { background: rgba(0, 0, 0, 0.45); }
+.snake-box .sn-score { margin-left: auto; margin-right: 10px; font-size: 12px; color: var(--muted); }
+.sn-in { padding: 12px 14px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#sn-canvas { width: min(320px, calc(100vw - 64px)); height: auto; aspect-ratio: 1; border: 1px solid var(--rule); touch-action: none; }
+.sn-msg { margin: 0; min-height: 1.3em; font-size: 13px; font-weight: 700; text-align: center; }
+.sn-ctrl { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 38px); gap: 4px; }
+.sn-ctrl [data-sn="0,-1"] { grid-column: 2; grid-row: 1; }
+.sn-ctrl [data-sn="-1,0"] { grid-column: 1; grid-row: 2; }
+.sn-ctrl .sn-start { grid-column: 2; grid-row: 2; font-size: 11px; padding: 0; }
+.sn-ctrl [data-sn="1,0"] { grid-column: 3; grid-row: 2; }
+.sn-ctrl [data-sn="0,1"] { grid-column: 2; grid-row: 3; }
+.sn-help { margin: 0; font-size: 11px; color: var(--muted); text-align: center; }
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
 
 /* Narrow screens: filter column folds into a toggle, table rows reflow to time + details */
@@ -454,7 +473,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <header class="top">
   <div class="gutter">
     <div class="brand">TCDAT25h<small>Civilingenjör datateknik, Malmö universitet</small><span class="stamp stamp-m tn" id="stamp-m"></span><span class="hol-chip" id="hol-chip" hidden></span></div>
-    <div class="refresh-row"><span class="stamp tn" id="stamp"></span><button class="btn" type="button" id="refresh">Uppdatera nu</button><a class="btn" href="https://canvas.mau.se/" target="_blank" rel="noopener">Canvas</a><a class="btn" href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Wordle</a><button class="btn" type="button" id="theme-btn" aria-pressed="false">Mörkt läge</button></div>
+    <div class="refresh-row"><span class="stamp tn" id="stamp"></span><button class="btn" type="button" id="refresh">Uppdatera nu</button><a class="btn" href="https://canvas.mau.se/" target="_blank" rel="noopener">Canvas</a><span class="games"><button class="btn" type="button" id="games-btn" aria-haspopup="true" aria-expanded="false">Spel ▾</button></span><button class="btn" type="button" id="theme-btn" aria-pressed="false">Mörkt läge</button></div>
   </div>
   <div class="gutter msgrow"><div class="refresh-msg" id="refresh-msg" role="status"></div></div>
 </header>
@@ -684,7 +703,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       </ol>
       <h3>Varje dag: skicka in ditt resultat</h3>
       <ol>
-        <li>Spela dagens Wordle, till exempel via knappen <b>Wordle</b> överst på sidan.</li>
+        <li>Spela dagens Wordle, till exempel via <b>Spel → Wordle</b> överst på sidan.</li>
         <li>När du är klar visas din statistik. Tryck på <b>Share</b> (Dela).
           <ul>
             <li><b>iPhone:</b> en meny öppnas. Välj <b>Kopiera</b>.</li>
@@ -759,6 +778,30 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     </section>
   </div>
 </div>
+
+<div class="games-list" id="games-list" role="menu" hidden>
+  <a role="menuitem" href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Wordle</a>
+  <a role="menuitem" href="https://timeguessr.com/" target="_blank" rel="noopener">TimeGuessr</a>
+  <button role="menuitem" type="button" id="snake-open">Snake <span class="gl-note">(spela här)</span></button>
+</div>
+
+<dialog id="snake" aria-labelledby="snake-title">
+  <div class="fact-box snake-box">
+    <div class="fact-head"><h2 id="snake-title">Snake</h2><span class="sn-score tn" id="sn-score"></span><button class="fact-x" type="button" id="snake-close" aria-label="Stäng">×</button></div>
+    <div class="sn-in">
+      <canvas id="sn-canvas" width="320" height="320" aria-label="Snake-spelplan"></canvas>
+      <p class="sn-msg" id="sn-msg" aria-live="polite"></p>
+      <div class="sn-ctrl">
+        <button class="btn sn-pad" type="button" data-sn="0,-1" aria-label="Upp">▲</button>
+        <button class="btn sn-pad" type="button" data-sn="-1,0" aria-label="Vänster">◀</button>
+        <button class="btn sn-start" type="button" id="sn-start">Start</button>
+        <button class="btn sn-pad" type="button" data-sn="1,0" aria-label="Höger">▶</button>
+        <button class="btn sn-pad" type="button" data-sn="0,1" aria-label="Ner">▼</button>
+      </div>
+      <p class="sn-help">Piltangenter eller WASD · mellanslag = paus · på mobilen: svep på planen eller använd knapparna.</p>
+    </div>
+  </div>
+</dialog>
 
 <dialog id="fact" aria-labelledby="fact-title">
   <div class="fact-box">
@@ -1890,6 +1933,120 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       list.append(el("div", { class: "om-course" }, el("h4", null, courseLabel(c), NAMES[c] ? el("span", { class: "code" }, c) : null), steps));
     }
   }
+  // ---------- Spel-menu ----------
+  const gamesBtn = document.getElementById("games-btn"), gamesList = document.getElementById("games-list");
+  function closeGames() { gamesList.hidden = true; gamesBtn.setAttribute("aria-expanded", "false"); }
+  gamesBtn.addEventListener("click", ev => {
+    ev.stopPropagation();
+    if (!gamesList.hidden) return closeGames();
+    const r = gamesBtn.getBoundingClientRect();
+    gamesList.style.top = Math.round(r.bottom + 4) + "px";
+    gamesList.style.left = Math.round(Math.min(r.left, innerWidth - 170)) + "px";
+    gamesList.hidden = false;
+    gamesBtn.setAttribute("aria-expanded", "true");
+  });
+  document.addEventListener("click", ev => { if (!gamesList.hidden && !gamesList.contains(ev.target)) closeGames(); });
+  addEventListener("scroll", closeGames, { passive: true });
+  addEventListener("resize", closeGames);
+  gamesList.addEventListener("click", ev => { if (ev.target.closest("a")) closeGames(); });
+
+  // ---------- Snake ----------
+  const SN = { N: 16, tick: 120 };
+  const snCanvas = document.getElementById("sn-canvas"), snCtx = snCanvas.getContext("2d");
+  const snDlg = document.getElementById("snake");
+  let sn = null, snTimer = null, snBest = 0;
+  try { snBest = Number(localStorage.getItem("tcdat25h-snake-best")) || 0; } catch (_) {}
+  function snReset() {
+    const m = Math.floor(SN.N / 2);
+    sn = { body: [[m, m], [m - 1, m], [m - 2, m]], dir: [1, 0], next: [1, 0], food: null, score: 0, alive: true, running: false, speed: SN.tick };
+    snPlaceFood(); snStatus("Tryck Start, en piltangent eller svep för att börja."); snDraw();
+  }
+  function snPlaceFood() {
+    const free = [];
+    for (let x = 0; x < SN.N; x++) for (let y = 0; y < SN.N; y++) if (!sn.body.some(([a, b]) => a === x && b === y)) free.push([x, y]);
+    sn.food = free[Math.floor(Math.random() * free.length)];
+  }
+  function snStatus(msg) {
+    document.getElementById("sn-msg").textContent = msg || "";
+    document.getElementById("sn-score").textContent = "Poäng " + sn.score + " · Rekord " + snBest;
+    document.getElementById("sn-start").textContent = !sn.alive ? "Spela igen" : sn.running ? "Paus" : "Start";
+  }
+  function snColors() {
+    const cs = getComputedStyle(document.documentElement);
+    return { bg: cs.getPropertyValue("--panel").trim(), grid: cs.getPropertyValue("--hair").trim(), snake: cs.getPropertyValue("--head").trim(), headc: cs.getPropertyValue("--link").trim(), food: cs.getPropertyValue("--exam").trim() };
+  }
+  function snDraw() {
+    const dpr = Math.min(2, devicePixelRatio || 1), size = snCanvas.clientWidth || 320;
+    if (snCanvas.width !== Math.round(size * dpr)) { snCanvas.width = Math.round(size * dpr); snCanvas.height = Math.round(size * dpr); }
+    const c = snCtx, cell = snCanvas.width / SN.N, col = snColors();
+    c.fillStyle = col.bg; c.fillRect(0, 0, snCanvas.width, snCanvas.height);
+    c.strokeStyle = col.grid; c.lineWidth = 1;
+    for (let i = 1; i < SN.N; i++) { c.beginPath(); c.moveTo(i * cell, 0); c.lineTo(i * cell, snCanvas.height); c.moveTo(0, i * cell); c.lineTo(snCanvas.width, i * cell); c.stroke(); }
+    if (sn.food) { c.fillStyle = col.food; c.beginPath(); c.arc((sn.food[0] + 0.5) * cell, (sn.food[1] + 0.5) * cell, cell * 0.36, 0, Math.PI * 2); c.fill(); }
+    sn.body.forEach(([x, y], i) => { c.fillStyle = i === 0 ? col.headc : col.snake; c.fillRect(x * cell + 1.5, y * cell + 1.5, cell - 3, cell - 3); });
+  }
+  function snStep() {
+    sn.dir = sn.next;
+    const [hx, hy] = sn.body[0], nx = hx + sn.dir[0], ny = hy + sn.dir[1];
+    const hitSelf = sn.body.slice(0, -1).some(([a, b]) => a === nx && b === ny);
+    if (nx < 0 || ny < 0 || nx >= SN.N || ny >= SN.N || hitSelf) return snOver();
+    sn.body.unshift([nx, ny]);
+    if (sn.food && nx === sn.food[0] && ny === sn.food[1]) {
+      sn.score++;
+      if (sn.score > snBest) { snBest = sn.score; try { localStorage.setItem("tcdat25h-snake-best", String(snBest)); } catch (_) {} }
+      snPlaceFood();
+      sn.speed = Math.max(60, SN.tick - sn.score * 3);
+      snRun(true);
+      snStatus("");
+    } else sn.body.pop();
+    snDraw();
+  }
+  function snRun(on) {
+    clearInterval(snTimer); snTimer = null;
+    if (on && sn.alive) { sn.running = true; snTimer = setInterval(snStep, sn.speed); }
+    else sn.running = false;
+  }
+  function snOver() { sn.alive = false; snRun(false); snStatus("Game over! " + sn.score + " poäng." + (sn.score && sn.score === snBest ? " Nytt rekord!" : "")); snDraw(); }
+  function snToggle() {
+    if (!sn.alive) { snReset(); snRun(true); snStatus(""); return; }
+    snRun(!sn.running); snStatus(sn.running ? "" : "Pausat.");
+  }
+  function snTurn(dx, dy) {
+    if (!sn.alive) return;
+    if (sn.dir[0] === -dx && sn.dir[1] === -dy) return;  // no 180° turns
+    sn.next = [dx, dy];
+    if (!sn.running) { snRun(true); snStatus(""); }
+  }
+  document.getElementById("snake-open").addEventListener("click", () => {
+    closeGames();
+    if (!sn) snReset();
+    if (typeof snDlg.showModal === "function") snDlg.showModal(); else snDlg.setAttribute("open", "");
+    requestAnimationFrame(snDraw);
+  });
+  const snClose = () => { snRun(false); if (sn && sn.alive) snStatus("Pausat."); if (snDlg.close) snDlg.close(); else snDlg.removeAttribute("open"); };
+  document.getElementById("snake-close").addEventListener("click", snClose);
+  snDlg.addEventListener("click", ev => { if (ev.target === snDlg) snClose(); });
+  snDlg.addEventListener("close", () => snRun(false));
+  document.getElementById("sn-start").addEventListener("click", snToggle);
+  document.querySelectorAll("[data-sn]").forEach(b => b.addEventListener("click", () => { const [dx, dy] = b.dataset.sn.split(",").map(Number); snTurn(dx, dy); }));
+  document.addEventListener("keydown", ev => {
+    if (!snDlg.open) return;
+    const k = ev.key.toLowerCase();
+    const map = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
+    if (map[k]) { ev.preventDefault(); snTurn(...map[k]); }
+    else if (k === " " || k === "p") { ev.preventDefault(); snToggle(); }
+  });
+  let snTouch = null;
+  snCanvas.addEventListener("touchstart", ev => { const t = ev.touches[0]; snTouch = [t.clientX, t.clientY]; }, { passive: true });
+  snCanvas.addEventListener("touchmove", ev => ev.preventDefault(), { passive: false });
+  snCanvas.addEventListener("touchend", ev => {
+    if (!snTouch) return;
+    const t = ev.changedTouches[0], dx = t.clientX - snTouch[0], dy = t.clientY - snTouch[1];
+    snTouch = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return snToggle();
+    if (Math.abs(dx) > Math.abs(dy)) snTurn(dx > 0 ? 1 : -1, 0); else snTurn(0, dy > 0 ? 1 : -1);
+  });
+
   function renderAll() { renderFilters(); renderLive(); renderIcs(); if (!document.getElementById("omtentor").hidden) renderOmtentor(); }
 
   document.getElementById("f-nd").addEventListener("change", ev => { state.nameDays = ev.target.checked; save(); renderAll(); });

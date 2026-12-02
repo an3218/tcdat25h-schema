@@ -373,7 +373,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <div class="crumbs">
   <div class="gutter">
     <nav class="vtabs" aria-label="Sidor"><a href="#" id="vt-schema">Schema</a><a href="#guide" id="vt-guide">Guide</a></nav>
-    <nav id="crumb-nav"><b id="count">0 pass</b> &nbsp;|&nbsp; <a href="#schema">Schema</a><a href="#tentor">Tentor och inlämningar</a><a href="#anmalan">Tentaanmälan</a><a href="#kalender">Lägg in i kalendern</a><a href="#wordle">Wordle</a></nav>
+    <nav id="crumb-nav"><b id="count">0 pass</b> &nbsp;|&nbsp; <a href="#schema">Schema</a><a href="#tentor">Inlämningar</a><a href="#anmalan">Tentor</a><a href="#kalender">Lägg in i kalendern</a><a href="#wordle">Wordle</a></nav>
   </div>
 </div>
 
@@ -424,12 +424,12 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     </section>
 
     <section id="tentor" hidden>
-      <h2>Tentor och inlämningar</h2>
+      <h2>Inlämningar</h2>
       <div class="scroll"><table class="up"><tbody id="up"></tbody></table></div>
     </section>
 
     <section id="anmalan" hidden>
-      <h2>Anmälan till tentor</h2>
+      <h2>Tentor</h2>
       <div class="anm-alert" id="anm-alert" hidden></div>
       <div class="btns"><a class="btn" href="https://student.ladok.se/" target="_blank" rel="noopener">Ladok</a><a class="btn plain" href="https://student.mau.se/mina-studier/tentamen/infor-tentamen/" target="_blank" rel="noopener">MAU: Inför tentamen</a></div>
       <div class="scroll"><table class="anm">
@@ -601,7 +601,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       <h2>Anmälan till tentor</h2>
       <p>Alla salstentor kräver anmälan i Ladok, även omtentor. Anmälan <b>öppnar 21 dagar före</b> och <b>stänger 7 dagar före</b> tentamen. Missar du den kan du inte skriva.</p>
       <ol>
-        <li>Under <a href="#anmalan">Anmälan till tentor</a> på schemasidan ser du varje kommande tenta, när anmälan öppnar och stänger, och om den är öppen just nu.</li>
+        <li>Under <a href="#anmalan">Tentor</a> på schemasidan ser du varje kommande tenta, när anmälan öppnar och stänger, och om den är öppen just nu.</li>
         <li>Tryck <b>Ladok</b> och logga in med ditt MauID.</li>
         <li>På startsidan eller under <b>Examinationstillfällen</b>: välj tentan och tryck <b>Anmäl</b>. En grön bekräftelse visar att det gick.</li>
       </ol>
@@ -906,7 +906,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
   // ---------- exams / deadlines ----------
   function renderUpcoming(now, list) {
-    const items = list.filter(e => (isExam(e) || isDeadline(e)) && e.e > now);
+    const items = list.filter(e => isDeadline(e) && e.e > now);
     const sec = document.getElementById("tentor");
     const tb = document.getElementById("up");
     tb.replaceChildren();

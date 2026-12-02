@@ -141,6 +141,9 @@ tr.ev.exam td a { font-weight: 400; }
 .cal { display: grid; grid-template-columns: 44px repeat(var(--cols), minmax(0, 1fr)); min-width: calc(44px + var(--cols) * 104px); }
 .cal .dh { background: var(--panel); border-bottom: 1px solid var(--rule); border-left: 1px solid var(--hair); padding: 5px 6px; font-weight: 700; font-size: 12px; white-space: nowrap; }
 .cal .dh .d { color: var(--muted); font-weight: 400; margin-left: 4px; }
+.cal .dh .nd { display: block; font-size: 10px; font-weight: 400; color: var(--muted); white-space: normal; line-height: 1.2; margin-top: 1px; }
+.cal .dh.today .nd { color: var(--text); }
+tr.day .nd-inline { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 10px; }
 .cal .dh.today { background: var(--yellow); }
 .cal .corner { background: var(--panel); border-bottom: 1px solid var(--rule); }
 .cal .strip { border-left: 1px solid var(--hair); border-bottom: 1px solid var(--hair); padding: 2px; display: flex; flex-direction: column; gap: 2px; min-height: 6px; }
@@ -244,7 +247,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <header class="top">
   <div class="gutter">
     <div class="brand">TCDAT25h<small>Civilingenjör datateknik, Malmö universitet</small></div>
-    <div class="refresh-row"><span class="stamp tn" id="stamp"></span><button class="btn" type="button" id="refresh">Uppdatera nu</button><a class="btn" href="https://canvas.mau.se/" target="_blank" rel="noopener">Canvas</a></div>
+    <div class="refresh-row"><span class="stamp tn" id="stamp"></span><button class="btn" type="button" id="refresh">Uppdatera nu</button><a class="btn" href="https://canvas.mau.se/" target="_blank" rel="noopener">Canvas</a><a class="btn" href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Wordle</a></div>
   </div>
   <div class="gutter"><div class="refresh-msg" id="refresh-msg" role="status"></div></div>
 </header>
@@ -263,6 +266,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       <fieldset id="f-course"><legend>Kurs</legend></fieldset>
       <div id="f-group"></div>
       <fieldset id="f-kind"><legend>Typ</legend></fieldset>
+      <fieldset><legend>Visa</legend><label class="opt" for="f-nd"><input type="checkbox" id="f-nd" checked>Namnsdagar</label></fieldset>
     </div>
   </aside>
 
@@ -465,10 +469,10 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   const fKeyEarly = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 
-  let state = { hidden: [], hiddenKinds: [], group: {}, view: "week" };
+  let state = { hidden: [], hiddenKinds: [], group: {}, view: "week", nameDays: true };
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week" };
+    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week", nameDays: s.nameDays !== false };
   } catch (_) {}
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} };
 
@@ -516,6 +520,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   const safeUrl = u => (typeof u === "string" && u.startsWith("https://")) ? u : null;
   const courseLabel = c => NAMES[c] || c;
 
+  // Name days: "YYYY-MM-DD" key -> "Beata, Beatrice" (or "" when hidden / none).
+  const nameDay = k => (state.nameDays && SITE_DATA.namnsdagar && (SITE_DATA.namnsdagar[k.slice(5)] || []).join(", ")) || "";
   const groupable = c => !!(SITE_DATA.icsGroups || {})[c];
   function visible(e) {
     if (e.course && state.hidden.includes(e.course)) return false;
@@ -571,6 +577,9 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       fg.append(fs);
     }
 
+    const ndBox = document.getElementById("f-nd");
+    ndBox.checked = state.nameDays;
+    ndBox.closest("label").classList.toggle("off", !state.nameDays);
     const fk = document.getElementById("f-kind");
     fk.querySelectorAll(".opt").forEach(n => n.remove());
     for (const k of kinds) {
@@ -656,7 +665,9 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         const tag = isToday ? "Idag" : k === tomorrowKey ? "Imorgon" : null;
         const attrs = { class: "day" };
         if (!anchorDone && k >= todayKey) { attrs.id = "idag"; anchorDone = true; }
-        tb.append(el("tr", attrs, el("td", { colspan: 7 }, cap(fLong.format(e.s)), tag ? el("span", { class: "tag" }, tag) : null)));
+        const nd = nameDay(k);
+        tb.append(el("tr", attrs, el("td", { colspan: 7 }, cap(fLong.format(e.s)), tag ? el("span", { class: "tag" }, tag) : null,
+          nd ? el("span", { class: "nd-inline" }, "Namnsdag: " + nd) : null)));
         lastDay = k;
       }
       const cls = ["ev", isExam(e) && "exam", e.e <= now && "past", e.s <= now && e.e > now && "now"].filter(Boolean).join(" ");
@@ -775,7 +786,9 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     cal.append(el("div", { class: "corner" }));
     for (const k of shown) {
       const d = keyDate(k);
-      cal.append(el("div", { class: "dh" + (k === todayKey ? " today" : "") }, cap(fWd.format(d).replace(".", "")), el("span", { class: "d tn" }, fDm.format(d))));
+      const nd = nameDay(k);
+      cal.append(el("div", { class: "dh" + (k === todayKey ? " today" : "") }, cap(fWd.format(d).replace(".", "")), el("span", { class: "d tn" }, fDm.format(d)),
+        nd ? el("span", { class: "nd", title: "Namnsdag" }, nd) : null));
     }
 
     const anyDl = shown.some(k => byDay.get(k).some(isDeadline));
@@ -983,8 +996,9 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
   function renderAll() { renderFilters(); renderLive(); renderIcs(); }
 
+  document.getElementById("f-nd").addEventListener("change", ev => { state.nameDays = ev.target.checked; save(); renderAll(); });
   document.getElementById("clear").addEventListener("click", () => {
-    state = { hidden: [], hiddenKinds: [], group: {}, view: state.view }; save(); renderAll();
+    state = { hidden: [], hiddenKinds: [], group: {}, view: state.view, nameDays: state.nameDays }; save(); renderAll();
   });
   const side = document.getElementById("side"), tog = document.getElementById("side-toggle");
   tog.addEventListener("click", () => {

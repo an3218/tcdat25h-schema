@@ -305,6 +305,8 @@ def main() -> int:
         "siteUrl": SITE_URL,
         "icsBase": ICS_BASE,
         "icsGroups": group_courses(events),
+        # Svensk namnsdagslängd, "MM-DD" -> namn (källa: sholiday.faboul.se)
+        "namnsdagar": json.loads((HERE / "namnsdagar.json").read_text(encoding="utf-8")),
     }
     payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     html = (HERE / "template.html").read_text(encoding="utf-8").replace("__SCHEDULE_DATA__", payload)

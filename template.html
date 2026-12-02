@@ -197,6 +197,7 @@ tr.ev.exam td a { font-weight: 400; }
 .copied { color: var(--head); font-size: 12px; }
 .how { font-size: 12px; }
 .how summary { color: var(--link); cursor: pointer; }
+.how code { font-size: 11px; background: #f3f3f3; padding: 0 3px; }
 .how ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -331,6 +332,17 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
             <li><b>Android (Chrome):</b> tryck på menyn ⋮ → Lägg till på startskärmen (eller Installera app) → Lägg till.</li>
             <li>Ikonen öppnar schemat i helskärm, utan webbläsarens adressfält.</li>
           </ul>
+        </details>
+        <details class="how" id="widget">
+          <summary>Widget med schemat på iPhones hemskärm (utan Apples kalender)</summary>
+          <ul>
+            <li>Installera den gratis appen <b>Scriptable</b> från App Store.</li>
+            <li>Tryck på <b>Kopiera widget-skriptet</b> nedan. Öppna Scriptable, tryck på <b>+</b>, klistra in och döp skriptet till "Schema".</li>
+            <li>Ändra gärna raden <code>GROUPS</code> högst upp till dina grupper, till exempel <code>{ CM143A: "2", CD133A: "1" }</code>.</li>
+            <li>Håll fingret på hemskärmen → <b>+</b> → Scriptable → välj storlek → Lägg till. Håll på widgeten → Redigera widget → Script: välj "Schema".</li>
+            <li>Widgeten visar nästa pass med salen i stor blå text, och fler pass i de större storlekarna. Tryck på den för att öppna sidan.</li>
+          </ul>
+          <div class="btns" style="margin-top:6px"><button class="btn" type="button" id="widget-copy">Kopiera widget-skriptet</button><a class="btn plain" href="tcdat25h-widget.js" target="_blank" rel="noopener">Visa skriptet</a><span class="copied" id="widget-copied" hidden>Kopierat</span></div>
         </details>
       </div>
     </section>
@@ -957,6 +969,15 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     try { navigator.clipboard.writeText(inp.value).then(ok, fallback); } catch (_) { fallback(); }
   });
   document.getElementById("ics-url").addEventListener("focus", e => e.target.select());
+  // Widget script: fetched up front so the copy happens inside the click (iOS requires that).
+  let widgetSrc = "";
+  fetch("tcdat25h-widget.js", { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(s => { widgetSrc = s; }).catch(() => {});
+  document.getElementById("widget-copy").addEventListener("click", () => {
+    const done = () => { const c = document.getElementById("widget-copied"); c.hidden = false; c.textContent = "Kopierat"; setTimeout(() => { c.hidden = true; }, 2500); };
+    const fail = () => { const c = document.getElementById("widget-copied"); c.hidden = false; c.textContent = "Kunde inte kopiera. Använd Visa skriptet och kopiera därifrån."; };
+    if (!widgetSrc) return fail();
+    try { navigator.clipboard.writeText(widgetSrc).then(done, fail); } catch (_) { fail(); }
+  });
 
   function renderAll() { renderFilters(); renderLive(); renderIcs(); }
 

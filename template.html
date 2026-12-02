@@ -300,6 +300,26 @@ dialog#fact::backdrop { background: rgba(0, 0, 0, 0.35); }
 :root[data-theme="dark"][data-holiday="nationaldag"] { --brand: #4ea3e0; }
 :root[data-theme="dark"][data-holiday="midsommar"] { --hol-bg: #1f3319; --hol-fg: #cfeab8; --hol-line: #2e4a25; }
 :root[data-theme="dark"][data-holiday="kanel"] { --hol-bg: #33241a; --hol-fg: #f0cfae; --hol-line: #4d3626; }
+
+/* Exam registration */
+:root { --ok-bg: #e3f1e1; --ok-fg: #24572a; --warn-bg: #fbe2e2; }
+:root[data-theme="dark"] { --ok-bg: #1f3022; --ok-fg: #a8d8a2; --warn-bg: #3b1b1b; }
+.anm-info { margin: 0; max-width: 75ch; line-height: 1.5; }
+.anm-alert { background: var(--warn-bg); border: 1px solid var(--exam); color: var(--exam); padding: 6px 10px; font-weight: 700; font-size: 12px; }
+table.anm td { padding-block: 5px; border-bottom: 1px solid var(--hair); vertical-align: middle; }
+table.anm td.when b { display: block; }
+.pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border: 1px solid var(--hair); color: var(--muted); white-space: nowrap; }
+.pill.open { background: var(--ok-bg); color: var(--ok-fg); border-color: transparent; }
+.pill.urgent { background: var(--warn-bg); color: var(--exam); border-color: var(--exam); }
+.pill.closed { text-decoration: line-through; }
+@media (max-width: 760px) {
+  table.anm thead { display: none; }
+  table.anm tr { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); column-gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--hair); }
+  table.anm td { padding: 0; border: 0; }
+  table.anm td:nth-child(1) { grid-column: 1; grid-row: 1 / span 3; }
+  table.anm td:nth-child(n+2) { grid-column: 2; }
+  table.anm td[data-label]::before { content: attr(data-label) " "; color: var(--muted); }
+}
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
 
 /* Narrow screens: filter column folds into a toggle, table rows reflow to time + details */
@@ -350,7 +370,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <div class="crumbs">
   <div class="gutter">
     <nav class="vtabs" aria-label="Sidor"><a href="#" id="vt-schema">Schema</a><a href="#guide" id="vt-guide">Guide</a></nav>
-    <nav id="crumb-nav"><b id="count">0 pass</b> &nbsp;|&nbsp; <a href="#schema">Schema</a><a href="#tentor">Tentor och inlämningar</a><a href="#kalender">Lägg in i kalendern</a><a href="#wordle">Wordle</a></nav>
+    <nav id="crumb-nav"><b id="count">0 pass</b> &nbsp;|&nbsp; <a href="#schema">Schema</a><a href="#anmalan">Tentaanmälan</a><a href="#tentor">Tentor och inlämningar</a><a href="#kalender">Lägg in i kalendern</a><a href="#wordle">Wordle</a></nav>
   </div>
 </div>
 
@@ -399,6 +419,18 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       </div>
       <p class="empty" id="empty" hidden></p>
       </div>
+    </section>
+
+    <section id="anmalan" hidden>
+      <h2>Anmälan till tentor</h2>
+      <p class="anm-info">Du anmäler dig i <b>Ladok</b>. Anmälan <b>öppnar 21 dagar före</b> och <b>stänger 7 dagar före</b> tentamen, både för ordinarie tenta och omtenta. Anmäler du dig inte i tid kan du inte skriva. Får du förhinder ska du avanmäla dig senast 7 dagar före.</p>
+      <div class="anm-alert" id="anm-alert" hidden></div>
+      <div class="btns"><a class="btn" href="https://student.ladok.se/" target="_blank" rel="noopener">Logga in i Ladok</a><a class="btn plain" href="https://student.mau.se/mina-studier/tentamen/infor-tentamen/" target="_blank" rel="noopener">MAU: Inför tentamen</a></div>
+      <div class="scroll"><table class="anm">
+        <thead><tr><th>Tenta</th><th>Kurs</th><th>Typ</th><th>Anmälan öppnar</th><th>Anmälan stänger</th><th>Status</th></tr></thead>
+        <tbody id="anm-body"></tbody>
+      </table></div>
+      <p class="own-status">Datumen är uträknade från tentadagen enligt MAU:s regler. Exakt tid och om du har fått tentan i Ladok ser du när du loggar in.</p>
     </section>
 
     <section id="tentor" hidden>
@@ -487,7 +519,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
 <div class="guide gutter" id="guide" hidden>
   <div class="guide-in">
-    <p class="guide-lead">Här finns instruktioner för sidans funktioner. Hoppa direkt till: <a href="#g-app">App på mobilen</a> · <a href="#g-wordle">Wordle-tävlingen</a> · <a href="#g-kalender">Kalendern</a> · <a href="#g-ovrigt">Övrigt</a></p>
+    <p class="guide-lead">Här finns instruktioner för sidans funktioner. Hoppa direkt till: <a href="#g-app">App på mobilen</a> · <a href="#g-wordle">Wordle-tävlingen</a> · <a href="#g-tenta">Tentaanmälan</a> · <a href="#g-kalender">Kalendern</a> · <a href="#g-ovrigt">Övrigt</a></p>
 
     <section class="gsec" id="g-app">
       <h2>Lägg schemat som en app på mobilen</h2>
@@ -562,6 +594,17 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         <li><b>"… har redan skickat in."</b> Du, eller någon med samma namn, har redan ett resultat idag. Välj ett unikt namn.</li>
         <li>Fel resultat eller fel namn? Säg till den som driver sidan, så rättas det i listan.</li>
       </ul>
+    </section>
+
+    <section class="gsec" id="g-tenta">
+      <h2>Anmälan till tentor</h2>
+      <p>Alla salstentor kräver anmälan i Ladok, även omtentor. Anmälan <b>öppnar 21 dagar före</b> och <b>stänger 7 dagar före</b> tentamen. Missar du den kan du inte skriva.</p>
+      <ol>
+        <li>Under <a href="#anmalan">Anmälan till tentor</a> på schemasidan ser du varje kommande tenta, när anmälan öppnar och stänger, och om den är öppen just nu.</li>
+        <li>Tryck <b>Logga in i Ladok</b> och logga in med ditt MauID.</li>
+        <li>På startsidan eller under <b>Examinationstillfällen</b>: välj tentan och tryck <b>Anmäl</b>. En grön bekräftelse visar att det gick.</li>
+      </ol>
+      <p class="tip">Du får inga mejl om att anmälan öppnat. När en anmälan stänger inom 3 dagar visar sidan en röd varning.</p>
     </section>
 
     <section class="gsec" id="g-kalender">
@@ -1181,7 +1224,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
   function renderLive() {
     const now = new Date(), list = events.filter(visible);
-    renderStamp(now); renderNow(now, list); renderUpcoming(now, list); renderRows(now, list); renderWeek(now, list);
+    renderStamp(now); renderNow(now, list); renderUpcoming(now, list); renderRows(now, list); renderWeek(now, list); renderAnmalan(now, list);
   }
   // ---------- calendar subscription ----------
   function renderIcs() {
@@ -1513,6 +1556,39 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   document.getElementById("f-hol").addEventListener("change", ev => { state.themes = ev.target.checked; save(); applyHoliday(); });
 
+
+  // ---------- exam registration (MAU: opens 21 days before, closes 7 days before) ----------
+  function renderAnmalan(now, list) {
+    const sec = document.getElementById("anmalan"), body = document.getElementById("anm-body"), alert = document.getElementById("anm-alert");
+    const exams = list.filter(e => isExam(e) && e.e > now);
+    sec.hidden = !exams.length;
+    body.replaceChildren();
+    if (!exams.length) return;
+    const today = key(now);
+    const diff = (a, b) => Math.round((keyDate(b) - keyDate(a)) / 864e5);
+    const fd = k => fShort.format(keyDate(k));
+    const urgent = [];
+    for (const e of exams) {
+      const k = key(e.s), open = addDays(k, -21), close = addDays(k, -7);
+      let pill;
+      if (today < open) { const n = diff(today, open); pill = el("span", { class: "pill" }, "Öppnar om " + n + (n === 1 ? " dag" : " dagar")); }
+      else if (today <= close) {
+        const n = diff(today, close);
+        const txt = n === 0 ? "Öppen – stänger idag" : "Öppen – stänger om " + n + (n === 1 ? " dag" : " dagar");
+        pill = el("span", { class: "pill " + (n <= 3 ? "urgent" : "open") }, txt);
+        if (n <= 3) urgent.push((e.kind === "Omtentamen" ? "omtentan" : "tentan") + " i " + courseLabel(e.course) + (n === 0 ? " stänger idag" : " stänger " + fd(close)));
+      } else pill = el("span", { class: "pill closed" }, "Stängd");
+      body.append(el("tr", null,
+        el("td", { class: "when tn" }, el("b", null, fd(k)), time(e.s) + "–" + time(e.e)),
+        el("td", null, el("b", null, courseLabel(e.course)), NAMES[e.course] ? el("span", { class: "code" }, e.course) : null),
+        el("td", { "data-label": "Typ:" }, e.kind === "Omtentamen" ? "Omtenta" : "Ordinarie"),
+        el("td", { class: "tn", "data-label": "Öppnar:" }, fd(open)),
+        el("td", { class: "tn", "data-label": "Stänger:" }, fd(close)),
+        el("td", null, pill)));
+    }
+    alert.hidden = !urgent.length;
+    alert.textContent = urgent.length ? "Snart för sent: anmälan till " + urgent.join(" och ") + ". Anmäl dig i Ladok." : "";
+  }
   function renderAll() { renderFilters(); renderLive(); renderIcs(); }
 
   document.getElementById("f-nd").addEventListener("change", ev => { state.nameDays = ev.target.checked; save(); renderAll(); });

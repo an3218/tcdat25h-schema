@@ -107,6 +107,75 @@ tr.ev.exam td a { font-weight: 400; }
 .up td { padding-block: 2px; }
 .up .left { color: var(--muted); text-align: right; white-space: nowrap; padding-right: 0; }
 
+/* View tabs + week navigation */
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.tabs { display: flex; border-bottom: 1px solid var(--rule); }
+.tabs button { font: inherit; font-weight: 700; font-size: 12px; color: var(--link); background: var(--bg); border: 1px solid transparent; border-bottom: 0; padding: 5px 12px; cursor: pointer; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: var(--text); background: var(--bg); border-color: var(--rule); border-bottom: 1px solid var(--bg); }
+.wknav { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.wknav b { font-size: 14px; }
+.wknav .range { color: var(--muted); }
+.wknav button { font: inherit; color: var(--link); background: none; border: 0; padding: 2px 0; cursor: pointer; }
+.wknav button:disabled { color: #b5b5b5; cursor: default; }
+.wknav button:not(:disabled):hover { text-decoration: underline; }
+
+/* Week grid */
+:root {
+  --hour: 52px;
+  --k0-bg: #f2f2f2; --k0-bd: #a8a8a8;
+  --k1-bg: #e4f1e1; --k1-bd: #6f9f69;
+  --k2-bg: #e2ecf7; --k2-bd: #6a93bf;
+  --k3-bg: #fbeedc; --k3-bd: #cf9450;
+  --k4-bg: #ede7f6; --k4-bd: #9580c0;
+  --ex-bg: #fbe2e2; --ex-bd: #a32020;
+  --nowline: #d42020;
+}
+.cal-scroll { overflow-x: auto; border: 1px solid var(--hair); }
+.cal { display: grid; grid-template-columns: 44px repeat(var(--cols), minmax(0, 1fr)); min-width: calc(44px + var(--cols) * 104px); }
+.cal .dh { background: var(--panel); border-bottom: 1px solid var(--rule); border-left: 1px solid var(--hair); padding: 5px 6px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+.cal .dh .d { color: var(--muted); font-weight: 400; margin-left: 4px; }
+.cal .dh.today { background: var(--yellow); }
+.cal .corner { background: var(--panel); border-bottom: 1px solid var(--rule); }
+.cal .strip { border-left: 1px solid var(--hair); border-bottom: 1px solid var(--hair); padding: 2px; display: flex; flex-direction: column; gap: 2px; min-height: 6px; }
+.cal .strip-lbl { font-size: 10px; color: var(--muted); padding: 3px 4px; border-bottom: 1px solid var(--hair); }
+.cal .gut { position: relative; height: calc(var(--hours) * var(--hour)); }
+.cal .gut span { position: absolute; right: 5px; transform: translateY(-50%); font-size: 11px; color: var(--muted); }
+.cal .gut span:first-child { transform: none; }
+.cal .col { position: relative; height: calc(var(--hours) * var(--hour)); border-left: 1px solid var(--hair);
+  background-image: repeating-linear-gradient(to bottom, var(--hair) 0, var(--hair) 1px, transparent 1px, transparent var(--hour)); }
+.cal .col.today { background-color: #fffdf0; }
+.blk { position: absolute; overflow: hidden; text-align: left; font: inherit; font-size: 11px; line-height: 1.25; color: var(--text);
+  background: var(--kb, var(--k0-bg)); border: 1px solid var(--kd, var(--k0-bd)); padding: 2px 4px; cursor: pointer; }
+.blk:hover { filter: brightness(0.97); z-index: 2; }
+.blk .bt { color: var(--muted); }
+.blk .bc { font-weight: 700; display: block; }
+.blk .bm { display: block; }
+.blk .br { display: block; color: var(--muted); }
+.blk.exam { --kb: var(--ex-bg); --kd: var(--ex-bd); }
+.blk.exam .bc { color: var(--exam); }
+.blk.past { opacity: 0.45; }
+.blk.now { box-shadow: 0 0 0 2px var(--yellow); z-index: 1; }
+.blk.sel { box-shadow: 0 0 0 2px var(--text); z-index: 3; }
+.dlk { font: inherit; font-size: 10px; text-align: left; line-height: 1.2; padding: 2px 4px; cursor: pointer; background: var(--bg); border: 1px dashed var(--kd, var(--k0-bd)); color: var(--text); }
+.dlk b { display: block; }
+.nowline { position: absolute; left: -1px; right: 0; height: 0; border-top: 2px solid var(--nowline); z-index: 4; pointer-events: none; }
+.nowline::before { content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--nowline); }
+.k-CM143A { --kb: var(--k1-bg); --kd: var(--k1-bd); }
+.k-CD133A { --kb: var(--k2-bg); --kd: var(--k2-bd); }
+.k-CD131A { --kb: var(--k3-bg); --kd: var(--k3-bd); }
+.k-CM132A { --kb: var(--k4-bg); --kd: var(--k4-bd); }
+
+.detail { border: 1px solid var(--rule); padding: 8px 12px; display: flex; flex-direction: column; gap: 3px; }
+.detail .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.detail .what { font-weight: 700; font-size: 14px; }
+.detail .hint { color: var(--muted); }
+.detail dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 1px 12px; margin: 2px 0 0; }
+.detail dt { color: var(--muted); }
+.detail dd { margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 12px; height: 10px; background: var(--kb); border: 1px solid var(--kd); display: inline-block; }
+
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
 
 /* Narrow screens: filter column folds into a toggle, table rows reflow to time + details */
@@ -140,6 +209,9 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   .up td:nth-child(5) { grid-column: 2; grid-row: 3; text-align: left; }
   .up td:empty { display: none; }
   .brand small { display: block; margin: 2px 0 0; }
+  :root { --hour: 46px; }
+  .cal { min-width: calc(40px + var(--cols) * 86px); grid-template-columns: 40px repeat(var(--cols), minmax(0, 1fr)); }
+  .blk { font-size: 10px; padding: 1px 3px; }
 }
 </style>
 
@@ -152,7 +224,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <div class="crumbs">
   <div class="gutter">
     <div><b id="count">0 pass</b> | Schema &gt; TCDAT25h</div>
-    <nav><a href="#idag">Idag</a><a href="#tentor">Tentor och inlämningar</a></nav>
+    <nav><a href="#schema">Schema</a><a href="#tentor">Tentor och inlämningar</a></nav>
   </div>
 </div>
 
@@ -170,13 +242,28 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   <div class="main gutter">
     <div class="note" id="now" aria-live="polite"></div>
 
-    <section id="tentor" hidden>
-      <h2>Tentor och inlämningar</h2>
-      <div class="scroll"><table class="up"><tbody id="up"></tbody></table></div>
-    </section>
-
-    <section>
+    <section id="schema">
       <h2>Schema</h2>
+      <div class="bar">
+        <div class="tabs" role="tablist" aria-label="Visning">
+          <button type="button" role="tab" id="tab-week" aria-controls="view-week">Blockvy</button>
+          <button type="button" role="tab" id="tab-list" aria-controls="view-list">Textvy</button>
+        </div>
+        <div class="wknav" id="wknav">
+          <button type="button" id="wk-prev" aria-label="Föregående vecka">&lsaquo; Föreg.</button>
+          <span><b id="wk-label">Vecka</b> <span class="range tn" id="wk-range"></span></span>
+          <button type="button" id="wk-next" aria-label="Nästa vecka">Nästa &rsaquo;</button>
+          <button type="button" id="wk-today">Idag</button>
+        </div>
+      </div>
+
+      <div id="view-week" role="tabpanel" aria-labelledby="tab-week">
+        <div class="cal-scroll"><div class="cal" id="cal"></div></div>
+        <div class="legend" id="legend"></div>
+        <div class="detail" id="detail" aria-live="polite"></div>
+      </div>
+
+      <div id="view-list" role="tabpanel" aria-labelledby="tab-list" hidden>
       <div class="scroll">
         <table class="sched">
           <thead><tr><th>Tid</th><th>Kurs</th><th>Typ</th><th>Moment</th><th>Grupp</th><th>Lokal</th><th>Lärare</th></tr></thead>
@@ -184,6 +271,12 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         </table>
       </div>
       <p class="empty" id="empty" hidden></p>
+      </div>
+    </section>
+
+    <section id="tentor" hidden>
+      <h2>Tentor och inlämningar</h2>
+      <div class="scroll"><table class="up"><tbody id="up"></tbody></table></div>
     </section>
 
     <footer>Källa: Malmö universitets TimeEdit (prenumerationsflöde). Tider i svensk tid. Inofficiell sida, vid tveksamhet gäller TimeEdit.</footer>
@@ -203,10 +296,10 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   const courses = [...new Set(events.map(e => e.course).filter(Boolean))].sort((a, b) => (NAMES[a] || a).localeCompare(NAMES[b] || b, "sv"));
   const kinds = [...new Set(events.map(e => e.kind))].sort((a, b) => a.localeCompare(b, "sv"));
 
-  let state = { hidden: [], hiddenKinds: [], group: {} };
+  let state = { hidden: [], hiddenKinds: [], group: {}, view: "week" };
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {} };
+    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week" };
   } catch (_) {}
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} };
 
@@ -414,6 +507,178 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     }
   }
 
+  // ---------- week grid ----------
+  const SHORT = { CM143A: "Analys II", CD133A: "MDI", CD131A: "Datakom", CM132A: "Tillämpad fysik" };
+  const shortName = c => SHORT[c] || NAMES[c] || c || "";
+  const fWd = fmt({ weekday: "short" });
+  const fDm = fmt({ day: "numeric", month: "numeric" });
+  const fRange = fmt({ day: "numeric", month: "short" });
+  const hours = d => { const [h, m] = fTime.format(d).split(":").map(Number); return h + m / 60; };
+  function monday(k) {
+    const [y, m, d] = k.split("-").map(Number);
+    const t = new Date(Date.UTC(y, m - 1, d, 12));
+    return addDays(k, -((t.getUTCDay() + 6) % 7));
+  }
+  const keyDate = k => { const [y, m, d] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); };
+
+  const weeks = (() => {
+    const first = monday(key(new Date()));
+    const lastKey = events.length ? key(events[events.length - 1].s) : first;
+    const out = [first];
+    while (addDays(out[out.length - 1], 7) <= monday(lastKey)) out.push(addDays(out[out.length - 1], 7));
+    return out;
+  })();
+  let wkIdx = 0;
+  let selUid = null;
+
+  function layoutDay(evs) {
+    // Side-by-side columns for overlapping blocks.
+    const sorted = [...evs].sort((a, b) => a.s - b.s || b.e - a.e);
+    const out = [];
+    let cluster = [], cols = [], clusterEnd = -Infinity;
+    const flush = () => { for (const it of cluster) it.n = cols.length; cluster = []; cols = []; };
+    for (const e of sorted) {
+      if (e.s >= clusterEnd) { flush(); clusterEnd = -Infinity; }
+      let c = cols.findIndex(end => end <= e.s);
+      if (c === -1) { c = cols.length; cols.push(e.e); } else cols[c] = e.e;
+      const it = { e, c, n: 1 };
+      cluster.push(it); out.push(it);
+      clusterEnd = Math.max(clusterEnd, +e.e);
+    }
+    flush();
+    return out;
+  }
+
+  function select(uid) {
+    selUid = selUid === uid ? null : uid;
+    document.querySelectorAll(".blk, .dlk").forEach(b => b.classList.toggle("sel", b.dataset.uid === selUid));
+    renderDetail();
+  }
+
+  function renderDetail() {
+    const box = document.getElementById("detail");
+    box.replaceChildren();
+    const e = selUid && events.find(x => x.uid === selUid);
+    if (!e) { box.append(el("span", { class: "hint" }, "Klicka på ett pass för att se lärare, lokal och detaljer.")); return; }
+    const rows = [];
+    const add = (k, v) => { if (v && (!v.length || v.length > 0)) rows.push(el("dt", null, k), el("dd", null, v)); };
+    add("Typ", e.kind);
+    add("Kurs", courseLabel(e.course) + (NAMES[e.course] ? " (" + e.course + ")" : ""));
+    if (e.moment) add("Moment", e.moment);
+    if (e.groups.length) add("Grupp", e.groups.map(groupNo).filter(Boolean).map(n => "Grupp " + n).join(", "));
+    if (e.rooms.length) add("Lokal", rooms(e));
+    if (e.teachers.length) add("Lärare", e.teachers.join(", "));
+    const info = [...e.details];
+    if (info.length) add("Info", info.join(", "));
+    for (const l of e.links) { const u = safeUrl(l.url); if (u) add("Länk", el("a", { href: u, target: "_blank", rel: "noopener" }, /anmäl/i.test(l.label) ? "Anmälan via Ladok" : l.label)); }
+    box.append(
+      el("span", { class: "lbl tn" }, cap(fLong.format(e.s)) + ", " + time(e.s) + "–" + time(e.e)),
+      el("span", { class: "what" }, courseLabel(e.course) + ": " + (e.moment || e.kind)),
+      el("dl", null, rows));
+  }
+
+  function renderWeek(now, list) {
+    const mon = weeks[wkIdx];
+    const todayKey = key(now);
+    document.getElementById("wk-label").textContent = "Vecka " + isoWeek(mon);
+    document.getElementById("wk-range").textContent = fRange.format(keyDate(mon)) + " – " + fRange.format(keyDate(addDays(mon, 6)));
+    document.getElementById("wk-prev").disabled = wkIdx === 0;
+    document.getElementById("wk-next").disabled = wkIdx >= weeks.length - 1;
+    document.getElementById("wk-today").disabled = wkIdx === 0;
+
+    const dayKeys = [0, 1, 2, 3, 4, 5, 6].map(i => addDays(mon, i));
+    const byDay = new Map(dayKeys.map(k => [k, []]));
+    for (const e of list) { const k = key(e.s); if (byDay.has(k)) byDay.get(k).push(e); }
+    const shown = dayKeys.filter((k, i) => i < 5 || byDay.get(k).length);
+
+    const timed = shown.flatMap(k => byDay.get(k).filter(e => !isDeadline(e)));
+    let sh = 8, eh = 17;
+    for (const e of timed) { sh = Math.min(sh, Math.floor(hours(e.s))); eh = Math.max(eh, Math.ceil(hours(e.e) || 24)); }
+    const H = eh - sh;
+
+    const cal = document.getElementById("cal");
+    cal.replaceChildren();
+    cal.style.setProperty("--cols", shown.length);
+    cal.style.setProperty("--hours", H);
+
+    cal.append(el("div", { class: "corner" }));
+    for (const k of shown) {
+      const d = keyDate(k);
+      cal.append(el("div", { class: "dh" + (k === todayKey ? " today" : "") }, cap(fWd.format(d).replace(".", "")), el("span", { class: "d tn" }, fDm.format(d))));
+    }
+
+    const anyDl = shown.some(k => byDay.get(k).some(isDeadline));
+    if (anyDl) {
+      cal.append(el("div", { class: "strip-lbl" }, "Inlämn."));
+      for (const k of shown) {
+        const strip = el("div", { class: "strip" });
+        for (const e of byDay.get(k).filter(isDeadline)) {
+          const b = el("button", { type: "button", class: "dlk k-" + e.course + (selUid === e.uid ? " sel" : ""), "data-uid": e.uid, title: e.moment || e.kind },
+            el("b", null, shortName(e.course) + " " + time(e.s)), e.moment || e.kind);
+          b.addEventListener("click", () => select(e.uid));
+          strip.append(b);
+        }
+        cal.append(strip);
+      }
+    }
+
+    const gut = el("div", { class: "gut tn" });
+    for (let h = sh; h < eh; h++) {
+      const s = el("span", null, String(h).padStart(2, "0") + ":00");
+      s.style.top = "calc(" + (h - sh) + " * var(--hour))";
+      gut.append(s);
+    }
+    cal.append(gut);
+
+    for (const k of shown) {
+      const col = el("div", { class: "col" + (k === todayKey ? " today" : "") });
+      for (const it of layoutDay(byDay.get(k).filter(e => !isDeadline(e)))) {
+        const e = it.e;
+        const s = hours(e.s), en = hours(e.e) || 24;
+        const cls = ["blk", "k-" + e.course, isExam(e) && "exam", e.e <= now && "past", e.s <= now && e.e > now && "now", selUid === e.uid && "sel"].filter(Boolean).join(" ");
+        const b = el("button", { type: "button", class: cls, "data-uid": e.uid,
+            title: time(e.s) + "–" + time(e.e) + " " + courseLabel(e.course) + ", " + (e.moment || e.kind) },
+          el("span", { class: "bt tn" }, time(e.s) + "–" + time(e.e)),
+          el("span", { class: "bc" }, isExam(e) ? e.kind + " " + shortName(e.course) : shortName(e.course)),
+          el("span", { class: "bm" }, isExam(e) ? (e.moment && !/^omtentamen/i.test(e.moment) ? e.moment : "") : (e.moment ? e.kind + ": " + e.moment : e.kind)),
+          e.rooms.length ? el("span", { class: "br" }, e.rooms.map(r => r.id).join(", ")) : null);
+        const w = 100 / it.n;
+        b.style.top = "calc(" + (s - sh) + " * var(--hour) + 1px)";
+        b.style.height = "calc(" + (en - s) + " * var(--hour) - 2px)";
+        b.style.left = "calc(" + (it.c * w) + "% + 2px)";
+        b.style.width = "calc(" + w + "% - 4px)";
+        b.addEventListener("click", () => select(e.uid));
+        col.append(b);
+      }
+      if (k === todayKey) {
+        const h = hours(now);
+        if (h >= sh && h <= eh) {
+          const line = el("div", { class: "nowline", "aria-hidden": "true" });
+          line.style.top = "calc(" + (h - sh) + " * var(--hour))";
+          col.append(line);
+        }
+      }
+      cal.append(col);
+    }
+
+    const legend = document.getElementById("legend");
+    legend.replaceChildren();
+    const inWeek = [...new Set(shown.flatMap(k => byDay.get(k).map(e => e.course)))].filter(Boolean);
+    for (const c of inWeek) legend.append(el("span", { class: "k-" + c }, el("i"), courseLabel(c)));
+    if (!shown.some(k => byDay.get(k).length)) legend.append(el("span", null, "Inga pass den här veckan med valda filter."));
+    renderDetail();
+  }
+
+  function setView(v) {
+    state.view = v; save();
+    const week = v !== "list";
+    document.getElementById("tab-week").setAttribute("aria-selected", String(week));
+    document.getElementById("tab-list").setAttribute("aria-selected", String(!week));
+    document.getElementById("view-week").hidden = !week;
+    document.getElementById("view-list").hidden = week;
+    document.getElementById("wknav").hidden = !week;
+  }
+
   function renderStamp(now) {
     const g = new Date(DATA.generated), age = now - g;
     const s = document.getElementById("stamp");
@@ -423,12 +688,12 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
   function renderLive() {
     const now = new Date(), list = events.filter(visible);
-    renderStamp(now); renderNow(now, list); renderUpcoming(now, list); renderRows(now, list);
+    renderStamp(now); renderNow(now, list); renderUpcoming(now, list); renderRows(now, list); renderWeek(now, list);
   }
   function renderAll() { renderFilters(); renderLive(); }
 
   document.getElementById("clear").addEventListener("click", () => {
-    state = { hidden: [], hiddenKinds: [], group: {} }; save(); renderAll();
+    state = { hidden: [], hiddenKinds: [], group: {}, view: state.view }; save(); renderAll();
   });
   const side = document.getElementById("side"), tog = document.getElementById("side-toggle");
   tog.addEventListener("click", () => {
@@ -437,6 +702,20 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     tog.setAttribute("aria-expanded", String(open));
   });
 
+  document.getElementById("tab-week").addEventListener("click", () => setView("week"));
+  document.getElementById("tab-list").addEventListener("click", () => setView("list"));
+  const goWeek = i => { wkIdx = Math.max(0, Math.min(weeks.length - 1, i)); renderWeek(new Date(), events.filter(visible)); };
+  document.getElementById("wk-prev").addEventListener("click", () => goWeek(wkIdx - 1));
+  document.getElementById("wk-next").addEventListener("click", () => goWeek(wkIdx + 1));
+  document.getElementById("wk-today").addEventListener("click", () => goWeek(0));
+
+  // On a weekend with nothing left this week, open on next week.
+  {
+    const now = new Date(), next = addDays(weeks[0], 7);
+    const left = events.filter(visible).some(e => e.e > now && key(e.s) < next);
+    if (!left && weeks.length > 1) wkIdx = 1;
+  }
+  setView(state.view === "list" ? "list" : "week");
   renderAll();
   setInterval(renderLive, 60000);
 })();

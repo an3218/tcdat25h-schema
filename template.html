@@ -283,7 +283,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <div class="crumbs">
   <div class="gutter">
     <div><b id="count">0 pass</b> | Schema &gt; TCDAT25h</div>
-    <nav><a href="#schema">Schema</a><a href="#tentor">Tentor och inlämningar</a><a href="#wordle">Wordle</a><a href="#kalender">Lägg in i kalendern</a></nav>
+    <nav><a href="#schema">Schema</a><a href="#tentor">Tentor och inlämningar</a><a href="#kalender">Lägg in i kalendern</a><a href="#wordle">Wordle</a></nav>
   </div>
 </div>
 
@@ -331,34 +331,6 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         </table>
       </div>
       <p class="empty" id="empty" hidden></p>
-      </div>
-    </section>
-
-    <section id="wordle" hidden>
-      <h2>Wordle-topplista</h2>
-      <p class="refresh-msg" id="wl-msg" role="status"></p>
-      <form class="subbox" id="wl-join" autocomplete="off">
-        <p>Skriv in gruppens kod för att se topplistan och skicka in resultat. Fråga i gruppen om du inte har den.</p>
-        <div class="urlrow"><label for="wl-code" class="sr">Gruppkod</label><input id="wl-code" type="text" placeholder="Gruppkod" spellcheck="false"><button class="btn" type="submit">Gå med</button></div>
-      </form>
-      <div id="wl-main" hidden>
-        <form class="subbox wl-form" id="wl-form" autocomplete="off">
-          <div class="wl-row">
-            <label for="wl-name">Namn</label>
-            <input id="wl-name" type="text" maxlength="20" placeholder="Ditt namn" spellcheck="false">
-          </div>
-          <label for="wl-share" class="sr">Wordle-resultat</label>
-          <textarea id="wl-share" rows="3" placeholder="Tryck Dela i Wordle och klistra in här, t.ex. Wordle 1 992 3/6"></textarea>
-          <div class="btns"><button class="btn" type="submit" id="wl-send">Skicka resultat</button><a class="btn plain" href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Spela Wordle</a></div>
-        </form>
-        <div class="bar"><div class="tabs" id="wl-tabs" role="tablist" aria-label="Topplista">
-          <button type="button" role="tab" data-tab="today">Idag</button>
-          <button type="button" role="tab" data-tab="week">Veckan</button>
-          <button type="button" role="tab" data-tab="total">Totalt</button>
-        </div></div>
-        <p class="own-status" id="wl-cap"></p>
-        <div class="scroll"><table class="wl"><thead id="wl-head"></thead><tbody id="wl-body"></tbody></table></div>
-        <p class="own-status"><button class="btn plain" type="button" id="wl-leave">Byt gruppkod</button></p>
       </div>
     </section>
 
@@ -429,6 +401,34 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
             <li>Dela inte länken med andra. Den fungerar som en nyckel till schemat.</li>
           </ul>
         </details>
+      </div>
+    </section>
+
+    <section id="wordle" hidden>
+      <h2>Wordle-topplista</h2>
+      <p class="refresh-msg" id="wl-msg" role="status"></p>
+      <form class="subbox" id="wl-join" autocomplete="off">
+        <p>Skriv in gruppens kod för att se topplistan och skicka in resultat. Fråga i gruppen om du inte har den.</p>
+        <div class="urlrow"><label for="wl-code" class="sr">Gruppkod</label><input id="wl-code" type="text" placeholder="Gruppkod" spellcheck="false"><button class="btn" type="submit">Gå med</button></div>
+      </form>
+      <div id="wl-main" hidden>
+        <form class="subbox wl-form" id="wl-form" autocomplete="off">
+          <div class="wl-row">
+            <label for="wl-name">Namn</label>
+            <input id="wl-name" type="text" maxlength="20" placeholder="Ditt namn" spellcheck="false">
+          </div>
+          <label for="wl-share" class="sr">Wordle-resultat</label>
+          <textarea id="wl-share" rows="3" placeholder="Tryck Dela i Wordle och klistra in här, t.ex. Wordle 1 992 3/6"></textarea>
+          <div class="btns"><button class="btn" type="submit" id="wl-send">Skicka resultat</button><a class="btn plain" href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Spela Wordle</a></div>
+        </form>
+        <div class="bar"><div class="tabs" id="wl-tabs" role="tablist" aria-label="Topplista">
+          <button type="button" role="tab" data-tab="today">Idag</button>
+          <button type="button" role="tab" data-tab="week">Veckan</button>
+          <button type="button" role="tab" data-tab="total">Totalt</button>
+        </div></div>
+        <p class="own-status" id="wl-cap"></p>
+        <div class="scroll"><table class="wl"><thead id="wl-head"></thead><tbody id="wl-body"></tbody></table></div>
+        <p class="own-status"><button class="btn plain" type="button" id="wl-leave">Byt gruppkod</button></p>
       </div>
     </section>
 

@@ -504,7 +504,6 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <div class="crumbs">
   <div class="gutter">
     <nav class="vtabs" aria-label="Sidor"><a href="#" id="vt-schema">Schema</a><a href="#guide" id="vt-guide"><span class="lg">Guide/Exportera</span><span class="sm">Guide</span></a><a href="#omtentor" id="vt-om"><span class="lg">När kommer omtentan?!?</span><span class="sm">Omtentor</span> <span class="wip">(WIP)</span></a></nav>
-    <nav id="crumb-nav"><b id="count">0 pass</b> &nbsp;|&nbsp; <a href="#schema">Schema</a><a href="#tentor">Inlämningar</a><a href="#anmalan">Tentor</a><a href="#g-kalender">Exportera till kalender</a><a href="#wordle">Wordle</a></nav>
   </div>
 </div>
 
@@ -1157,7 +1156,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const todayKey = key(now), tomorrowKey = addDays(todayKey, 1);
     const weekStart = monday(todayKey);
     const upcoming = list.filter(e => key(e.s) >= weekStart);  // whole current week; passed rows are faded
-    document.getElementById("count").textContent = upcoming.length + (upcoming.length === 1 ? " pass" : " pass");
+    
     empty.hidden = !!upcoming.length;
     empty.textContent = (state.hidden.length || state.hiddenKinds.length) ? "Inga pass matchar filtren." : "Inga pass inlagda framåt ännu.";
 
@@ -2133,7 +2132,6 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     document.getElementById("vt-schema").setAttribute("aria-selected", String(!inGuide && !inOm));
     document.getElementById("vt-guide").setAttribute("aria-selected", String(inGuide));
     document.getElementById("vt-om").setAttribute("aria-selected", String(inOm));
-    document.getElementById("crumb-nav").hidden = inGuide || inOm;
     if (inOm) renderOmtentor();
     const target = h && h !== "guide" && !inOm ? document.getElementById(h) : null;
     if (target) requestAnimationFrame(() => target.scrollIntoView());

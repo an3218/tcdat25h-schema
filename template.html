@@ -1,184 +1,181 @@
 <title>TCDAT25h-schema</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="robots" content="noindex, nofollow">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one narrow agenda column. Summary ("now/next" + upcoming exams) first, then filters, then days with sticky headers. */
+/* Layout: catalog-style. Header with yellow rule, grey filter column on the left, dense tables on white to the right.
+   Deliberately light-only: every color is set explicitly below. */
 :root {
-  --bg: #f3f5f8;
-  --surface: #ffffff;
-  --fg: #141922;
-  --muted: #5a6474;
-  --line: #dce1e8;
-  --accent: #2b48c9;
-  --accent-soft: #e6ebfb;
-  --warn: #b9302a;
-  --warn-soft: #fbeceb;
-  --c-cm143a: #13795b;
-  --c-cd133a: #b03a8e;
-  --c-cd131a: #b8620f;
-  --c-cm132a: #6447c4;
-  --c-other: #55606f;
-  --font-body: "Familjen Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --radius: 10px;
+  --bg: #ffffff;
+  --panel: #eeeeee;
+  --text: #333333;
+  --muted: #666666;
+  --rule: #999999;
+  --hair: #dddddd;
+  --link: #006699;
+  --head: #336633;
+  --yellow: #fed700;
+  --note: #ffffd6;
+  --note-line: #e3d77a;
+  --hover: #fffbe0;
+  --exam: #a32020;
+  --font: Arial, Helvetica, sans-serif;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0e1217; --surface: #161b22; --fg: #e6eaf0; --muted: #98a2b1; --line: #29313c;
-    --accent: #93a8ff; --accent-soft: #1d2540; --warn: #ff8a80; --warn-soft: #3a1c1c;
-    --c-cm143a: #4fcf9e; --c-cd133a: #f07ad0; --c-cd131a: #f2a450; --c-cm132a: #a993ff; --c-other: #9aa4b2;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0e1217; --surface: #161b22; --fg: #e6eaf0; --muted: #98a2b1; --line: #29313c;
-  --accent: #93a8ff; --accent-soft: #1d2540; --warn: #ff8a80; --warn-soft: #3a1c1c;
-  --c-cm143a: #4fcf9e; --c-cd133a: #f07ad0; --c-cd131a: #f2a450; --c-cm132a: #a993ff; --c-other: #9aa4b2;
-  color-scheme: dark;
-}
-
 * { box-sizing: border-box; }
-body {
-  background: var(--bg); color: var(--fg);
-  font-family: var(--font-body); font-size: 16px; line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
-}
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-.wrap {
-  max-width: 720px; margin: 0 auto;
+html, body { background: var(--bg); color: var(--text); }
+body { font-family: var(--font); font-size: 13px; line-height: 1.35; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+.tn { font-variant-numeric: tabular-nums; }
+
+.gutter {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 28px 64px;
-  display: flex; flex-direction: column; gap: 28px;
 }
-a { color: var(--accent); text-underline-offset: 2px; }
-a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
 /* Header */
-header { display: flex; flex-direction: column; gap: 4px; }
-h1 { margin: 0; font-size: clamp(2rem, 7vw, 2.75rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; }
-.sub { color: var(--muted); font-size: 0.95rem; }
-.stamp { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
-.stamp.stale { color: var(--warn); }
+.top { border-bottom: 2px solid var(--yellow); background: var(--bg); }
+.top .gutter { padding-block: 12px 10px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.brand { font-size: 22px; font-weight: 700; color: var(--head); letter-spacing: -0.01em; }
+.brand small { font-size: 13px; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-left: 8px; }
+.stamp { color: var(--muted); font-size: 12px; }
+.stamp.stale { color: var(--exam); font-weight: 700; }
 
-/* Now / next */
-.now {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 8px;
-}
-.eyebrow { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 600; color: var(--muted); }
-.now .eyebrow.live { color: var(--accent); }
-.now-title { font-size: 1.45rem; font-weight: 600; line-height: 1.2; text-wrap: balance; }
-.now-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 0.95rem; }
-.bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
-.bar > i { display: block; height: 100%; background: var(--accent); }
+.crumbs { border-bottom: 1px solid var(--hair); }
+.crumbs .gutter { padding-block: 6px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: 12px; }
+.crumbs b { font-weight: 700; }
+.crumbs nav a + a::before { content: "|"; color: var(--rule); margin: 0 6px; display: inline-block; }
 
-.upcoming { display: flex; flex-direction: column; gap: 8px; }
-.upcoming h2, .filters h2 { margin: 0; }
-.up-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
-.up-list li { display: grid; grid-template-columns: 5.5rem 1fr auto; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.up-list .when { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); }
-.up-list .what { min-width: 0; }
-.up-list .left { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+/* Two columns */
+.layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: start; }
+.side { background: var(--panel); border-right: 1px solid var(--hair); min-height: 100%; }
+.side-in { padding: 10px 12px 24px; display: flex; flex-direction: column; gap: 14px; }
+.side-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--rule); padding-bottom: 5px; }
+.side-head b { font-size: 12px; }
+.side-head button { font: inherit; font-size: 11px; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; }
+.side-head button:hover { text-decoration: underline; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+legend { font-weight: 700; font-size: 12px; padding: 0; margin-bottom: 4px; }
+.opt { display: flex; align-items: center; gap: 6px; color: var(--link); cursor: pointer; padding: 1px 0 1px 2px; }
+.opt input { margin: 0; accent-color: var(--head); }
+.opt .n { color: var(--muted); font-size: 11px; margin-left: auto; }
+.opt.off { color: var(--muted); }
+.radios { display: flex; flex-wrap: wrap; gap: 2px 10px; padding-left: 2px; }
+.radios label { color: var(--link); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.radios input { margin: 0; accent-color: var(--head); }
+.radios .cap { width: 100%; color: var(--text); font-size: 12px; }
 
-/* Filters */
-.filters { display: flex; flex-direction: column; gap: 10px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip {
-  font: inherit; font-size: 0.88rem; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 6px 12px; border-radius: 999px;
-  background: var(--surface); color: var(--fg); border: 1px solid var(--line);
-}
-.chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--cc); }
-.chip[aria-pressed="false"] { color: var(--muted); background: transparent; }
-.chip[aria-pressed="false"] .dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--cc); }
-.groups { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.88rem; color: var(--muted); }
-.groups label { display: inline-flex; align-items: center; gap: 6px; }
-.groups select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
+.side-toggle { display: none; }
 
-/* Agenda */
-.agenda { display: flex; flex-direction: column; gap: 22px; }
-.week { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 10px; }
-.week::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.day { display: flex; flex-direction: column; gap: 8px; }
-.day-head {
-  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2;
-  background: var(--bg); padding: 8px 0 6px;
-  display: flex; align-items: baseline; gap: 10px;
-}
-.day-head h3 { margin: 0; font-size: 1.05rem; font-weight: 600; }
-.day-head h3::first-letter { text-transform: uppercase; }
-.tag { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 7px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+/* Main */
+.main { padding-block: 12px 48px; display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 
-.ev {
-  --cc: var(--c-other);
-  display: grid; grid-template-columns: 4.4rem 1fr; gap: 14px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 12px 14px;
-}
-.ev.past { opacity: 0.5; }
-.ev.exam { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
-.ev.ongoing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.9rem; line-height: 1.35; display: flex; flex-direction: column; }
-.time .end { color: var(--muted); }
-.body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.line1 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.8rem; }
-.course { display: inline-flex; align-items: center; gap: 6px; color: var(--cc); font-weight: 600; }
-.course::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cc); flex: none; }
-.kind { color: var(--muted); font-weight: 500; }
-.ev.exam .kind { color: var(--warn); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.74rem; }
-.deadline { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
-.title { font-size: 1.08rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
-.meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.88rem; color: var(--muted); }
-.meta a { color: inherit; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent); }
-.meta a:hover { color: var(--accent); }
-.room b { color: var(--fg); font-weight: 600; font-family: var(--font-mono); font-size: 0.85rem; }
-.extra { font-size: 0.85rem; color: var(--muted); }
+.note { background: var(--note); border: 1px solid var(--note-line); padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; }
+.note .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.note .lbl.live { color: var(--head); font-weight: 700; }
+.note .what { font-size: 18px; font-weight: 700; color: var(--head); }
+.note .det { color: var(--text); }
+.note .det > * + *::before { content: "·"; margin: 0 6px; color: var(--muted); }
 
-.empty { color: var(--muted); padding: 24px 0; text-align: center; }
-footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 4px; }
+h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--head); border-bottom: 1px solid var(--head); padding-bottom: 3px; }
+section { display: flex; flex-direction: column; gap: 8px; }
 
-@media (max-width: 420px) {
-  .ev { grid-template-columns: 3.6rem 1fr; gap: 10px; padding: 11px 12px; }
-  .up-list li { grid-template-columns: 4.6rem 1fr; }
-  .up-list .left { grid-column: 2; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .bar > i { transition: width 0.6s ease; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; vertical-align: bottom; color: var(--muted); font-weight: 700; font-size: 12px; padding: 6px 10px 3px 0; white-space: nowrap; border-bottom: 1px solid var(--hair); }
+td { padding: 3px 10px 3px 0; vertical-align: top; }
+tbody.week > tr.wk td { background: var(--panel); font-size: 14px; font-weight: 700; padding: 5px 8px; border-top: 8px solid var(--bg); }
+tr.day td { font-weight: 700; padding-top: 9px; padding-bottom: 2px; }
+tr.day .tag { display: inline-block; background: var(--yellow); color: var(--text); font-size: 11px; font-weight: 700; padding: 0 5px; margin-left: 6px; }
+tr.ev:hover td { background: var(--hover); }
+tr.ev.past td { color: #a0a0a0; }
+tr.ev.past a { color: #7aa7bf; }
+tr.ev.now td { background: var(--note); }
+tr.ev.exam td { color: var(--exam); font-weight: 700; }
+tr.ev.exam td a { font-weight: 400; }
+.t { white-space: nowrap; }
+.code { color: var(--muted); font-size: 11px; margin-left: 4px; }
+.sub { color: var(--muted); font-size: 12px; font-weight: 400; display: block; }
+.dl { font-size: 10px; font-weight: 700; border: 1px solid var(--rule); color: var(--text); padding: 0 3px; margin-left: 4px; vertical-align: 1px; }
+.rooms a, .rooms span { white-space: nowrap; }
+.rooms > * + *::before { content: ", "; color: var(--text); }
+.empty { color: var(--muted); padding: 12px 0; }
+
+.up td { padding-block: 2px; }
+.up .left { color: var(--muted); text-align: right; white-space: nowrap; padding-right: 0; }
+
+footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
+
+/* Narrow screens: filter column folds into a toggle, table rows reflow to time + details */
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .side { border-right: 0; border-bottom: 1px solid var(--hair); min-height: 0; }
+  .side-toggle { display: flex; justify-content: space-between; align-items: center; width: 100%; font: inherit; font-weight: 700; font-size: 12px; color: var(--text); background: var(--panel); border: 0; padding: 9px max(16px, env(safe-area-inset-right, 0px)) 9px max(16px, env(safe-area-inset-left, 0px)); cursor: pointer; text-align: left; }
+  .side-toggle span { color: var(--link); font-weight: 400; }
+  .side-in { padding: 0 max(16px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px)); }
+  .side:not(.open) .side-in { display: none; }
+  .side-in .side-head { display: none; }
+
+  .sched thead { display: none; }
+  .sched tr.ev { display: grid; grid-template-columns: 74px minmax(0, 1fr); column-gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--hair); }
+  .sched tr.ev td { padding: 0; }
+  .sched tr.ev td.t { grid-row: 1 / span 6; }
+  .sched tr.ev td:not(.t) { grid-column: 2; }
+  .sched tr.ev td:empty { display: none; }
+  .sched td.c-kind, .sched td.c-grp, .sched td.c-teach { color: var(--muted); font-size: 12px; }
+  .sched tr.ev.exam td.c-kind { color: var(--exam); }
+  .sched tr.ev td.c-course { font-weight: 700; }
+  .sched tr.ev.exam td.c-course { font-weight: 700; }
+  .sched tr.day td, .sched tr.wk td { display: block; }
 }
 </style>
 
-<div class="wrap">
-  <header>
-    <h1>TCDAT25h</h1>
-    <div class="sub">Civilingenjör datateknik, Malmö universitet</div>
-    <div class="stamp" id="stamp"></div>
-  </header>
+<header class="top">
+  <div class="gutter">
+    <div class="brand">TCDAT25h<small>Civilingenjör datateknik, Malmö universitet</small></div>
+    <div class="stamp tn" id="stamp"></div>
+  </div>
+</header>
+<div class="crumbs">
+  <div class="gutter">
+    <div><b id="count">0 pass</b> | Schema &gt; TCDAT25h</div>
+    <nav><a href="#idag">Idag</a><a href="#tentor">Tentor och inlämningar</a></nav>
+  </div>
+</div>
 
-  <section class="now" id="now" aria-live="polite"></section>
+<div class="layout">
+  <aside class="side" id="side">
+    <button class="side-toggle" type="button" id="side-toggle" aria-expanded="false" aria-controls="side-in">Filtrera <span id="side-sum">Alla kurser</span></button>
+    <div class="side-in" id="side-in">
+      <div class="side-head"><b>Filtrera</b><button type="button" id="clear">Rensa alla</button></div>
+      <fieldset id="f-course"><legend>Kurs</legend></fieldset>
+      <div id="f-group"></div>
+      <fieldset id="f-kind"><legend>Typ</legend></fieldset>
+    </div>
+  </aside>
 
-  <section class="upcoming" id="upcoming" hidden>
-    <h2 class="eyebrow">Tentor och inlämningar</h2>
-    <ul class="up-list" id="up-list"></ul>
-  </section>
+  <div class="main gutter">
+    <div class="note" id="now" aria-live="polite"></div>
 
-  <section class="filters" aria-label="Filter">
-    <h2 class="eyebrow">Kurser</h2>
-    <div class="chips" id="chips"></div>
-    <div class="groups" id="groups"></div>
-  </section>
+    <section id="tentor" hidden>
+      <h2>Tentor och inlämningar</h2>
+      <div class="scroll"><table class="up"><tbody id="up"></tbody></table></div>
+    </section>
 
-  <main class="agenda" id="agenda"></main>
+    <section>
+      <h2>Schema</h2>
+      <div class="scroll">
+        <table class="sched">
+          <thead><tr><th>Tid</th><th>Kurs</th><th>Typ</th><th>Moment</th><th>Grupp</th><th>Lokal</th><th>Lärare</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="empty" hidden></p>
+    </section>
 
-  <footer>
-    <span>Källa: Malmö universitets TimeEdit (prenumerationsflöde). Tider visas i svensk tid.</span>
-    <span>Inofficiell sida. Vid tveksamhet gäller TimeEdit.</span>
-  </footer>
+    <footer>Källa: Malmö universitets TimeEdit (prenumerationsflöde). Tider i svensk tid. Inofficiell sida, vid tveksamhet gäller TimeEdit.</footer>
+  </div>
 </div>
 
 <script id="schedule-data" type="application/json">__SCHEDULE_DATA__</script>
@@ -187,49 +184,47 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
   "use strict";
   const DATA = JSON.parse(document.getElementById("schedule-data").textContent);
   const TZ = "Europe/Stockholm";
-  const COLORS = { CM143A: "--c-cm143a", CD133A: "--c-cd133a", CD131A: "--c-cd131a", CM132A: "--c-cm132a" };
-  const STORE = "tcdat25h-filters-v1";
+  const STORE = "tcdat25h-filters-v2";
+  const NAMES = DATA.courses || {};
 
   const events = DATA.events.map(e => ({ ...e, s: new Date(e.start), e: new Date(e.end) }));
-  const courses = [...new Set(events.map(e => e.course).filter(Boolean))];
+  const courses = [...new Set(events.map(e => e.course).filter(Boolean))].sort((a, b) => (NAMES[a] || a).localeCompare(NAMES[b] || b, "sv"));
+  const kinds = [...new Set(events.map(e => e.kind))].sort((a, b) => a.localeCompare(b, "sv"));
 
-  // ---------- state ----------
-  let state = { hidden: [], group: {} };
-  try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s) state = { hidden: s.hidden || [], group: s.group || {} }; } catch (_) {}
+  let state = { hidden: [], hiddenKinds: [], group: {} };
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || "null");
+    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {} };
+  } catch (_) {}
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} };
 
-  // ---------- helpers ----------
-  const fmt = (opts) => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, ...opts });
+  const fmt = o => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, ...o });
   const fTime = fmt({ hour: "2-digit", minute: "2-digit" });
-  const fDayKey = fmt({ year: "numeric", month: "2-digit", day: "2-digit" });
-  const fDayLong = fmt({ weekday: "long", day: "numeric", month: "long" });
-  const fDayShort = fmt({ weekday: "short", day: "numeric", month: "short" });
+  const fKey = fmt({ year: "numeric", month: "2-digit", day: "2-digit" });
+  const fLong = fmt({ weekday: "long", day: "numeric", month: "long" });
+  const fShort = fmt({ weekday: "short", day: "numeric", month: "short" });
   const fStamp = fmt({ weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const time = d => fTime.format(d);
-  const dayKey = d => fDayKey.format(d);
+  const key = d => fKey.format(d);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-  function isoWeek(key) {
-    const [y, m, d] = key.split("-").map(Number);
+  function isoWeek(k) {
+    const [y, m, d] = k.split("-").map(Number);
     const t = new Date(Date.UTC(y, m - 1, d));
-    const day = t.getUTCDay() || 7;
-    t.setUTCDate(t.getUTCDate() + 4 - day);
-    const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-    return Math.ceil(((t - y0) / 864e5 + 1) / 7);
+    t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+    return Math.ceil(((t - new Date(Date.UTC(t.getUTCFullYear(), 0, 1))) / 864e5 + 1) / 7);
   }
-  function addDays(key, n) {
-    const [y, m, d] = key.split("-").map(Number);
-    const t = new Date(Date.UTC(y, m - 1, d + n, 12));
-    return fDayKey.format(t);
+  function addDays(k, n) {
+    const [y, m, d] = k.split("-").map(Number);
+    return fKey.format(new Date(Date.UTC(y, m - 1, d + n, 12)));
   }
   function el(tag, attrs, ...kids) {
     const n = document.createElement(tag);
     if (attrs) for (const [k, v] of Object.entries(attrs)) {
       if (v == null || v === false) continue;
-      if (k === "class") n.className = v;
-      else if (k === "style") n.setAttribute("style", v);
-      else n.setAttribute(k, v === true ? "" : v);
+      if (k === "class") n.className = v; else n.setAttribute(k, v === true ? "" : v);
     }
-    for (const k of kids.flat()) if (k != null && k !== false) n.append(k.nodeType ? k : String(k));
+    for (const k of kids.flat()) if (k != null && k !== false && k !== "") n.append(k.nodeType ? k : String(k));
     return n;
   }
   function rel(ms) {
@@ -242,190 +237,195 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
     return d + (d === 1 ? " dag" : " dagar");
   }
   const groupNo = g => (g.match(/-(\d+)$/) || [])[1];
-  const courseColor = c => "var(" + (COLORS[c] || "--c-other") + ")";
   const isExam = e => /tentamen/i.test(e.kind);
   const isDeadline = e => /inlämning/i.test(e.kind);
   const safeUrl = u => (typeof u === "string" && u.startsWith("https://")) ? u : null;
-  const titleOf = e => e.moment || e.courseName || e.course || e.kind;
+  const courseLabel = c => NAMES[c] || c;
 
   function visible(e) {
     if (e.course && state.hidden.includes(e.course)) return false;
+    if (state.hiddenKinds.includes(e.kind)) return false;
     const want = state.group[e.course];
     if (want && e.groups.length) return e.groups.some(g => groupNo(g) === want);
     return true;
   }
 
-  function roomNodes(e) {
-    return e.rooms.map(r => {
-      if (!r.building && (r.kind === "Digital" || r.kind === "Canvas" || r.id === "Digital" || r.id === "Canvas")) {
-        return el("span", { class: "room" }, r.id === "Canvas" ? "Canvas" : "Digitalt");
-      }
-      const label = [el("b", null, r.id), r.building ? " " + r.building + (r.floor ? ", plan " + r.floor : "") : ""];
+  function rooms(e) {
+    return el("span", { class: "rooms" }, e.rooms.map(r => {
+      if (!r.building && /^(Digital|Canvas)$/.test(r.id)) return el("span", null, r.id === "Canvas" ? "Canvas" : "Digitalt");
+      const txt = r.id + (r.building ? " (" + r.building + (r.floor ? " pl. " + r.floor : "") + ")" : "");
       const url = safeUrl(r.map);
-      return url
-        ? el("a", { class: "room", href: url, target: "_blank", rel: "noopener", title: "Visa i Mazemap" }, label)
-        : el("span", { class: "room" }, label);
-    });
+      return url ? el("a", { href: url, target: "_blank", rel: "noopener", title: "Visa i Mazemap" }, txt) : el("span", null, txt);
+    }));
   }
 
-  // ---------- render: header ----------
-  function renderStamp(now) {
-    const g = new Date(DATA.generated);
-    const age = now - g;
-    const s = document.getElementById("stamp");
-    s.textContent = "Hämtat från TimeEdit " + fStamp.format(g) + " (" + rel(age) + " sedan)";
-    s.classList.toggle("stale", age > 1000 * 60 * 60 * 26);
+  // ---------- filters ----------
+  function renderFilters() {
+    const fc = document.getElementById("f-course");
+    fc.querySelectorAll(".opt").forEach(n => n.remove());
+    for (const c of courses) {
+      const n = events.filter(e => e.course === c).length;
+      const on = !state.hidden.includes(c);
+      const id = "fc-" + c;
+      const box = el("input", { type: "checkbox", id });
+      box.checked = on;
+      box.addEventListener("change", () => {
+        state.hidden = box.checked ? state.hidden.filter(x => x !== c) : [...state.hidden, c];
+        save(); renderAll();
+      });
+      fc.append(el("label", { class: "opt" + (on ? "" : " off"), for: id }, box, courseLabel(c), el("span", { class: "n" }, n)));
+    }
+
+    const fg = document.getElementById("f-group");
+    fg.replaceChildren();
+    const withGroups = courses.map(c => [c, [...new Set(events.filter(e => e.course === c).flatMap(e => e.groups.map(groupNo)).filter(Boolean))].sort()]).filter(([, g]) => g.length > 1);
+    if (withGroups.length) {
+      const fs = el("fieldset", null, el("legend", null, "Grupp"));
+      for (const [c, nums] of withGroups) {
+        const name = "fg-" + c;
+        const row = el("div", { class: "radios", role: "radiogroup", "aria-label": courseLabel(c) }, el("span", { class: "cap" }, courseLabel(c)));
+        for (const v of ["", ...nums]) {
+          const id = name + "-" + (v || "alla");
+          const r = el("input", { type: "radio", name, id, value: v });
+          r.checked = (state.group[c] || "") === v;
+          r.addEventListener("change", () => { state.group[c] = v; save(); renderAll(); });
+          row.append(el("label", { for: id }, r, v ? "Grupp " + v : "Alla"));
+        }
+        fs.append(row);
+      }
+      fg.append(fs);
+    }
+
+    const fk = document.getElementById("f-kind");
+    fk.querySelectorAll(".opt").forEach(n => n.remove());
+    for (const k of kinds) {
+      const n = events.filter(e => e.kind === k).length;
+      const on = !state.hiddenKinds.includes(k);
+      const id = "fk-" + k.replace(/\W+/g, "_");
+      const box = el("input", { type: "checkbox", id });
+      box.checked = on;
+      box.addEventListener("change", () => {
+        state.hiddenKinds = box.checked ? state.hiddenKinds.filter(x => x !== k) : [...state.hiddenKinds, k];
+        save(); renderAll();
+      });
+      fk.append(el("label", { class: "opt" + (on ? "" : " off"), for: id }, box, k, el("span", { class: "n" }, n)));
+    }
+
+    const active = state.hidden.length + state.hiddenKinds.length + Object.values(state.group).filter(Boolean).length;
+    document.getElementById("side-sum").textContent = active ? active + " filter aktiva" : "Alla kurser";
   }
 
-  // ---------- render: now / next ----------
+  // ---------- now / next ----------
   function renderNow(now, list) {
     const box = document.getElementById("now");
     box.replaceChildren();
     const cur = list.find(e => e.s <= now && e.e > now && !isDeadline(e));
     const next = list.find(e => e.s > now);
-    const pick = cur || next;
-    if (!pick) {
-      box.append(el("div", { class: "eyebrow" }, "Inget mer inlagt"),
-        el("div", { class: "now-title" }, "Inga fler pass i schemat just nu"),
-        el("div", { class: "now-meta" }, "TimeEdit publicerar nya scheman löpande. Sidan fylls på automatiskt."));
+    const p = cur || next;
+    if (!p) {
+      box.append(el("div", { class: "lbl" }, "Nästa pass"), el("div", { class: "what" }, "Inga fler pass inlagda"),
+        el("div", { class: "det" }, el("span", null, "Nya scheman publiceras i TimeEdit löpande och dyker upp här automatiskt.")));
       return;
     }
-    box.style.setProperty("--cc", courseColor(pick.course));
-    const today = dayKey(now) === dayKey(pick.s);
-    const tomorrow = addDays(dayKey(now), 1) === dayKey(pick.s);
-    const when = today ? "idag" : tomorrow ? "imorgon" : fDayShort.format(pick.s);
-    const head = cur
-      ? el("div", { class: "eyebrow live" }, "Pågår, slutar " + time(cur.e) + " (om " + rel(cur.e - now) + ")")
-      : el("div", { class: "eyebrow" }, "Nästa: " + when + " " + time(pick.s) + ", om " + rel(pick.s - now));
-    const meta = el("div", { class: "now-meta" },
-      el("span", { class: "course", style: "--cc:" + courseColor(pick.course) }, pick.courseName || pick.course),
-      el("span", null, pick.kind),
-      el("span", { class: "mono" }, time(pick.s) + "–" + time(pick.e)),
-      ...roomNodes(pick));
-    box.append(head, el("div", { class: "now-title" }, titleOf(pick)), meta);
-    if (cur) {
-      const p = Math.max(0, Math.min(1, (now - cur.s) / (cur.e - cur.s)));
-      const bar = el("div", { class: "bar", role: "progressbar", "aria-valuenow": Math.round(p * 100), "aria-valuemin": 0, "aria-valuemax": 100 }, el("i"));
-      bar.firstChild.style.width = (p * 100).toFixed(1) + "%";
-      box.append(bar);
-    }
+    const k = key(p.s), today = key(now);
+    const when = k === today ? "idag" : k === addDays(today, 1) ? "imorgon" : fShort.format(p.s);
+    box.append(
+      cur ? el("div", { class: "lbl live" }, "Pågår nu, slutar " + time(cur.e) + " (om " + rel(cur.e - now) + ")")
+          : el("div", { class: "lbl" }, "Nästa pass " + when + " kl. " + time(p.s) + ", om " + rel(p.s - now)),
+      el("div", { class: "what" }, courseLabel(p.course) + ": " + (p.moment || p.kind)),
+      el("div", { class: "det" },
+        el("span", { class: "tn" }, time(p.s) + "–" + time(p.e)),
+        el("span", null, p.kind),
+        p.rooms.length ? rooms(p) : null,
+        p.teachers.length ? el("span", null, p.teachers.join(", ")) : null));
   }
 
-  // ---------- render: exams & deadlines ----------
+  // ---------- exams / deadlines ----------
   function renderUpcoming(now, list) {
-    const items = list.filter(e => (isExam(e) || isDeadline(e)) && e.e > now).slice(0, 5);
-    const sec = document.getElementById("upcoming");
-    const ul = document.getElementById("up-list");
-    ul.replaceChildren();
+    const items = list.filter(e => (isExam(e) || isDeadline(e)) && e.e > now);
+    const sec = document.getElementById("tentor");
+    const tb = document.getElementById("up");
+    tb.replaceChildren();
     sec.hidden = !items.length;
     for (const e of items) {
-      const what = el("span", { class: "what" },
-        el("span", { class: "course", style: "--cc:" + courseColor(e.course) }, e.course), " ",
-        isExam(e) ? e.kind + (e.courseName ? ", " + e.courseName : "") : (e.moment || e.kind));
-      ul.append(el("li", null,
-        el("span", { class: "when" }, fDayShort.format(e.s)),
-        what,
-        el("span", { class: "left" }, "om " + rel(e.s - now))));
+      tb.append(el("tr", null,
+        el("td", { class: "t tn" }, fShort.format(e.s)),
+        el("td", { class: "t tn" }, time(e.s)),
+        el("td", null, el("b", null, isExam(e) ? e.kind : "Inlämning"), " ", courseLabel(e.course), el("span", { class: "code" }, e.course)),
+        el("td", null, isExam(e) ? "" : (e.moment || "")),
+        el("td", { class: "left tn" }, "om " + rel(e.s - now))));
     }
   }
 
-  // ---------- render: filters ----------
-  function renderFilters() {
-    const chips = document.getElementById("chips");
-    chips.replaceChildren();
-    for (const c of courses) {
-      const name = (DATA.courses && DATA.courses[c]) || c;
-      const on = !state.hidden.includes(c);
-      const b = el("button", { class: "chip", type: "button", id: "chip-" + c, "aria-pressed": String(on), style: "--cc:" + courseColor(c), title: c },
-        el("span", { class: "dot" }), name);
-      b.addEventListener("click", () => {
-        state.hidden = on ? [...state.hidden, c] : state.hidden.filter(x => x !== c);
-        save(); renderAll();
-      });
-      chips.append(b);
-    }
-    const groups = document.getElementById("groups");
-    groups.replaceChildren();
-    for (const c of courses) {
-      const nums = [...new Set(events.filter(e => e.course === c).flatMap(e => e.groups.map(groupNo)).filter(Boolean))].sort();
-      if (nums.length < 2) continue;
-      const id = "grp-" + c;
-      const sel = el("select", { id },
-        el("option", { value: "" }, "alla grupper"),
-        nums.map(n => el("option", { value: n }, "grupp " + n)));
-      sel.value = state.group[c] || "";
-      sel.addEventListener("change", () => { state.group[c] = sel.value; save(); renderAll(); });
-      groups.append(el("label", { for: id }, ((DATA.courses && DATA.courses[c]) || c) + ":", sel));
-    }
-  }
+  // ---------- schedule ----------
+  function renderRows(now, list) {
+    const tb = document.getElementById("rows");
+    const empty = document.getElementById("empty");
+    tb.replaceChildren();
+    const todayKey = key(now), tomorrowKey = addDays(todayKey, 1);
+    const upcoming = list.filter(e => key(e.s) >= todayKey);
+    document.getElementById("count").textContent = upcoming.length + (upcoming.length === 1 ? " pass" : " pass");
+    empty.hidden = !!upcoming.length;
+    empty.textContent = (state.hidden.length || state.hiddenKinds.length) ? "Inga pass matchar filtren." : "Inga pass inlagda framåt ännu.";
 
-  // ---------- render: agenda ----------
-  function renderAgenda(now, list) {
-    const root = document.getElementById("agenda");
-    root.replaceChildren();
-    const todayKey = dayKey(now);
-    const tomorrowKey = addDays(todayKey, 1);
-    const days = new Map();
-    for (const e of list) {
-      const k = dayKey(e.s);
-      if (k < todayKey) continue;
-      if (!days.has(k)) days.set(k, []);
-      days.get(k).push(e);
-    }
-    if (!days.size) {
-      root.append(el("p", { class: "empty" }, state.hidden.length ? "Inget att visa med valda filter." : "Inga pass inlagda framåt ännu."));
-      return;
-    }
-    let lastWeek = null;
-    for (const [k, evs] of days) {
+    let lastWeek = null, lastDay = null, anchorDone = false;
+    for (const e of upcoming) {
+      const k = key(e.s);
       const w = isoWeek(k);
-      if (w !== lastWeek) { root.append(el("div", { class: "week" }, "Vecka " + w)); lastWeek = w; }
-      const label = fDayLong.format(evs[0].s);
-      const head = el("div", { class: "day-head" }, el("h3", null, label),
-        k === todayKey ? el("span", { class: "tag" }, "Idag") : k === tomorrowKey ? el("span", { class: "tag" }, "Imorgon") : null);
-      const day = el("section", { class: "day", "aria-label": label }, head);
-      for (const e of evs) day.append(renderEvent(e, now));
-      root.append(day);
+      if (w !== lastWeek) {
+        tb.append(el("tr", { class: "wk" }, el("td", { colspan: 7 }, "Vecka " + w)));
+        lastWeek = w;
+      }
+      if (k !== lastDay) {
+        const isToday = k === todayKey;
+        const tag = isToday ? "Idag" : k === tomorrowKey ? "Imorgon" : null;
+        const attrs = { class: "day" };
+        if (!anchorDone && k >= todayKey) { attrs.id = "idag"; anchorDone = true; }
+        tb.append(el("tr", attrs, el("td", { colspan: 7 }, cap(fLong.format(e.s)), tag ? el("span", { class: "tag" }, tag) : null)));
+        lastDay = k;
+      }
+      const cls = ["ev", isExam(e) && "exam", e.e <= now && "past", e.s <= now && e.e > now && "now"].filter(Boolean).join(" ");
+      const extras = [];
+      if (e.details.length) extras.push(el("span", { class: "sub" }, e.details.join(", ")));
+      for (const l of e.links) {
+        const url = safeUrl(l.url);
+        if (url) extras.push(el("span", { class: "sub" }, el("a", { href: url, target: "_blank", rel: "noopener" }, /anmäl/i.test(l.label) ? "Anmälan via Ladok" : l.label)));
+      }
+      tb.append(el("tr", { class: cls },
+        el("td", { class: "t tn" }, time(e.s) + "–" + time(e.e)),
+        el("td", { class: "c-course" }, courseLabel(e.course), e.course && NAMES[e.course] ? el("span", { class: "code" }, e.course) : null),
+        el("td", { class: "c-kind" }, e.kind, isDeadline(e) ? el("span", { class: "dl" }, "DEADLINE") : null),
+        el("td", { class: "c-mom" }, e.moment, extras),
+        el("td", { class: "c-grp tn" }, e.groups.map(groupNo).filter(Boolean).map(n => "Grp " + n).join(", ")),
+        el("td", { class: "c-room" }, e.rooms.length ? rooms(e) : null),
+        el("td", { class: "c-teach" }, e.teachers.join(", "))));
     }
   }
 
-  function renderEvent(e, now) {
-    const past = e.e <= now, ongoing = e.s <= now && e.e > now;
-    const cls = ["ev", isExam(e) && "exam", past && "past", ongoing && "ongoing"].filter(Boolean).join(" ");
-    const line1 = el("div", { class: "line1" },
-      e.course ? el("span", { class: "course" }, e.courseName ? e.courseName : e.course) : null,
-      el("span", { class: "kind" }, e.kind),
-      isDeadline(e) ? el("span", { class: "deadline" }, "Deadline") : null,
-      e.groups.length === 1 ? el("span", { class: "kind" }, "Grupp " + groupNo(e.groups[0])) : null);
-    const showTitle = e.moment || (!e.courseName && !e.course);
-    const meta = el("div", { class: "meta" }, roomNodes(e),
-      e.teachers.length ? el("span", null, e.teachers.join(", ")) : null);
-    const extras = [];
-    if (e.details.length) extras.push(el("div", { class: "extra" }, e.details.join(" · ")));
-    for (const l of e.links) {
-      const url = safeUrl(l.url);
-      if (url) extras.push(el("div", { class: "extra" }, el("a", { href: url, target: "_blank", rel: "noopener" }, /anmäl/i.test(l.label) ? "Anmäl dig till tentan via Ladok" : l.label)));
-    }
-    return el("article", { class: cls, style: "--cc:" + courseColor(e.course) },
-      el("div", { class: "time" }, el("span", null, time(e.s)), el("span", { class: "end" }, time(e.e))),
-      el("div", { class: "body" }, line1, showTitle ? el("div", { class: "title" }, titleOf(e)) : null, meta, extras));
+  function renderStamp(now) {
+    const g = new Date(DATA.generated), age = now - g;
+    const s = document.getElementById("stamp");
+    s.textContent = "Uppdaterad från TimeEdit " + fStamp.format(g) + " (" + rel(age) + " sedan)";
+    s.classList.toggle("stale", age > 26 * 3600e3);
   }
 
-  function renderAll() {
-    const now = new Date();
-    const list = events.filter(visible);
-    renderStamp(now);
-    renderFilters();
-    renderNow(now, list);
-    renderUpcoming(now, list);
-    renderAgenda(now, list);
+  function renderLive() {
+    const now = new Date(), list = events.filter(visible);
+    renderStamp(now); renderNow(now, list); renderUpcoming(now, list); renderRows(now, list);
   }
+  function renderAll() { renderFilters(); renderLive(); }
+
+  document.getElementById("clear").addEventListener("click", () => {
+    state = { hidden: [], hiddenKinds: [], group: {} }; save(); renderAll();
+  });
+  const side = document.getElementById("side"), tog = document.getElementById("side-toggle");
+  tog.addEventListener("click", () => {
+    const open = !side.classList.contains("open");
+    side.classList.toggle("open", open);
+    tog.setAttribute("aria-expanded", String(open));
+  });
 
   renderAll();
-  setInterval(() => {
-    const now = new Date();
-    const list = events.filter(visible);
-    renderStamp(now); renderNow(now, list); renderUpcoming(now, list); renderAgenda(now, list);
-  }, 60000);
+  setInterval(renderLive, 60000);
 })();
 </script>

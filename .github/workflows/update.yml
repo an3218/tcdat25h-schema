@@ -2,7 +2,7 @@ name: Uppdatera schema
 
 on:
   schedule:
-    - cron: "*/30 * * * *"   # var 30:e minut (GitHub kan fördröja körningar några minuter)
+    - cron: "7,37 * * * *"   # var 30:e minut, inte på hel/halv timme (då är GitHub ofta försenat)
   workflow_dispatch:
   push:
     branches: [main]

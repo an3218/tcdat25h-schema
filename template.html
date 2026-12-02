@@ -74,6 +74,8 @@ legend { font-weight: 700; font-size: 12px; padding: 0; margin-bottom: 4px; }
 .opt { display: flex; align-items: center; gap: 6px; color: var(--link); cursor: pointer; padding: 1px 0 1px 2px; }
 .opt input { margin: 0; accent-color: var(--check, var(--head)); }
 .opt .n { color: var(--muted); font-size: 11px; margin-left: auto; }
+.side-hint { margin: -6px 0 0; font-size: 11px; color: var(--muted); line-height: 1.35; }
+#f-kind { display: flex; flex-direction: column; gap: 14px; }
 .cgroup { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
 .opt.ghead { color: var(--text); font-weight: 700; font-size: 12px; }
 .opt.sub { padding-left: 18px; }
@@ -379,13 +381,14 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
 <div class="layout">
   <aside class="side" id="side">
-    <button class="side-toggle" type="button" id="side-toggle" aria-expanded="false" aria-controls="side-in">Filtrera <span id="side-sum">Alla kurser</span></button>
+    <button class="side-toggle" type="button" id="side-toggle" aria-expanded="false" aria-controls="side-in">Visa på sidan <span id="side-sum">Allt visas</span></button>
     <div class="side-in" id="side-in">
-      <div class="side-head"><b>Filtrera</b><button type="button" id="clear">Rensa alla</button></div>
-      <fieldset id="f-course"><legend>Kurs</legend></fieldset>
+      <div class="side-head"><b>Visa på sidan</b><button type="button" id="clear">Visa allt</button></div>
+      <p class="side-hint">Det du kryssar ur döljs i schemat, under Tentor och under Inlämningar. Valen sparas.</p>
+      <fieldset id="f-course"><legend>Kurser</legend></fieldset>
       <div id="f-group"></div>
-      <fieldset id="f-kind"><legend>Typ</legend></fieldset>
-      <fieldset><legend>Visa</legend><label class="opt" for="f-nd"><input type="checkbox" id="f-nd" checked>Namnsdagar</label><label class="opt" for="f-wl"><input type="checkbox" id="f-wl" checked>Wordle-topplista</label><label class="opt" for="f-hol"><input type="checkbox" id="f-hol" checked>Högtidsteman</label></fieldset>
+      <div id="f-kind"></div>
+      <fieldset><legend>Övrigt på sidan</legend><label class="opt" for="f-nd"><input type="checkbox" id="f-nd" checked>Namnsdagar</label><label class="opt" for="f-wl"><input type="checkbox" id="f-wl" checked>Wordle-topplista</label><label class="opt" for="f-hol"><input type="checkbox" id="f-hol" checked>Högtidsteman</label></fieldset>
     </div>
   </aside>
 
@@ -624,7 +627,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       <h2>Övrigt</h2>
       <ul>
         <li><b>Blockvy och Textvy:</b> växla mellan veckoschema i block och en tät lista. Byt vecka med Föreg. och Nästa. Klicka på ett block för lärare, sal och detaljer.</li>
-        <li><b>Filter:</b> i sidofältet (på mobil: tryck <b>Filtrera</b>) kan du dölja kurser och typer, välja grupp i Analys II, och slå av och på namnsdagar och Wordle-topplistan. Valen sparas i din webbläsare.</li>
+        <li><b>Visa på sidan:</b> i sidofältet (på mobil: tryck <b>Visa på sidan</b>) väljer du vad som visas: kurser per läsperiod, ordinarie tentor och omtentor, typ av inlämning och typ av undervisning, samt grupp i Analys II. Valen sparas i din webbläsare.</li>
         <li><b>Salen</b> står i fet blå text i varje block. I textvyn och i detaljrutan är salen en länk till Mazemap.</li>
         <li><b>Uppdatera nu:</b> sidan hämtar schemat från TimeEdit var 30:e minut. Knappen hämtar den senaste versionen direkt.</li>
         <li><b>Egen TimeEdit-länk:</b> under <a href="#egen">Hämta direkt från TimeEdit</a> kan du klistra in din egen prenumerationslänk från TimeEdit. Då hämtar sidan direkt därifrån och visar det schema som din länk gäller. Länken sparas bara hos dig.</li>
@@ -739,6 +742,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week", nameDays: s.nameDays !== false, wordle: s.wordle !== false, themes: s.themes !== false };
   } catch (_) {}
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} };
+  // Older saves hid all deadlines as "Inlämning"; map that to the new sub-categories.
+  if (state.hiddenKinds.includes("Inlämning")) state.hiddenKinds = [...state.hiddenKinds.filter(k => k !== "Inlämning"), "Inlämning:quiz", "Inlämning:projekt", "Inlämning:ovrigt"];
 
   const fmt = o => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, ...o });
   const fTime = fmt({ hour: "2-digit", minute: "2-digit" });
@@ -810,9 +815,44 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     ].filter(g => g.courses.length);
   }
   const groupable = c => !!(SITE_DATA.icsGroups || {})[c];
+  // ---------- "what to show" filter groups ----------
+  const isExamKind = k => /tentamen/i.test(k);
+  function deadlineSub(e) {
+    const m = (e.moment || "").toLowerCase();
+    return /quiz/.test(m) ? "quiz" : /projekt|rapport/.test(m) ? "projekt" : "ovrigt";
+  }
+  // Filter key for an event: its type, except deadlines which are split into quiz / projekt / övrigt.
+  const itemKey = e => isDeadline(e) ? "Inlämning:" + deadlineSub(e) : e.kind;
+  function filterGroup(container, id, title, items) {
+    if (!items.length) return;
+    const allOn = items.every(i => !state.hiddenKinds.includes(i.key));
+    const someOn = items.some(i => !state.hiddenKinds.includes(i.key));
+    const gid = "fk-g-" + id;
+    const gbox = el("input", { type: "checkbox", id: gid });
+    gbox.checked = allOn; gbox.indeterminate = someOn && !allOn;
+    gbox.addEventListener("change", () => {
+      const keys = items.map(i => i.key);
+      state.hiddenKinds = allOn ? [...new Set([...state.hiddenKinds, ...keys])] : state.hiddenKinds.filter(k => !keys.includes(k));
+      save(); renderAll();
+    });
+    const wrap = el("div", { class: "cgroup" }, el("label", { class: "opt ghead" + (someOn ? "" : " off"), for: gid }, gbox, title));
+    for (const it of items) {
+      const on = !state.hiddenKinds.includes(it.key);
+      const fid = "fk-" + it.key.replace(/\W+/g, "_");
+      const box = el("input", { type: "checkbox", id: fid });
+      box.checked = on;
+      box.addEventListener("change", () => {
+        state.hiddenKinds = box.checked ? state.hiddenKinds.filter(k => k !== it.key) : [...state.hiddenKinds, it.key];
+        save(); renderAll();
+      });
+      wrap.append(el("label", { class: "opt sub" + (on ? "" : " off"), for: fid }, box, it.label, el("span", { class: "n" }, it.n)));
+    }
+    container.append(wrap);
+  }
+
   function visible(e) {
     if (e.course && state.hidden.includes(e.course)) return false;
-    if (state.hiddenKinds.includes(e.kind)) return false;
+    if (state.hiddenKinds.includes(e.kind) || state.hiddenKinds.includes(itemKey(e))) return false;
     const want = groupable(e.course) && state.group[e.course];
     if (want && e.groups.length) return e.groups.some(g => groupNo(g) === want);
     return true;
@@ -831,18 +871,6 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   function renderFilters() {
     const fc = document.getElementById("f-course");
     fc.querySelectorAll(".opt, .cgroup").forEach(n => n.remove());
-    // "Omtentor" sits first: one switch for all retakes (same setting as Typ → Omtentamen).
-    if (kinds.includes("Omtentamen")) {
-      const on = !state.hiddenKinds.includes("Omtentamen");
-      const box = el("input", { type: "checkbox", id: "f-omt" });
-      box.checked = on;
-      box.addEventListener("change", () => {
-        state.hiddenKinds = box.checked ? state.hiddenKinds.filter(x => x !== "Omtentamen") : [...state.hiddenKinds, "Omtentamen"];
-        save(); renderAll();
-      });
-      const n = events.filter(e => e.kind === "Omtentamen").length;
-      fc.append(el("div", { class: "cgroup" }, el("label", { class: "opt ghead" + (on ? "" : " off"), for: "f-omt" }, box, "Omtentor", el("span", { class: "n" }, n))));
-    }
     for (const grp of courseGroups()) {
       const allOn = grp.courses.every(c => !state.hidden.includes(c));
       const someOn = grp.courses.some(c => !state.hidden.includes(c));
@@ -898,22 +926,18 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     ndBox.checked = state.nameDays;
     ndBox.closest("label").classList.toggle("off", !state.nameDays);
     const fk = document.getElementById("f-kind");
-    fk.querySelectorAll(".opt").forEach(n => n.remove());
-    for (const k of kinds.filter(k => k !== "Omtentamen")) {
-      const n = events.filter(e => e.kind === k).length;
-      const on = !state.hiddenKinds.includes(k);
-      const id = "fk-" + k.replace(/\W+/g, "_");
-      const box = el("input", { type: "checkbox", id });
-      box.checked = on;
-      box.addEventListener("change", () => {
-        state.hiddenKinds = box.checked ? state.hiddenKinds.filter(x => x !== k) : [...state.hiddenKinds, k];
-        save(); renderAll();
-      });
-      fk.append(el("label", { class: "opt" + (on ? "" : " off"), for: id }, box, k, el("span", { class: "n" }, n)));
-    }
+    fk.replaceChildren();
+    const count = k => events.filter(e => itemKey(e) === k).length;
+    const present = k => count(k) > 0;
+    const tentaItems = [["Tentamen", "Ordinarie"], ["Omtentamen", "Omtentor"]].filter(([k]) => present(k));
+    const inlItems = [["Inlämning:quiz", "Quiz"], ["Inlämning:projekt", "Projekt och rapporter"], ["Inlämning:ovrigt", "Övriga inlämningar"]].filter(([k]) => present(k));
+    const teachItems = kinds.filter(k => !isExamKind(k) && !/inlämning/i.test(k)).map(k => [k, k]);
+    filterGroup(fk, "tentor", "Tentor", tentaItems.map(([k, l]) => ({ key: k, label: l, n: count(k) })));
+    filterGroup(fk, "inl", "Inlämningar", inlItems.map(([k, l]) => ({ key: k, label: l, n: count(k) })));
+    filterGroup(fk, "undv", "Undervisning", teachItems.map(([k, l]) => ({ key: k, label: l, n: count(k) })));
 
     const active = state.hidden.length + state.hiddenKinds.length + Object.values(state.group).filter(Boolean).length;
-    document.getElementById("side-sum").textContent = active ? active + " filter aktiva" : "Alla kurser";
+    document.getElementById("side-sum").textContent = active ? active + " dolda" : "Allt visas";
   }
 
   // ---------- exams / deadlines ----------

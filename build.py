@@ -133,6 +133,7 @@ def parse_event(block: str) -> dict:
         "end": parse_dt(props["DTEND"]).isoformat(),
         "kind": kind,
         "course": code,
+        "retake": next((int(m.group(1)) for n in notes for m in [re.match(r"omtentamen\s*(\d+)", n, re.I)] if m), 0),
         "term": next((f"{m.group(1)}{m.group(2)}" for s in kurser + grupper for m in [re.search(r"-(HT|VT)(\d{4})", s)] if m), ""),
         "courseName": COURSES.get(code, ""),
         "groups": [g for g in grupper],

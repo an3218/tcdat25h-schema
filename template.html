@@ -794,7 +794,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       } else rooms.push({ id: seg, kind: "", building: "", floor: "", access: "", map: "" });
     }
     return { uid: p.UID || "", start: parseDt(p.DTSTART || "").toISOString(), end: parseDt(p.DTEND || "").toISOString(),
-      kind, course: code, courseName: NAMES[code] || "", term: ((kurser.concat(grupper).join(" ").match(/-(HT|VT)(\d{4})/) || []).slice(1).join("")), groups: grupper, teachers: larare, moment, details, links, rooms };
+      kind, course: code, retake: (notes.map(n => (n.match(/^omtentamen\s*(\d+)/i) || [])[1]).find(Boolean) | 0), courseName: NAMES[code] || "", term: ((kurser.concat(grupper).join(" ").match(/-(HT|VT)(\d{4})/) || []).slice(1).join("")), groups: grupper, teachers: larare, moment, details, links, rooms };
   }
   function parseIcs(text) {
     const t = text.replace(/\r\n/g, "\n").replace(/\n[ \t]/g, "");
@@ -1768,7 +1768,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
           .map(o => { const dd = Math.round((keyDate(key(o.s)) - keyDate(k)) / 864e5); return (dd === 0 ? "samma dag som " : Math.abs(dd) + (Math.abs(dd) === 1 ? " dag " : " dagar ") + (dd > 0 ? "före " : "efter ")) + label(o).toLowerCase() + " i " + shortName(o.course) + " (" + fdn(o.s) + ")"; });
         const where = [...new Set(e.rooms.map(r => r.building || r.id))].join(", ");
         steps.append(el("li", { class: "om-step" + (isRe ? " re" : "") },
-          el("span", { class: "tag2" }, isRe ? "Omtenta" + (reN > 1 ? " " + reN : "") : "Ordinarie"),
+          el("span", { class: "tag2" }, isRe ? "Omtenta" + ((e.retake || reN) > 1 ? " " + (e.retake || reN) : "") : "Ordinarie"),
           el("span", { class: "main2" }, el("b", null, cap(fLong.format(e.s))), " " + time(e.s) + "–" + time(e.e)),
           el("span", { class: "meta2" }, (where ? where + " · " : "") + "anmälan " + fdn(keyDate(open)) + "–" + fdn(keyDate(close))),
           near.length ? el("span", { class: "krock" }, "⚠ Krock: " + near.join("; ")) : el("span", { class: "fri" }, "✓ Ingen annan tenta inom en vecka")));

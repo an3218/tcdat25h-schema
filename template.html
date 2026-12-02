@@ -254,6 +254,10 @@ dialog#fact::backdrop { background: rgba(0, 0, 0, 0.35); }
 .crumbs .vtabs a[aria-selected="true"] { color: var(--text); background: var(--bg); border-color: var(--hair); position: relative; top: 1px; }
 .crumbs .vtabs a:hover { text-decoration: underline; }
 .crumbs .vtabs a + a::before { content: none; }
+.vtabs .wip { font-weight: 400; color: var(--muted); font-size: 11px; }
+.ics-groups { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; }
+.ics-groups label { display: inline-flex; align-items: center; gap: 4px; color: var(--link); cursor: pointer; }
+.ics-groups .cap2 { color: var(--text); font-weight: 700; }
 .crumbs .gutter { align-items: flex-end; }
 .guide { padding-block: 16px 48px; }
 .guide-in { max-width: 72ch; display: flex; flex-direction: column; gap: 26px; }
@@ -409,8 +413,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <div class="holiday" id="holiday" hidden></div>
 <div class="crumbs">
   <div class="gutter">
-    <nav class="vtabs" aria-label="Sidor"><a href="#" id="vt-schema">Schema</a><a href="#omtentor" id="vt-om">När kommer omtentan?!?</a><a href="#guide" id="vt-guide">Guide</a></nav>
-    <nav id="crumb-nav"><b id="count">0 pass</b> &nbsp;|&nbsp; <a href="#schema">Schema</a><a href="#tentor">Inlämningar</a><a href="#anmalan">Tentor</a><a href="#kalender">Lägg in i kalendern</a><a href="#wordle">Wordle</a></nav>
+    <nav class="vtabs" aria-label="Sidor"><a href="#" id="vt-schema">Schema</a><a href="#guide" id="vt-guide">Guide/Exportera</a><a href="#omtentor" id="vt-om">När kommer omtentan?!? <span class="wip">(WIP)</span></a></nav>
+    <nav id="crumb-nav"><b id="count">0 pass</b> &nbsp;|&nbsp; <a href="#schema">Schema</a><a href="#tentor">Inlämningar</a><a href="#anmalan">Tentor</a><a href="#g-kalender">Exportera till kalender</a><a href="#wordle">Wordle</a></nav>
   </div>
 </div>
 
@@ -477,29 +481,6 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       <p class="own-status">Datumen är uträknade från tentadagen enligt MAU:s regler. Exakt tid och om du har fått tentan i Ladok ser du när du loggar in.</p>
     </section>
 
-    <section id="kalender">
-      <h2>Lägg in i din kalender</h2>
-      <div class="subbox">
-        <p>Prenumerera på schemat i mobilens kalender. Den uppdateras av sig själv när schemat ändras i TimeEdit. Grupperna följer valet i filterspalten: <b id="ics-choice">alla grupper</b>.</p>
-        <div class="btns">
-          <a class="btn" id="ics-apple" href="#">iPhone / Mac</a>
-          <a class="btn" id="ics-google" href="#" target="_blank" rel="noopener">Google Kalender</a>
-          <button class="btn" type="button" id="ics-copy">Kopiera länk</button>
-          <a class="btn plain" id="ics-dl" href="#" download>Ladda ned .ics-fil</a>
-        </div>
-        <div class="urlrow"><label for="ics-url" class="sr">Kalenderlänk</label><input id="ics-url" type="text" readonly><span class="copied" id="ics-copied" hidden>Kopierad</span></div>
-        <details class="how">
-          <summary>Så gör du på olika telefoner</summary>
-          <ul>
-            <li><b>iPhone:</b> tryck på "iPhone / Mac" och välj Prenumerera. Eller: Inställningar → Kalender → Konton → Lägg till konto → Annat → Lägg till prenumererad kalender, och klistra in länken.</li>
-            <li><b>Android (Google Kalender):</b> öppna "Google Kalender"-knappen på en dator, eller gå till calendar.google.com → Andra kalendrar → + → Från webbadress och klistra in länken. Den syns sedan i mobilappen. Google uppdaterar prenumerationer långsamt, ibland bara en gång per dygn.</li>
-            <li><b>Outlook:</b> Lägg till kalender → Prenumerera från webben, och klistra in länken.</li>
-            <li><b>Ladda ned .ics-fil</b> ger en engångskopia som inte uppdateras. Välj prenumeration om du vill ha ändringar automatiskt.</li>
-          </ul>
-        </details>
-        <p class="own-status">Vill du ha sidan som en app på mobilen? Se <a href="#g-app">Guide</a>.</p>
-      </div>
-    </section>
 
     <section id="egen">
       <h2>Hämta direkt från TimeEdit</h2>
@@ -582,7 +563,41 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
 <div class="guide gutter" id="guide" hidden>
   <div class="guide-in">
-    <p class="guide-lead">Här finns instruktioner för sidans funktioner. Hoppa direkt till: <a href="#g-app">App på mobilen</a> · <a href="#g-wordle">Wordle-tävlingen</a> · <a href="#g-tenta">Tentaanmälan</a> · <a href="#g-omtenta">Omtentor</a> · <a href="#g-kalender">Kalendern</a> · <a href="#g-ovrigt">Övrigt</a></p>
+    <p class="guide-lead">Här exporterar du schemat till din kalender och hittar instruktioner för sidans funktioner. Hoppa direkt till: <a href="#g-kalender">Exportera till kalender</a> · <a href="#g-app">App på mobilen</a> · <a href="#g-wordle">Wordle-tävlingen</a> · <a href="#g-tenta">Tentaanmälan</a> · <a href="#g-omtenta">Omtentor</a> · <a href="#g-kalender">Kalendern</a> · <a href="#g-ovrigt">Övrigt</a></p>
+
+    <section class="gsec" id="g-kalender">
+      <h2>Exportera schemat till din kalender</h2>
+      <p>Prenumerera på schemat i mobilens eller datorns kalender. Den uppdateras av sig själv när schemat ändras i TimeEdit, och passen syns bredvid dina egna händelser.</p>
+      <div id="kalender">
+        <div class="subbox">
+          <p>Länken nedan ger hela klassens schema. Välj grupp först om du bara vill ha dina seminarier: <b id="ics-choice">alla grupper</b>.</p>
+          <div id="ics-groups" class="ics-groups"></div>
+          <div class="btns">
+            <a class="btn" id="ics-apple" href="#">iPhone / Mac</a>
+            <a class="btn" id="ics-google" href="#" target="_blank" rel="noopener">Google Kalender</a>
+            <button class="btn" type="button" id="ics-copy">Kopiera länk</button>
+            <a class="btn plain" id="ics-dl" href="#" download>Ladda ned .ics-fil</a>
+          </div>
+          <div class="urlrow"><label for="ics-url" class="sr">Kalenderlänk</label><input id="ics-url" type="text" readonly><span class="copied" id="ics-copied" hidden>Kopierad</span></div>
+          <details class="how">
+            <summary>Så gör du på olika telefoner</summary>
+            <ul>
+              <li><b>iPhone:</b> tryck på "iPhone / Mac" och välj Prenumerera. Eller: Inställningar → Kalender → Konton → Lägg till konto → Annat → Lägg till prenumererad kalender, och klistra in länken.</li>
+              <li><b>Android (Google Kalender):</b> öppna "Google Kalender"-knappen på en dator, eller gå till calendar.google.com → Andra kalendrar → + → Från webbadress och klistra in länken. Den syns sedan i mobilappen. Google uppdaterar prenumerationer långsamt, ibland bara en gång per dygn.</li>
+              <li><b>Outlook:</b> Lägg till kalender → Prenumerera från webben, och klistra in länken.</li>
+              <li><b>Ladda ned .ics-fil</b> ger en engångskopia som inte uppdateras. Välj prenumeration om du vill ha ändringar automatiskt.</li>
+            </ul>
+          </details>
+          
+        </div>
+      </div>
+      <ol>
+        <li><b>iPhone / Mac:</b> tryck på <b>iPhone / Mac</b> och sedan <b>Prenumerera</b>.</li>
+        <li><b>Android / Google:</b> tryck på <b>Google Kalender</b>, gärna på en dator. Kalendern syns sedan i Google Kalender-appen. Google uppdaterar ibland bara en gång per dygn.</li>
+        <li><b>Outlook och andra:</b> tryck <b>Kopiera länk</b> och lägg till den som "prenumerera från webben".</li>
+      </ol>
+      <p class="tip">"Ladda ned .ics-fil" ger en engångskopia som inte uppdateras. Välj prenumeration om du vill ha ändringar automatiskt.</p>
+    </section>
 
     <section class="gsec" id="g-app">
       <h2>Lägg schemat som en app på mobilen</h2>
@@ -681,17 +696,6 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       </ul>
     </section>
 
-    <section class="gsec" id="g-kalender">
-      <h2>Schemat i din kalender</h2>
-      <p>Du kan prenumerera på schemat i mobilens kalender. Då kommer ändringar in automatiskt. Knapparna finns under <a href="#kalender">Lägg in i din kalender</a> på schemasidan.</p>
-      <ol>
-        <li>Välj först din grupp i Analys II i filterspalten (Grupp 1 eller 2), om du bara vill se dina seminarier.</li>
-        <li><b>iPhone / Mac:</b> tryck på knappen <b>iPhone / Mac</b> och sedan <b>Prenumerera</b>.</li>
-        <li><b>Android / Google:</b> tryck på <b>Google Kalender</b>, gärna på en dator. Kalendern syns sedan i Google Kalender-appen. Google uppdaterar ibland bara en gång per dygn.</li>
-        <li><b>Outlook och andra:</b> tryck <b>Kopiera länk</b> och lägg till den som "prenumerera från webben".</li>
-      </ol>
-      <p class="tip">"Ladda ned .ics-fil" ger en engångskopia som inte uppdateras. Välj prenumeration om du vill ha ändringar automatiskt.</p>
-    </section>
 
     <section class="gsec" id="g-ovrigt">
       <h2>Övrigt</h2>
@@ -1363,6 +1367,20 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const chosen = Object.keys(gc).sort().filter(c => state.group[c] && gc[c].includes(state.group[c]))
       .map(c => courseLabel(c) + " grupp " + state.group[c]);
     document.getElementById("ics-choice").textContent = chosen.length ? chosen.join(", ") : "alla grupper";
+    // Group picker right in the export box (same setting as in "Visa på sidan").
+    const gbox = document.getElementById("ics-groups");
+    gbox.replaceChildren();
+    for (const c of Object.keys(gc).sort()) {
+      const row = el("span", { class: "ics-grow" }, el("span", { class: "cap2" }, courseLabel(c) + ":"));
+      for (const v of ["", ...gc[c]]) {
+        const id = "ics-g-" + c + "-" + (v || "alla");
+        const r = el("input", { type: "radio", name: "ics-g-" + c, id, value: v });
+        r.checked = (state.group[c] || "") === v;
+        r.addEventListener("change", () => { state.group[c] = v; save(); renderAll(); });
+        row.append(" ", el("label", { for: id }, r, v ? "Grupp " + v : "Alla"));
+      }
+      gbox.append(row);
+    }
   }
   document.getElementById("ics-copy").addEventListener("click", () => {
     const inp = document.getElementById("ics-url");
@@ -1806,7 +1824,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   // ---------- top-level views: Schema / Guide (hash "#guide") ----------
   function route() {
     const h = location.hash.slice(1);
-    const inGuide = h === "guide" || h.startsWith("g-");
+    const inGuide = h === "guide" || h.startsWith("g-") || h === "kalender";
     const inOm = h === "omtentor";
     document.querySelector(".layout").hidden = inGuide || inOm;
     document.getElementById("guide").hidden = !inGuide;

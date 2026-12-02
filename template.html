@@ -372,6 +372,12 @@ table.anm td.when b { display: block; }
 .fl-btn { flex: none; }
 @media (max-width: 760px) { .fl-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
 
+/* Holiday countdown chip in the header (desktop only) */
+.hol-chip { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 14px; letter-spacing: 0; white-space: nowrap; }
+.hol-chip .sep { margin: 0 7px; color: var(--hair); }
+@media (min-width: 761px) { .holiday.desk-hide { display: none !important; } }
+@media (max-width: 760px) { .hol-chip { display: none !important; } }
+
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
 
 /* Narrow screens: filter column folds into a toggle, table rows reflow to time + details */
@@ -447,7 +453,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
 <header class="top">
   <div class="gutter">
-    <div class="brand">TCDAT25h<small>Civilingenjör datateknik, Malmö universitet</small><span class="stamp stamp-m tn" id="stamp-m"></span></div>
+    <div class="brand">TCDAT25h<small>Civilingenjör datateknik, Malmö universitet</small><span class="stamp stamp-m tn" id="stamp-m"></span><span class="hol-chip" id="hol-chip" hidden></span></div>
     <div class="refresh-row"><span class="stamp tn" id="stamp"></span><button class="btn" type="button" id="refresh">Uppdatera nu</button><a class="btn" href="https://canvas.mau.se/" target="_blank" rel="noopener">Canvas</a><a class="btn" href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Wordle</a><button class="btn" type="button" id="theme-btn" aria-pressed="false">Mörkt läge</button></div>
   </div>
   <div class="gutter msgrow"><div class="refresh-msg" id="refresh-msg" role="status"></div></div>
@@ -470,7 +476,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       <fieldset id="f-course"><legend>Kurser</legend></fieldset>
       <div id="f-group"></div>
       <div id="f-kind"></div>
-      <fieldset><legend>Övrigt på sidan</legend><label class="opt" for="f-nd"><input type="checkbox" id="f-nd" checked>Namnsdagar</label><label class="opt" for="f-wl"><input type="checkbox" id="f-wl" checked>Wordle-topplista</label><label class="opt" for="f-hol"><input type="checkbox" id="f-hol" checked>Högtidsteman</label><label class="opt" for="f-fact"><input type="checkbox" id="f-fact" checked>Dagens fakta</label></fieldset>
+      <fieldset><legend>Övrigt på sidan</legend><label class="opt" for="f-nd"><input type="checkbox" id="f-nd" checked>Namnsdagar</label><label class="opt" for="f-wl"><input type="checkbox" id="f-wl" checked>Wordle-topplista</label><label class="opt" for="f-hol"><input type="checkbox" id="f-hol" checked>Högtidsteman</label><label class="opt" for="f-cd"><input type="checkbox" id="f-cd" checked>Nedräkning till högtid</label><label class="opt" for="f-fact"><input type="checkbox" id="f-fact" checked>Dagens fakta</label></fieldset>
     </div>
   </aside>
 
@@ -852,10 +858,10 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   const fKeyEarly = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 
-  let state = { hidden: [], hiddenKinds: [], group: {}, view: "week", nameDays: true, wordle: true, themes: true, factsPref: null };
+  let state = { hidden: [], hiddenKinds: [], group: {}, view: "week", nameDays: true, wordle: true, themes: true, factsPref: null, countdown: true };
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week", nameDays: s.nameDays !== false, wordle: s.wordle !== false, themes: s.themes !== false, factsPref: typeof s.factsPref === "boolean" ? s.factsPref : null };
+    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week", nameDays: s.nameDays !== false, wordle: s.wordle !== false, themes: s.themes !== false, factsPref: typeof s.factsPref === "boolean" ? s.factsPref : null, countdown: s.countdown !== false };
   } catch (_) {}
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} };
   // Older saves hid all deadlines as "Inlämning"; map that to the new sub-categories.
@@ -1034,6 +1040,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       fg.append(fs);
     }
 
+    document.getElementById("f-cd").checked = state.countdown;
+    document.getElementById("f-cd").closest("label").classList.toggle("off", !state.countdown);
     document.getElementById("f-fact").checked = factsOn();
     document.getElementById("f-fact").closest("label").classList.toggle("off", !factsOn());
     document.getElementById("f-hol").checked = state.themes;
@@ -1723,6 +1731,34 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
   let holidayTimer = null;
   const HOLIDAY_EMOJI = { lucia: "👑🕯️", jul: "🎅🎄", nyar: "🎆🥂", hjarta: "❤️", semla: "🧁", pask: "🐣🥚", valborg: "🔥", nationaldag: "🇸🇪", midsommar: "🌸🍓", kanel: "☕", halloween: "🎃" };
+  // Small countdown in the desktop header: today's holiday (if any) + days to the next one.
+  const HOLIDAY_NAME = { lucia: "Lucia", jul: "julafton", nyar: "nyårsafton", hjarta: "alla hjärtans dag", semla: "fettisdagen", pask: "påsk", valborg: "valborg", nationaldag: "nationaldagen", midsommar: "midsommarafton", kanel: "kanelbullens dag", halloween: "halloween" };
+  function nextHoliday(fromKey) {
+    for (let i = 1; i <= 400; i++) {
+      const k = addDays(fromKey, i);
+      const [y, m, d] = k.split("-").map(Number);
+      const h = holidayFor(y, m, d);
+      if (h && h.id !== "advent" && HOLIDAY_NAME[h.id]) {
+        const prev = holidayFor(...addDays(k, -1).split("-").map(Number));
+        if (prev && prev.id === h.id) continue;   // only count to the first day of a holiday
+        return { h, days: i };
+      }
+    }
+    return null;
+  }
+  function renderHolidayChip(today) {
+    const chip = document.getElementById("hol-chip"), banner = document.getElementById("holiday");
+    const on = state.countdown && (state.themes || !today);
+    chip.replaceChildren();
+    if (!on) { chip.hidden = true; banner.classList.remove("desk-hide"); return; }
+    const parts = [];
+    if (today && state.themes) parts.push(el("span", null, (today.id === "advent" ? "🕯️" : (HOLIDAY_EMOJI[today.id] || "")) + " " + today.title));
+    const n = nextHoliday(key(new Date()));
+    if (n) parts.push(el("span", null, (HOLIDAY_EMOJI[n.h.id] || "") + " " + (n.days === 1 ? "1 dag" : n.days + " dagar") + " till " + HOLIDAY_NAME[n.h.id]));
+    parts.forEach((p, i) => { if (i) chip.append(el("span", { class: "sep" }, "·")); chip.append(p); });
+    chip.hidden = !parts.length;
+    banner.classList.toggle("desk-hide", !!parts.length);
+  }
   function applyHoliday() {
     const params = new URLSearchParams(location.search);
     const preview = params.get("tema");
@@ -1736,6 +1772,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     }
     const root = document.documentElement, box = document.getElementById("holiday");
     if (h) root.setAttribute("data-holiday", h.id); else root.removeAttribute("data-holiday");
+    renderHolidayChip(preview ? null : h);
     clearInterval(holidayTimer);
     box.replaceChildren();
     box.hidden = !h;
@@ -1754,6 +1791,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     }
   }
   document.getElementById("f-hol").addEventListener("change", ev => { state.themes = ev.target.checked; save(); applyHoliday(); });
+  document.getElementById("f-cd").addEventListener("change", ev => { state.countdown = ev.target.checked; save(); applyHoliday(); ev.target.closest("label").classList.toggle("off", !ev.target.checked); });
 
   // ---------- exam registration (MAU: opens 21 days before, closes 7 days before) ----------
   function renderAnmalan(now, list) {
@@ -1859,7 +1897,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
   document.getElementById("f-nd").addEventListener("change", ev => { state.nameDays = ev.target.checked; save(); renderAll(); });
   document.getElementById("clear").addEventListener("click", () => {
-    state = { hidden: [], hiddenKinds: [], group: {}, view: state.view, nameDays: state.nameDays, wordle: state.wordle, themes: state.themes, factsPref: state.factsPref }; save(); renderAll();
+    state = { hidden: [], hiddenKinds: [], group: {}, view: state.view, nameDays: state.nameDays, wordle: state.wordle, themes: state.themes, factsPref: state.factsPref, countdown: state.countdown }; save(); renderAll();
   });
   const side = document.getElementById("side"), tog = document.getElementById("side-toggle");
   tog.addEventListener("click", () => {

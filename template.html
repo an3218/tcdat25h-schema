@@ -255,6 +255,8 @@ dialog#fact::backdrop { background: rgba(0, 0, 0, 0.35); }
 .crumbs .vtabs a:hover { text-decoration: underline; }
 .crumbs .vtabs a + a::before { content: none; }
 .vtabs .wip { font-weight: 400; color: var(--muted); font-size: 11px; }
+.sm { display: none; }
+.stamp-m { display: none; }
 .crumbs .gutter { align-items: flex-end; }
 .guide { padding-block: 16px 48px; }
 .guide-in { max-width: 72ch; display: flex; flex-direction: column; gap: 26px; }
@@ -402,16 +404,48 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   .up td:nth-child(4) { grid-column: 2; grid-row: 2; color: var(--muted); }
   .up td:nth-child(5) { grid-column: 2; grid-row: 3; text-align: left; }
   .up td:empty { display: none; }
-  .brand small { display: block; margin: 2px 0 0; }
-  :root { --hour: 46px; }
-  .cal { min-width: calc(40px + var(--cols) * 86px); grid-template-columns: 40px repeat(var(--cols), minmax(0, 1fr)); }
-  .blk { font-size: 10px; padding: 1px 3px; }
+  /* Header: compact, buttons on one swipeable row */
+  .top .gutter { padding-block: 8px 6px; gap: 2px 8px; }
+  .brand { font-size: 19px; }
+  .brand small { display: none; }
+  .stamp { font-size: 11px; }
+  .refresh-row { width: 100%; flex-wrap: nowrap; overflow-x: auto; gap: 6px; scrollbar-width: none; padding-bottom: 2px; }
+  .refresh-row::-webkit-scrollbar { display: none; }
+  .refresh-row .stamp { display: none; }
+  .refresh-row .btn { flex: none; padding: 4px 9px; font-size: 12px; }
+  .stamp-m { display: block !important; font-weight: 400; letter-spacing: 0; margin-top: 1px; }
+  .hol-in { padding-block: 5px; font-size: 12px; }
+  .hol-title { font-size: 14px; }
+  /* Tabs + section links: one line each, swipe if needed */
+  .crumbs .gutter { flex-direction: column; align-items: stretch; gap: 4px; padding-block: 4px 6px; }
+  .crumbs .vtabs, #crumb-nav { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .crumbs .vtabs::-webkit-scrollbar, #crumb-nav::-webkit-scrollbar { display: none; }
+  .crumbs .vtabs { margin-bottom: -5px; }
+  .crumbs .vtabs a { padding: 5px 11px 6px; flex: none; }
+  .lg { display: none; }
+  .sm { display: inline; }
+  /* Week grid: all weekdays fit the screen, blocks show what you need */
+  :root { --hour: 44px; }
+  .cal { min-width: 0; grid-template-columns: 28px repeat(var(--cols), minmax(0, 1fr)); }
+  .cal .dh { padding: 4px 3px; font-size: 11px; white-space: normal; line-height: 1.15; }
+  .cal .dh .d { display: block; margin: 0; font-size: 10px; }
+  .cal .dh .nd { font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal .gut span { right: 3px; font-size: 9px; }
+  .cal .strip-lbl { font-size: 8px; padding: 2px; }
+  .blk { font-size: 10px; padding: 1px 2px; line-height: 1.2; }
+  .blk .bt-end, .blk .bm, .blk .br .bb { display: none; }
+  .blk .br b { font-size: 11px; }
+  .blk .bc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dlk { font-size: 9px; padding: 1px 2px; }
+  .bar { gap: 6px; }
+  .wknav { width: 100%; justify-content: space-between; }
+  .cal-scroll { overflow-x: hidden; }
 }
 </style>
 
 <header class="top">
   <div class="gutter">
-    <div class="brand">TCDAT25h<small>Civilingenjör datateknik, Malmö universitet</small></div>
+    <div class="brand">TCDAT25h<small>Civilingenjör datateknik, Malmö universitet</small><span class="stamp stamp-m tn" id="stamp-m"></span></div>
     <div class="refresh-row"><span class="stamp tn" id="stamp"></span><button class="btn" type="button" id="refresh">Uppdatera nu</button><a class="btn" href="https://canvas.mau.se/" target="_blank" rel="noopener">Canvas</a><a class="btn" href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Wordle</a><button class="btn" type="button" id="theme-btn" aria-pressed="false">Mörkt läge</button></div>
   </div>
   <div class="gutter msgrow"><div class="refresh-msg" id="refresh-msg" role="status"></div></div>
@@ -420,7 +454,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <div class="factline" id="factline" hidden><div class="gutter fl-in"><span class="fl-ico" aria-hidden="true">📜</span><span class="fl-text" id="fl-text" role="button" tabindex="0" title="Visa hela faktan"></span><button class="btn fl-btn" type="button" id="fact-open">Mer dagens fakta!</button></div></div>
 <div class="crumbs">
   <div class="gutter">
-    <nav class="vtabs" aria-label="Sidor"><a href="#" id="vt-schema">Schema</a><a href="#guide" id="vt-guide">Guide/Exportera</a><a href="#omtentor" id="vt-om">När kommer omtentan?!? <span class="wip">(WIP)</span></a></nav>
+    <nav class="vtabs" aria-label="Sidor"><a href="#" id="vt-schema">Schema</a><a href="#guide" id="vt-guide"><span class="lg">Guide/Exportera</span><span class="sm">Guide</span></a><a href="#omtentor" id="vt-om"><span class="lg">När kommer omtentan?!?</span><span class="sm">Omtentor</span> <span class="wip">(WIP)</span></a></nav>
     <nav id="crumb-nav"><b id="count">0 pass</b> &nbsp;|&nbsp; <a href="#schema">Schema</a><a href="#tentor">Inlämningar</a><a href="#anmalan">Tentor</a><a href="#g-kalender">Exportera till kalender</a><a href="#wordle">Wordle</a></nav>
   </div>
 </div>
@@ -1221,7 +1255,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         const cls = ["blk", "k-" + e.course, isExam(e) && "exam", e.e <= now && "past", e.s <= now && e.e > now && "now", selUid === e.uid && "sel"].filter(Boolean).join(" ");
         const b = el("button", { type: "button", class: cls, "data-uid": e.uid,
             title: time(e.s) + "–" + time(e.e) + " " + courseLabel(e.course) + ", " + (e.moment || e.kind) },
-          el("span", { class: "bt tn" }, time(e.s) + "–" + time(e.e)),
+          el("span", { class: "bt tn" }, el("span", null, time(e.s)), el("span", { class: "bt-end" }, "–" + time(e.e))),
           el("span", { class: "bc" }, isExam(e) ? e.kind + " " + shortName(e.course) : shortName(e.course)),
           e.rooms.length ? el("span", { class: "br" }, e.rooms.map((r, i) => [
             i ? ", " : "",
@@ -1271,6 +1305,9 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const ago = age < 60000 ? " (just nu)" : " (" + rel(age) + " sedan)";
     s.textContent = (source === "own" ? "Hämtat direkt från TimeEdit med din länk " : "Uppdaterad från TimeEdit ") + fStamp.format(g) + ago;
     s.classList.toggle("stale", age > 26 * 3600e3);
+    const sm = document.getElementById("stamp-m");
+    sm.textContent = "Uppdaterad " + fTime.format(g) + (age < 60000 ? " (just nu)" : " · " + rel(age) + " sedan");
+    sm.classList.toggle("stale", age > 26 * 3600e3);
   }
 
   // ---------- refresh: own TimeEdit link, or the latest GitHub build ----------
@@ -1869,7 +1906,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const dark = mode === "dark";
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     const b = document.getElementById("theme-btn");
-    b.textContent = dark ? "Ljust läge" : "Mörkt läge";
+    b.replaceChildren(el("span", { class: "lg" }, dark ? "Ljust läge" : "Mörkt läge"), el("span", { class: "sm" }, dark ? "Ljust" : "Mörkt"));
     b.setAttribute("aria-pressed", String(dark));
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", dark ? "#16181b" : "#ffffff");

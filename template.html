@@ -302,17 +302,17 @@ dialog#fact::backdrop { background: rgba(0, 0, 0, 0.35); }
 :root[data-theme="dark"][data-holiday="kanel"] { --hol-bg: #33241a; --hol-fg: #f0cfae; --hol-line: #4d3626; }
 
 /* Exam registration */
-:root { --ok-bg: #e3f1e1; --ok-fg: #24572a; --warn-bg: #fbe2e2; }
-:root[data-theme="dark"] { --ok-bg: #1f3022; --ok-fg: #a8d8a2; --warn-bg: #3b1b1b; }
+:root { --ok-bg: #e3f1e1; --ok-fg: #24572a; --warn-bg: #fbe2e2; --soon-bg: #fff3b0; --soon-fg: #5f4b00; --soon-bd: #e0c200; }
+:root[data-theme="dark"] { --ok-bg: #1f3022; --ok-fg: #a8d8a2; --warn-bg: #3b1b1b; --soon-bg: #3a3312; --soon-fg: #ffe27a; --soon-bd: #8a7520; }
 .anm-info { margin: 0; max-width: 75ch; line-height: 1.5; }
-.anm-alert { background: var(--warn-bg); border: 1px solid var(--exam); color: var(--exam); padding: 6px 10px; font-weight: 700; font-size: 12px; }
+.anm-alert { background: var(--soon-bg); border: 1px solid var(--soon-bd); color: var(--soon-fg); padding: 6px 10px; font-weight: 700; font-size: 12px; }
 table.anm td { padding-block: 5px; border-bottom: 1px solid var(--hair); vertical-align: middle; }
 table.anm td.when, table.anm td.period { white-space: nowrap; }
 table.anm td.when b { display: block; }
 .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border: 1px solid var(--hair); color: var(--muted); }
 .pill.open { background: var(--ok-bg); color: var(--ok-fg); border-color: transparent; }
-.pill.urgent { background: var(--warn-bg); color: var(--exam); border-color: var(--exam); }
-.pill.closed { text-decoration: line-through; }
+.pill.soon { background: var(--soon-bg); color: var(--soon-fg); border-color: var(--soon-bd); }
+.pill.closed { background: var(--warn-bg); color: var(--exam); border-color: var(--exam); }
 @media (max-width: 760px) {
   table.anm thead { display: none; }
   table.anm tr { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); column-gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--hair); }
@@ -603,7 +603,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         <li>Tryck <b>Ladok</b> och logga in med ditt MauID.</li>
         <li>På startsidan eller under <b>Examinationstillfällen</b>: välj tentan och tryck <b>Anmäl</b>. En grön bekräftelse visar att det gick.</li>
       </ol>
-      <p class="tip">Du får inga mejl om att anmälan öppnat. När en anmälan stänger inom 3 dagar visar sidan en röd varning.</p>
+      <p class="tip">Du får inga mejl om att anmälan öppnat. Status: grön = öppen, gul = 5 dagar eller färre kvar, röd = stängd.</p>
     </section>
 
     <section class="gsec" id="g-kalender">
@@ -1534,7 +1534,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   // ---------- exam registration (MAU: opens 21 days before, closes 7 days before) ----------
   function renderAnmalan(now, list) {
     const sec = document.getElementById("anmalan"), body = document.getElementById("anm-body"), alert = document.getElementById("anm-alert");
-    const exams = list.filter(e => isExam(e) && e.e > now);
+    const exams = list.filter(e => isExam(e) && e.s > now);
     sec.hidden = !exams.length;
     body.replaceChildren();
     if (!exams.length) return;
@@ -1550,8 +1550,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       else if (today <= close) {
         const n = diff(today, close);
         const txt = n === 0 ? "Öppen · sista dagen" : "Öppen · " + n + (n === 1 ? " dag kvar" : " dagar kvar");
-        pill = el("span", { class: "pill " + (n <= 3 ? "urgent" : "open") }, txt);
-        if (n <= 3) urgent.push((e.kind === "Omtentamen" ? "omtentan" : "tentan") + " i " + courseLabel(e.course) + (n === 0 ? " stänger idag" : " stänger " + fdn(close)));
+        pill = el("span", { class: "pill " + (n <= 5 ? "soon" : "open") }, txt);
+        if (n <= 5) urgent.push((e.kind === "Omtentamen" ? "omtentan" : "tentan") + " i " + courseLabel(e.course) + (n === 0 ? " stänger idag" : " stänger " + fdn(close)));
       } else pill = el("span", { class: "pill closed" }, "Stängd");
       body.append(el("tr", null,
         el("td", { class: "when tn" }, el("b", null, fd(k)), time(e.s) + "–" + time(e.e)),
@@ -1561,7 +1561,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         el("td", null, pill)));
     }
     alert.hidden = !urgent.length;
-    alert.textContent = urgent.length ? "Snart för sent: anmälan till " + urgent.join(" och ") + ". Anmäl dig i Ladok." : "";
+    alert.textContent = urgent.length ? "Snart stängt: anmälan till " + urgent.join(" och ") + "." : "";
   }
   function renderAll() { renderFilters(); renderLive(); renderIcs(); }
 

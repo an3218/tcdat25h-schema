@@ -152,6 +152,119 @@ def parse_ics(text: str) -> tuple[dict, list]:
     return cal, events
 
 
+# ---------------------------------------------------------------- iCal-export
+
+SITE_URL = os.environ.get("SITE_URL", "https://an3218.github.io/tcdat25h-schema/")
+SHORT = {"CM143A": "Analys II", "CD133A": "MDI", "CD131A": "Datakom", "CM132A": "Tillämpad fysik"}
+ICS_BASE = "tcdat25h"
+
+
+def group_no(g: str) -> str:
+    m = re.search(r"-(\d+)$", g)
+    return m.group(1) if m else ""
+
+
+def group_courses(events: list) -> dict:
+    """Kurser som har minst två grupper -> sorterade gruppnummer."""
+    out = {}
+    for e in events:
+        for g in e["groups"]:
+            n = group_no(g)
+            if n and e["course"]:
+                out.setdefault(e["course"], set()).add(n)
+    return {c: sorted(ns) for c, ns in sorted(out.items()) if len(ns) > 1}
+
+
+def ics_name(choice: dict) -> str:
+    """Samma namnregel som sidans JavaScript: tcdat25h[-kurs-gN...].ics"""
+    parts = [f"-{c.lower()}-g{n}" for c, n in sorted(choice.items()) if n]
+    return ICS_BASE + "".join(parts) + ".ics"
+
+
+def ics_escape(s: str) -> str:
+    return s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+
+def ics_fold(line: str) -> str:
+    out, cur = [], b""
+    for ch in line:
+        b = ch.encode("utf-8")
+        if len(cur) + len(b) > (75 if not out else 74):
+            out.append(cur.decode("utf-8"))
+            cur = b""
+        cur += b
+    out.append(cur.decode("utf-8"))
+    return "\r\n ".join(out)
+
+
+def ics_time(iso: str) -> str:
+    return datetime.fromisoformat(iso).astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
+def to_ics(events: list, title: str, stamp: str) -> str:
+    lines = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//tcdat25h-schema//SV", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+        f"X-WR-CALNAME:{ics_escape(title)}", "X-WR-TIMEZONE:Europe/Stockholm",
+        "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H",
+    ]
+    for e in events:
+        name = SHORT.get(e["course"], e["courseName"] or e["course"])
+        if re.search("tentamen", e["kind"], re.I):
+            summary = f"{e['kind']} {e['courseName'] or name}"
+        else:
+            summary = f"{name}: {e['kind']}" + (f" – {e['moment']}" if e["moment"] else "")
+        rooms = []
+        for r in e["rooms"]:
+            rooms.append(r["id"] + (f" ({r['building']}" + (f" pl. {r['floor']}" if r["floor"] else "") + ")" if r["building"] else ""))
+        desc = []
+        if e["courseName"]:
+            desc.append(f"Kurs: {e['courseName']} ({e['course']})")
+        if e["moment"]:
+            desc.append(f"Moment: {e['moment']}")
+        if e["groups"]:
+            desc.append("Grupp: " + ", ".join("Grupp " + group_no(g) for g in e["groups"] if group_no(g)))
+        if e["teachers"]:
+            desc.append("Lärare: " + ", ".join(e["teachers"]))
+        desc += e["details"]
+        desc += [f"{l['label']}: {l['url']}" for l in e["links"]]
+        desc += [f"Karta {r['id']}: {r['map']}" for r in e["rooms"] if r["map"]]
+        desc.append(f"Schema: {SITE_URL}")
+        maps = [r["map"] for r in e["rooms"] if r["map"]]
+        lines += [
+            "BEGIN:VEVENT",
+            f"UID:{e['uid'] or e['start'] + e['course']}",
+            f"DTSTAMP:{stamp}",
+            f"DTSTART:{ics_time(e['start'])}",
+            f"DTEND:{ics_time(e['end'])}",
+            f"SUMMARY:{ics_escape(summary)}",
+            f"LOCATION:{ics_escape(', '.join(rooms))}",
+            f"DESCRIPTION:{ics_escape(chr(10).join(desc))}",
+        ]
+        if maps:
+            lines.append(f"URL:{maps[0]}")
+        lines.append("END:VEVENT")
+    lines.append("END:VCALENDAR")
+    return "\r\n".join(ics_fold(l) for l in lines) + "\r\n"
+
+
+def write_ics_files(events: list, outdir: Path, stamp: str) -> list:
+    gc = group_courses(events)
+    combos = [{}]
+    for c, nums in gc.items():
+        combos = [dict(x, **{c: n}) for x in combos for n in ["", *nums]]
+    names = []
+    for choice in combos:
+        def keep(e):
+            want = choice.get(e["course"])
+            return not (want and e["groups"]) or any(group_no(g) == want for g in e["groups"])
+        label = ", ".join(f"{SHORT.get(c, c)} grp {n}" for c, n in sorted(choice.items()) if n)
+        title = "TCDAT25h" + (f" ({label})" if label else "")
+        name = ics_name(choice)
+        (outdir / name).write_text(to_ics([e for e in events if keep(e)], title, stamp), encoding="utf-8", newline="")
+        names.append(name)
+    return names
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ics", help="läs en lokal .ics-fil i stället för att hämta")
@@ -180,11 +293,15 @@ def main() -> int:
     events = [e for e in events if datetime.fromisoformat(e["end"]) >= today]
     events.sort(key=lambda e: (e["start"], e["course"]))
 
+    now_utc = datetime.now(timezone.utc)
     data = {
-        "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated": now_utc.isoformat(timespec="seconds"),
         "calendar": cal.get("X-WR-CALNAME", ""),
         "courses": COURSES,
         "events": events,
+        "siteUrl": SITE_URL,
+        "icsBase": ICS_BASE,
+        "icsGroups": group_courses(events),
     }
     payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     html = (HERE / "template.html").read_text(encoding="utf-8").replace("__SCHEDULE_DATA__", payload)
@@ -199,6 +316,9 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
     print(f"{len(events)} händelser -> {out}")
+    if not args.bare:
+        names = write_ics_files(events, out.parent, now_utc.strftime("%Y%m%dT%H%M%SZ"))
+        print(f"{len(names)} kalenderfiler: {', '.join(names)}")
     return 0
 
 

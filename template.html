@@ -177,6 +177,21 @@ tr.ev.exam td a { font-weight: 400; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .legend i { width: 12px; height: 10px; background: var(--kb); border: 1px solid var(--kd); display: inline-block; }
 
+/* Calendar subscription */
+.subbox { border: 1px solid var(--rule); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.subbox p { margin: 0; max-width: 70ch; }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn { font: inherit; font-size: 12px; font-weight: 700; color: var(--text); background: linear-gradient(#ffffff, #e6e6e6); border: 1px solid #aaaaaa; border-bottom-color: #777777; border-radius: 3px; padding: 4px 10px; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn:hover { background: linear-gradient(#ffffff, #dcdcdc); text-decoration: none; }
+.btn.plain { font-weight: 400; color: var(--link); background: none; border-color: transparent; }
+.urlrow { display: flex; gap: 6px; align-items: center; }
+.urlrow input { flex: 1; min-width: 0; font: inherit; font-size: 12px; color: var(--text); background: #fafafa; border: 1px solid #bbbbbb; padding: 3px 6px; }
+.copied { color: var(--head); font-size: 12px; }
+.how { font-size: 12px; }
+.how summary { color: var(--link); cursor: pointer; }
+.how ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
 
 /* Narrow screens: filter column folds into a toggle, table rows reflow to time + details */
@@ -225,7 +240,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <div class="crumbs">
   <div class="gutter">
     <div><b id="count">0 pass</b> | Schema &gt; TCDAT25h</div>
-    <nav><a href="#schema">Schema</a><a href="#tentor">Tentor och inlämningar</a></nav>
+    <nav><a href="#schema">Schema</a><a href="#tentor">Tentor och inlämningar</a><a href="#kalender">Lägg in i kalendern</a></nav>
   </div>
 </div>
 
@@ -278,6 +293,29 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     <section id="tentor" hidden>
       <h2>Tentor och inlämningar</h2>
       <div class="scroll"><table class="up"><tbody id="up"></tbody></table></div>
+    </section>
+
+    <section id="kalender">
+      <h2>Lägg in i din kalender</h2>
+      <div class="subbox">
+        <p>Prenumerera på schemat i mobilens kalender. Den uppdateras av sig själv när schemat ändras i TimeEdit. Grupperna följer valet i filterspalten: <b id="ics-choice">alla grupper</b>.</p>
+        <div class="btns">
+          <a class="btn" id="ics-apple" href="#">iPhone / Mac</a>
+          <a class="btn" id="ics-google" href="#" target="_blank" rel="noopener">Google Kalender</a>
+          <button class="btn" type="button" id="ics-copy">Kopiera länk</button>
+          <a class="btn plain" id="ics-dl" href="#" download>Ladda ned .ics-fil</a>
+        </div>
+        <div class="urlrow"><label for="ics-url" class="sr">Kalenderlänk</label><input id="ics-url" type="text" readonly><span class="copied" id="ics-copied" hidden>Kopierad</span></div>
+        <details class="how">
+          <summary>Så gör du på olika telefoner</summary>
+          <ul>
+            <li><b>iPhone:</b> tryck på "iPhone / Mac" och välj Prenumerera. Eller: Inställningar → Kalender → Konton → Lägg till konto → Annat → Lägg till prenumererad kalender, och klistra in länken.</li>
+            <li><b>Android (Google Kalender):</b> öppna "Google Kalender"-knappen på en dator, eller gå till calendar.google.com → Andra kalendrar → + → Från webbadress och klistra in länken. Den syns sedan i mobilappen. Google uppdaterar prenumerationer långsamt, ibland bara en gång per dygn.</li>
+            <li><b>Outlook:</b> Lägg till kalender → Prenumerera från webben, och klistra in länken.</li>
+            <li><b>Ladda ned .ics-fil</b> ger en engångskopia som inte uppdateras. Välj prenumeration om du vill ha ändringar automatiskt.</li>
+          </ul>
+        </details>
+      </div>
     </section>
 
     <footer>Källa: Malmö universitets TimeEdit (prenumerationsflöde). Tider i svensk tid. Inofficiell sida, vid tveksamhet gäller TimeEdit.</footer>
@@ -691,7 +729,33 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const now = new Date(), list = events.filter(visible);
     renderStamp(now); renderNow(now, list); renderUpcoming(now, list); renderRows(now, list); renderWeek(now, list);
   }
-  function renderAll() { renderFilters(); renderLive(); }
+  // ---------- calendar subscription ----------
+  function renderIcs() {
+    const site = (DATA.siteUrl || "").replace(/\/?$/, "/");
+    const gc = DATA.icsGroups || {};
+    const parts = Object.keys(gc).sort().filter(c => state.group[c] && gc[c].includes(state.group[c]))
+      .map(c => "-" + c.toLowerCase() + "-g" + state.group[c]);
+    const file = (DATA.icsBase || "tcdat25h") + parts.join("") + ".ics";
+    const https = site + file;
+    const webcal = https.replace(/^https:/, "webcal:");
+    document.getElementById("ics-url").value = https;
+    document.getElementById("ics-apple").href = webcal;
+    document.getElementById("ics-google").href = "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(webcal);
+    document.getElementById("ics-dl").href = https;
+    document.getElementById("ics-dl").setAttribute("download", file);
+    const chosen = Object.keys(gc).sort().filter(c => state.group[c] && gc[c].includes(state.group[c]))
+      .map(c => courseLabel(c) + " grupp " + state.group[c]);
+    document.getElementById("ics-choice").textContent = chosen.length ? chosen.join(", ") : "alla grupper";
+  }
+  document.getElementById("ics-copy").addEventListener("click", () => {
+    const inp = document.getElementById("ics-url");
+    const ok = () => { const c = document.getElementById("ics-copied"); c.hidden = false; setTimeout(() => { c.hidden = true; }, 2000); };
+    const fallback = () => { inp.focus(); inp.select(); };
+    try { navigator.clipboard.writeText(inp.value).then(ok, fallback); } catch (_) { fallback(); }
+  });
+  document.getElementById("ics-url").addEventListener("focus", e => e.target.select());
+
+  function renderAll() { renderFilters(); renderLive(); renderIcs(); }
 
   document.getElementById("clear").addEventListener("click", () => {
     state = { hidden: [], hiddenKinds: [], group: {}, view: state.view }; save(); renderAll();

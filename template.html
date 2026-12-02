@@ -307,6 +307,7 @@ dialog#fact::backdrop { background: rgba(0, 0, 0, 0.35); }
 .anm-info { margin: 0; max-width: 75ch; line-height: 1.5; }
 .anm-alert { background: var(--warn-bg); border: 1px solid var(--exam); color: var(--exam); padding: 6px 10px; font-weight: 700; font-size: 12px; }
 table.anm td { padding-block: 5px; border-bottom: 1px solid var(--hair); vertical-align: middle; }
+table.anm td.when, table.anm td.period { white-space: nowrap; }
 table.anm td.when b { display: block; }
 .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border: 1px solid var(--hair); color: var(--muted); white-space: nowrap; }
 .pill.open { background: var(--ok-bg); color: var(--ok-fg); border-color: transparent; }
@@ -387,7 +388,6 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   </aside>
 
   <div class="main gutter">
-    <div class="note" id="now" aria-live="polite"></div>
 
     <section id="schema">
       <h2>Schema</h2>
@@ -427,7 +427,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       <div class="anm-alert" id="anm-alert" hidden></div>
       <div class="btns"><a class="btn" href="https://student.ladok.se/" target="_blank" rel="noopener">Logga in i Ladok</a><a class="btn plain" href="https://student.mau.se/mina-studier/tentamen/infor-tentamen/" target="_blank" rel="noopener">MAU: Inför tentamen</a></div>
       <div class="scroll"><table class="anm">
-        <thead><tr><th>Tenta</th><th>Kurs</th><th>Typ</th><th>Anmälan öppnar</th><th>Anmälan stänger</th><th>Status</th></tr></thead>
+        <thead><tr><th>Tenta</th><th>Kurs</th><th>Typ</th><th>Anmälningsperiod</th><th>Status</th></tr></thead>
         <tbody id="anm-body"></tbody>
       </table></div>
       <p class="own-status">Datumen är uträknade från tentadagen enligt MAU:s regler. Exakt tid och om du har fått tentan i Ladok ser du när du loggar in.</p>
@@ -866,31 +866,6 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     document.getElementById("side-sum").textContent = active ? active + " filter aktiva" : "Alla kurser";
   }
 
-  // ---------- now / next ----------
-  function renderNow(now, list) {
-    const box = document.getElementById("now");
-    box.replaceChildren();
-    const cur = list.find(e => e.s <= now && e.e > now && !isDeadline(e));
-    const next = list.find(e => e.s > now);
-    const p = cur || next;
-    if (!p) {
-      box.append(el("div", { class: "lbl" }, "Nästa pass"), el("div", { class: "what" }, "Inga fler pass inlagda"),
-        el("div", { class: "det" }, el("span", null, "Nya scheman publiceras i TimeEdit löpande och dyker upp här automatiskt.")));
-      return;
-    }
-    const k = key(p.s), today = key(now);
-    const when = k === today ? "idag" : k === addDays(today, 1) ? "imorgon" : fShort.format(p.s);
-    box.append(
-      cur ? el("div", { class: "lbl live" }, "Pågår nu, slutar " + time(cur.e) + " (om " + rel(cur.e - now) + ")")
-          : el("div", { class: "lbl" }, "Nästa pass " + when + " kl. " + time(p.s) + ", om " + rel(p.s - now)),
-      el("div", { class: "what" }, courseLabel(p.course) + ": " + (p.moment || p.kind)),
-      el("div", { class: "det" },
-        el("span", { class: "tn" }, time(p.s) + "–" + time(p.e)),
-        el("span", null, p.kind),
-        p.rooms.length ? rooms(p) : null,
-        p.teachers.length ? el("span", null, p.teachers.join(", ")) : null));
-  }
-
   // ---------- exams / deadlines ----------
   function renderUpcoming(now, list) {
     const items = list.filter(e => (isExam(e) || isDeadline(e)) && e.e > now);
@@ -1224,7 +1199,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
   function renderLive() {
     const now = new Date(), list = events.filter(visible);
-    renderStamp(now); renderNow(now, list); renderUpcoming(now, list); renderRows(now, list); renderWeek(now, list); renderAnmalan(now, list);
+    renderStamp(now); renderUpcoming(now, list); renderRows(now, list); renderWeek(now, list); renderAnmalan(now, list);
   }
   // ---------- calendar subscription ----------
   function renderIcs() {
@@ -1567,6 +1542,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const today = key(now);
     const diff = (a, b) => Math.round((keyDate(b) - keyDate(a)) / 864e5);
     const fd = k => fShort.format(keyDate(k));
+    const fdn = k => fd(k).replace(/\.$/, "");
     const urgent = [];
     for (const e of exams) {
       const k = key(e.s), open = addDays(k, -21), close = addDays(k, -7);
@@ -1576,14 +1552,13 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         const n = diff(today, close);
         const txt = n === 0 ? "Öppen – stänger idag" : "Öppen – stänger om " + n + (n === 1 ? " dag" : " dagar");
         pill = el("span", { class: "pill " + (n <= 3 ? "urgent" : "open") }, txt);
-        if (n <= 3) urgent.push((e.kind === "Omtentamen" ? "omtentan" : "tentan") + " i " + courseLabel(e.course) + (n === 0 ? " stänger idag" : " stänger " + fd(close)));
+        if (n <= 3) urgent.push((e.kind === "Omtentamen" ? "omtentan" : "tentan") + " i " + courseLabel(e.course) + (n === 0 ? " stänger idag" : " stänger " + fdn(close)));
       } else pill = el("span", { class: "pill closed" }, "Stängd");
       body.append(el("tr", null,
         el("td", { class: "when tn" }, el("b", null, fd(k)), time(e.s) + "–" + time(e.e)),
         el("td", null, el("b", null, courseLabel(e.course)), NAMES[e.course] ? el("span", { class: "code" }, e.course) : null),
         el("td", { "data-label": "Typ:" }, e.kind === "Omtentamen" ? "Omtenta" : "Ordinarie"),
-        el("td", { class: "tn", "data-label": "Öppnar:" }, fd(open)),
-        el("td", { class: "tn", "data-label": "Stänger:" }, fd(close)),
+        el("td", { class: "tn period", "data-label": "Anmälan:" }, fd(open).replace(/\.$/, "") + " – " + fd(close)),
         el("td", null, pill)));
     }
     alert.hidden = !urgent.length;

@@ -396,7 +396,7 @@ dialog#snake::backdrop { background: rgba(0, 0, 0, 0.45); }
 .sn-ctrl { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 38px); gap: 4px; }
 .sn-ctrl [data-sn="0,-1"] { grid-column: 2; grid-row: 1; }
 .sn-ctrl [data-sn="-1,0"] { grid-column: 1; grid-row: 2; }
-.sn-ctrl .sn-start { grid-column: 2; grid-row: 2; font-size: 11px; padding: 0; }
+.sn-ctrl .sn-start { grid-column: 2; grid-row: 2; font-size: 14px; padding: 0; font-family: Arial, sans-serif !important; }
 .sn-ctrl [data-sn="1,0"] { grid-column: 3; grid-row: 2; }
 .sn-ctrl [data-sn="0,1"] { grid-column: 2; grid-row: 3; }
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
@@ -1970,7 +1970,9 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   function snStatus(msg) {
     document.getElementById("sn-msg").textContent = msg || "";
     document.getElementById("sn-score").textContent = String(sn.score).padStart(4, "0") + "  HI " + String(snBest).padStart(4, "0");
-    document.getElementById("sn-start").textContent = !sn.alive ? "Spela igen" : sn.running ? "Paus" : "Start";
+    const sb = document.getElementById("sn-start");
+    sb.textContent = !sn.alive ? "↻" : sn.running ? "❚❚" : "▶";
+    sb.setAttribute("aria-label", !sn.alive ? "Spela igen" : sn.running ? "Paus" : "Start");
   }
   // Retro LCD look, the same in light and dark mode.
   function snColors() { return { bg: "#b7c49a", grid: "#aebb90", snake: "#26301a", headc: "#141a0c", food: "#26301a" }; }

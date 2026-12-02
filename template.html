@@ -72,12 +72,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
 legend { font-weight: 700; font-size: 12px; padding: 0; margin-bottom: 4px; }
 .opt { display: flex; align-items: center; gap: 6px; color: var(--link); cursor: pointer; padding: 1px 0 1px 2px; }
-.opt input { margin: 0; accent-color: var(--head); }
+.opt input { margin: 0; accent-color: var(--check, var(--head)); }
 .opt .n { color: var(--muted); font-size: 11px; margin-left: auto; }
 .opt.off { color: var(--muted); }
 .radios { display: flex; flex-wrap: wrap; gap: 2px 10px; padding-left: 2px; }
 .radios label { color: var(--link); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-.radios input { margin: 0; accent-color: var(--head); }
+.radios input { margin: 0; accent-color: var(--check, var(--head)); }
 .radios .cap { width: 100%; color: var(--text); font-size: 12px; }
 
 .side-toggle { display: none; }
@@ -92,7 +92,7 @@ legend { font-weight: 700; font-size: 12px; padding: 0; margin-bottom: 4px; }
 .note .det { color: var(--text); }
 .note .det > * + *::before { content: "·"; margin: 0 6px; color: var(--muted); }
 
-h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--head); border-bottom: 1px solid var(--head); padding-bottom: 3px; }
+h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--head); border-bottom: 1px solid var(--head-line, var(--head)); padding-bottom: 3px; }
 section { display: flex; flex-direction: column; gap: 8px; }
 
 .scroll { overflow-x: auto; }
@@ -282,11 +282,11 @@ dialog#fact::backdrop { background: rgba(0, 0, 0, 0.35); }
 /* Dark view: toggled with the "Mörkt läge" button (saved per browser), otherwise follows the device setting. */
 :root[data-theme="dark"] {
   --bg: #16181b; --panel: #222529; --text: #e3e5e8; --muted: #9aa0a8; --rule: #5a6068; --hair: #2f3338;
-  --link: #6cb6e0; --head: #8fcf8f; --note: #2b2812; --note-line: #5c5320; --hover: #23251c; --exam: #ff8a80;
+  --link: #6cb6e0; --head: #eceef1; --head-line: #4a4f56; --check: #6cb6e0; --note: #2b2812; --note-line: #5c5320; --hover: #23251c; --exam: #ff8a80;
   --past-text: #6b7077; --past-link: #4f7a92; --disabled: #5a6068; --today-col: #1d1c14;
   --btn-top: #3a3e44; --btn-bot: #2a2d31; --btn-bot-hover: #24272b; --btn-border: #5a6068; --btn-border-b: #44484e;
   --input-bg: #1d1f22; --input-border: #4a4f56; --code-bg: #2a2d31;
-  --k0-bg: #2a2d31; --k0-bd: #6b7077; --k1-bg: #1d3220; --k1-bd: #5f9a58; --k2-bg: #1b2a3b; --k2-bd: #5b88b8;
+  --k0-bg: #2a2d31; --k0-bd: #6b7077; --k1-bg: #222c27; --k1-bd: #6f9384; --k2-bg: #1b2a3b; --k2-bd: #5b88b8;
   --k3-bg: #382916; --k3-bd: #c08a48; --k4-bg: #2a2440; --k4-bd: #8f7cc0; --ex-bg: #3b1b1b; --ex-bd: #ff8a80; --nowline: #ff5252;
   color-scheme: dark;
 }
@@ -298,7 +298,7 @@ dialog#fact::backdrop { background: rgba(0, 0, 0, 0.35); }
 :root[data-theme="dark"][data-holiday="pask"] { --hol-bg: #33321a; --hol-fg: #f2ea8a; --hol-line: #4d4b24; }
 :root[data-theme="dark"][data-holiday="valborg"] { --hol-bg: #3a2414; --hol-fg: #ffc79a; --hol-line: #5a361d; }
 :root[data-theme="dark"][data-holiday="nationaldag"] { --brand: #4ea3e0; }
-:root[data-theme="dark"][data-holiday="midsommar"] { --hol-bg: #1f3319; --hol-fg: #cfeab8; --hol-line: #2e4a25; --brand: #8fcf8f; }
+:root[data-theme="dark"][data-holiday="midsommar"] { --hol-bg: #1f3319; --hol-fg: #cfeab8; --hol-line: #2e4a25; }
 :root[data-theme="dark"][data-holiday="kanel"] { --hol-bg: #33241a; --hol-fg: #f0cfae; --hol-line: #4d3626; }
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
 

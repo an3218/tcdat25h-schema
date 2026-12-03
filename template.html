@@ -263,6 +263,12 @@ table.wl .grid { white-space: pre; font-size: 7px; line-height: 1.05; letter-spa
 /* Fact of the day dialog */
 dialog#fact { border: 0; padding: 0; background: transparent; max-width: min(520px, calc(100vw - 32px)); width: 100%; }
 dialog#fact::backdrop { background: rgba(0, 0, 0, 0.35); }
+dialog#gapdlg { border: 0; padding: 0; background: transparent; max-width: min(560px, calc(100vw - 32px)); width: 100%; }
+dialog#gapdlg::backdrop { background: rgba(0, 0, 0, 0.35); }
+.gap-sub { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.gap-area { margin: 10px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.gap-room { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--hair); }
+.gap-more { display: inline-block; margin-top: 10px; font-size: 12px; }
 .fact-box { background: var(--bg); border: 1px solid var(--rule); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
 .fact-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px 6px; border-bottom: 2px solid var(--yellow); }
 .fact-head h2 { border: 0; padding: 0; font-size: 17px; }
@@ -896,6 +902,13 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   </div>
 </dialog>
 
+<dialog id="gapdlg" aria-labelledby="gap-title">
+  <div class="fact-box">
+    <div class="fact-head"><h2 id="gap-title">Håltimme</h2><button class="fact-x" type="button" id="gap-close" aria-label="Stäng">×</button></div>
+    <div class="fact-in" id="gap-body"></div>
+  </div>
+</dialog>
+
 <script id="schedule-data" type="application/json">__SCHEDULE_DATA__</script>
 <script>
 (function () {
@@ -1223,7 +1236,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       const b = el("button", { type: "button", class: "gap-link", title: "Visa lediga grupprum i Boka grupprum" },
         el("b", null, "Håltimme " + time(new Date(g.s)) + "–" + time(new Date(g.e))), " · ingen undervisning · ",
         el("span", { class: "gap-n" }, g.n + (g.n === 1 ? " grupprum ledigt" : " grupprum lediga") + " →"));
-      b.addEventListener("click", () => openRoomsAt(g.k, g.s, g.e));
+      b.addEventListener("click", () => openGap(g));
       return el("tr", { class: "gap" }, el("td", { colspan: 7 }, b));
     };
     for (const e of upcoming) {
@@ -1422,7 +1435,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
           el("b", null, "Håltimme"), el("span", null, "Ingen undervisning"), el("span", { class: "gap-n" }, g.n + " grupprum lediga →"));
         b.style.top = "calc(" + (a - sh) + " * var(--hour) + 2px)";
         b.style.height = "calc(" + (z - a) + " * var(--hour) - 4px)";
-        b.addEventListener("click", () => openRoomsAt(k, g.s, g.e));
+        b.addEventListener("click", () => openGap(g));
         col.append(b);
       }
       if (k === todayKey) {
@@ -2209,10 +2222,10 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   const hm2 = ms => time(new Date(ms));
   const dur = ms => { const m = Math.round(ms / 60000), h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + r + " min" : "") : r + " min"; };
   // Direct link into TimeEdit's booking view for one room on the chosen day (day view).
-  function bookLink(r) {
+  function bookLink(r, day = RM.day) {
     if (!r.te || !/^\d+\.4$/.test(r.te)) return roomsData.book[r.area];
     const sid = r.area === "Orkanenbiblioteket" ? 7 : 6;
-    return "https://cloud.timeedit.net/se_mau/web/student/ri.html?h=t&sid=" + sid + "&p=" + RM.day + ".d%2C" + RM.day + ".d&objects=" + r.te + "%2C&ox=0&types=0&fe=0&part=f&tg=-1&se=f&exw=f&rr=1";
+    return "https://cloud.timeedit.net/se_mau/web/student/ri.html?h=t&sid=" + sid + "&p=" + day + ".d%2C" + day + ".d&objects=" + r.te + "%2C&ox=0&types=0&fe=0&part=f&tg=-1&se=f&exw=f&rr=1";
   }
   async function renderRooms() {
     const box = document.getElementById("rooms-list");
@@ -2331,18 +2344,49 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       if (end !== null && s > end) {
         const gs = Math.max(end, +A, nowQ), ge = Math.min(s, +B);
         if (ge - gs >= 45 * 60e3) {
-          const n = roomsData.rooms.filter(r => {
+          const list = [];
+          for (const r of roomsData.rooms) {
             const lib = r.area === "Orkanenbiblioteket";
             const a = lib ? Math.ceil(gs / 3600e3) * 3600e3 : gs, b = a + (lib ? 60 : 45) * 60e3;
-            return b <= ge && free(r, a, b);
-          }).length;
-          if (n) out.push({ k, s: gs, e: ge, n });
+            if (b > ge || !free(r, a, b)) continue;
+            const next = (roomsData.busy[r.id] || []).map(([bs]) => +new Date(bs)).filter(x => x >= b).sort((x, y) => x - y)[0];
+            list.push({ r, a, until: Math.min(next || Infinity, +B) });
+          }
+          if (list.length) out.push({ k, s: gs, e: ge, n: list.length, rooms: list });
         }
       }
       end = end === null ? e : Math.max(end, e);
     }
     return out;
   }
+  // Computer: a small popup with the rooms for the håltimme. Phone: straight to Boka grupprum.
+  const gapDlg = document.getElementById("gapdlg");
+  function openGap(g) {
+    if (isPhone() || typeof gapDlg.showModal !== "function") { openRoomsAt(g.k, g.s, g.e); return; }
+    const day = Math.round((keyDate(g.k) - keyDate(key(new Date()))) / 864e5);
+    const dayTxt = day === 0 ? "idag" : day === 1 ? "imorgon" : fShort.format(keyDate(g.k)).replace(/\.$/, "");
+    document.getElementById("gap-title").textContent = "Håltimme " + dayTxt + " " + time(new Date(g.s)) + "–" + time(new Date(g.e));
+    const body = document.getElementById("gap-body");
+    body.replaceChildren(el("p", { class: "gap-sub" }, "Ingen undervisning. " + g.n + " grupprum går att boka under håltimmen. Längst ledig tid först."));
+    for (const area of ["Niagara", "Orkanen", "Orkanenbiblioteket"]) {
+      const list = g.rooms.filter(x => x.r.area === area).sort((x, y) => y.until - x.until || x.r.seats - y.r.seats);
+      if (!list.length) continue;
+      body.append(el("div", { class: "gap-area" }, area));
+      for (const { r, a, until } of list) {
+        body.append(el("div", { class: "gap-room" },
+          el("span", { class: "rm-id2" }, r.id),
+          el("span", null, el("span", { class: "rm-until" }, "Ledigt " + hm2(a) + "–" + hm2(until)), el("br"),
+            el("span", { class: "rm-info" }, (r.floor ? "plan " + r.floor + " · " : "") + r.seats + " platser", r.area === "Orkanenbiblioteket" ? el("span", { class: "rm-max" }, "1–2 h, hela timmar") : null)),
+          el("a", { class: "btn rm-book", href: bookLink(r, day), target: "_blank", rel: "noopener", title: "Öppna bokningen för " + r.id + " i TimeEdit" }, "Boka ↗")));
+      }
+    }
+    const more = el("a", { href: "#grupprum", class: "gap-more" }, "Sök fler tider i Boka grupprum →");
+    more.addEventListener("click", ev => { ev.preventDefault(); gapDlg.close(); openRoomsAt(g.k, g.s, g.e); });
+    body.append(el("p", { class: "om-note" }, (roomsData.stamp ? "Läget från TimeEdit " + time(new Date(roomsData.stamp)) + ". " : "") + "Det slutgiltiga svaret får du i TimeEdit när du bokar."), more);
+    gapDlg.showModal();
+  }
+  document.getElementById("gap-close").addEventListener("click", () => gapDlg.close());
+  gapDlg.addEventListener("click", ev => { if (ev.target === gapDlg) gapDlg.close(); });
   function openRoomsAt(k, startMs, endMs) {
     const today = key(new Date());
     RM.day = Math.round((keyDate(k) - keyDate(today)) / 864e5);

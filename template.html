@@ -2348,7 +2348,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     RM.day = Math.round((keyDate(k) - keyDate(today)) / 864e5);
     const d = new Date(startMs);
     RM.start = RM.day === 0 && startMs <= Date.now() + 15 * 60e3 ? "nu" : d.getHours() + d.getMinutes() / 60;
-    RM.area = "Alla"; RM.seats = 0; rmSave(); // from a håltimme: show every bookable room, same as the count
+    RM.area = "Alla"; RM.seats = 0; // from a håltimme: show every bookable room, same as the count (saved choices untouched)
     RM.until = endMs; // only rooms that can be booked within the håltimme (cleared by any choice in the tab)
     if (location.hash === "#grupprum") renderRooms(); else location.hash = "#grupprum";
   }
@@ -2418,7 +2418,11 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     document.querySelector(".layout").hidden = inGuide || inOm || inRm;
     document.getElementById("grupprum").hidden = !inRm;
     document.getElementById("vt-rm").setAttribute("aria-selected", String(inRm));
-    if (inRm) enterRooms(); else RM.until = null;
+    if (inRm) enterRooms();
+    else if (RM.until) { // leaving a håltimme view: back to the person's own saved choices
+      RM.until = null;
+      try { const sv = JSON.parse(localStorage.getItem("tcdat25h-rooms") || "{}"); RM.area = sv.area || "Alla"; RM.seats = sv.seats || 0; } catch (_) { RM.area = "Alla"; RM.seats = 0; }
+    }
     document.getElementById("guide").hidden = !inGuide;
     document.getElementById("omtentor").hidden = !inOm;
     document.getElementById("vt-schema").setAttribute("aria-selected", String(!inGuide && !inOm && !inRm));

@@ -192,6 +192,15 @@ tr.day .nd-inline { font-weight: 400; color: var(--muted); font-size: 12px; marg
   background: var(--kb, var(--k0-bg)); border: 1px solid var(--kd, var(--k0-bd)); padding: 2px 4px; cursor: pointer;
   display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
 .blk:hover { filter: brightness(0.97); z-index: 2; }
+/* Håltimme with free group rooms: clearly not teaching (dashed, no course colour) */
+.gapblk { position: absolute; left: 4px; right: 4px; overflow: hidden; text-align: left; font: inherit; font-size: 10px; line-height: 1.25;
+  color: var(--muted); background: transparent; border: 1px dashed var(--muted); padding: 2px 4px; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: center; }
+.gapblk b { font-size: 11px; }
+.gapblk:hover, .gap-link:hover { border-style: solid; color: var(--text); }
+.gap-n { color: var(--link); font-weight: 700; }
+tr.gap td { padding: 2px 6px; }
+.gap-link { font: inherit; font-size: 12px; color: var(--muted); background: transparent; border: 1px dashed var(--muted); padding: 3px 8px; cursor: pointer; text-align: left; }
 .blk .bt { color: var(--muted); }
 .blk .bc { font-weight: 700; display: block; }
 .blk .bm { display: block; }
@@ -562,7 +571,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       <p class="side-hint">Det du kryssar ur döljs i schemat, under Tentor och under Inlämningar. <b>Dina inställningar sparas</b> till nästa gång du besöker sidan.</p>
       <fieldset id="f-course"><legend>Kurser</legend></fieldset>
       <div id="f-kind"></div>
-      <fieldset><legend>Övrigt på sidan</legend><label class="opt" for="f-nd"><input type="checkbox" id="f-nd" checked>Namnsdagar</label><label class="opt" for="f-wl"><input type="checkbox" id="f-wl" checked>Wordle-topplista</label><label class="opt" for="f-hol"><input type="checkbox" id="f-hol" checked>Högtidsteman</label><label class="opt" for="f-cd"><input type="checkbox" id="f-cd" checked>Nedräkning till högtid</label></fieldset>
+      <fieldset><legend>Övrigt på sidan</legend><label class="opt" for="f-gap"><input type="checkbox" id="f-gap" checked>Lediga grupprum i håltimmar</label><label class="opt" for="f-nd"><input type="checkbox" id="f-nd" checked>Namnsdagar</label><label class="opt" for="f-wl"><input type="checkbox" id="f-wl" checked>Wordle-topplista</label><label class="opt" for="f-hol"><input type="checkbox" id="f-hol" checked>Högtidsteman</label><label class="opt" for="f-cd"><input type="checkbox" id="f-cd" checked>Nedräkning till högtid</label></fieldset>
     </div>
   </aside>
 
@@ -977,10 +986,10 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   const fKeyEarly = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 
-  let state = { hidden: [], hiddenKinds: [], group: {}, view: "week", nameDays: true, wordle: true, themes: true, factsPref: null, countdown: true, sideOpen: null };
+  let state = { hidden: [], hiddenKinds: [], group: {}, view: "week", nameDays: true, wordle: true, themes: true, factsPref: null, countdown: true, sideOpen: null, freeRooms: true };
   try {
     const s = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week", nameDays: s.nameDays !== false, wordle: s.wordle !== false, themes: s.themes !== false, factsPref: typeof s.factsPref === "boolean" ? s.factsPref : null, countdown: s.countdown !== false, sideOpen: typeof s.sideOpen === "boolean" ? s.sideOpen : null };
+    if (s) state = { hidden: s.hidden || [], hiddenKinds: s.hiddenKinds || [], group: s.group || {}, view: s.view || "week", nameDays: s.nameDays !== false, wordle: s.wordle !== false, themes: s.themes !== false, factsPref: typeof s.factsPref === "boolean" ? s.factsPref : null, countdown: s.countdown !== false, sideOpen: typeof s.sideOpen === "boolean" ? s.sideOpen : null, freeRooms: s.freeRooms !== false };
   } catch (_) {}
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} };
   // Older saves hid all deadlines as "Inlämning"; map that to the new sub-categories.
@@ -1159,6 +1168,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     document.getElementById("f-hol").closest("label").classList.toggle("off", !state.themes);
     document.getElementById("f-wl").checked = state.wordle;
     document.getElementById("f-wl").closest("label").classList.toggle("off", !state.wordle);
+    document.getElementById("f-gap").checked = state.freeRooms;
+    document.getElementById("f-gap").closest("label").classList.toggle("off", !state.freeRooms);
     const ndBox = document.getElementById("f-nd");
     ndBox.checked = state.nameDays;
     ndBox.closest("label").classList.toggle("off", !state.nameDays);
@@ -1207,9 +1218,17 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     empty.hidden = !!upcoming.length;
     empty.textContent = (state.hidden.length || state.hiddenKinds.length) ? "Inga pass matchar filtren." : "Inga pass inlagda framåt ännu.";
 
-    let lastWeek = null, lastDay = null, anchorDone = false;
+    let lastWeek = null, lastDay = null, anchorDone = false, dayGaps = [];
+    const gapRow = g => {
+      const b = el("button", { type: "button", class: "gap-link", title: "Visa lediga grupprum i Boka grupprum" },
+        el("b", null, "Håltimme " + time(new Date(g.s)) + "–" + time(new Date(g.e))), " · ingen undervisning · ",
+        el("span", { class: "gap-n" }, g.n + (g.n === 1 ? " grupprum ledigt" : " grupprum lediga") + " →"));
+      b.addEventListener("click", () => openRoomsAt(g.k, g.s));
+      return el("tr", { class: "gap" }, el("td", { colspan: 7 }, b));
+    };
     for (const e of upcoming) {
       const k = key(e.s);
+      while (dayGaps.length && dayGaps[0].e <= +e.s) tb.append(gapRow(dayGaps.shift()));
       const w = isoWeek(k);
       if (w !== lastWeek) {
         tb.append(el("tr", { class: "wk" }, el("td", { colspan: 7 }, "Vecka " + w)));
@@ -1224,6 +1243,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         tb.append(el("tr", attrs, el("td", { colspan: 7 }, cap(fLong.format(e.s)), tag ? el("span", { class: "tag" }, tag) : null,
           nd ? el("span", { class: "nd-inline" }, "Namnsdag: " + nd) : null)));
         lastDay = k;
+        dayGaps = scheduleGaps(now, list, k);
       }
       const cls = ["ev", isExam(e) && "exam", e.e <= now && "past", e.s <= now && e.e > now && "now", e.cancelled && "cancelled"].filter(Boolean).join(" ");
       const extras = [];
@@ -1394,6 +1414,15 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         b.style.left = "calc(" + (it.c * w) + "% + 2px)";
         b.style.width = "calc(" + w + "% - 4px)";
         b.addEventListener("click", () => select(e.uid));
+        col.append(b);
+      }
+      for (const g of scheduleGaps(now, list, k)) {
+        const a = hours(new Date(g.s)), z = hours(new Date(g.e));
+        const b = el("button", { type: "button", class: "gapblk", title: "Håltimme " + time(new Date(g.s)) + "–" + time(new Date(g.e)) + ", ingen undervisning. Visa lediga grupprum." },
+          el("b", null, "Håltimme"), el("span", null, "Ingen undervisning"), el("span", { class: "gap-n" }, g.n + " grupprum lediga →"));
+        b.style.top = "calc(" + (a - sh) + " * var(--hour) + 2px)";
+        b.style.height = "calc(" + (z - a) + " * var(--hour) - 4px)";
+        b.addEventListener("click", () => openRoomsAt(k, g.s));
         col.append(b);
       }
       if (k === todayKey) {
@@ -2197,7 +2226,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     // Requested interval
     let s;
     if (RM.day === 0 && RM.start === "nu") { s = new Date(Math.ceil(now / (15 * 60e3)) * 15 * 60e3); if (s < dayA) s = dayA; }
-    else { const h = RM.start === "nu" ? OPEN_H : RM.start; const [y, m, d] = k.split("-").map(Number); s = new Date(y, m - 1, d, h); }
+    else { const h = RM.start === "nu" ? OPEN_H : RM.start; const [y, m, d] = k.split("-").map(Number); s = new Date(y, m - 1, d, 0, Math.round(h * 60)); }
     const closed = s >= dayB;
 
     const chip = (txt, on, fn, title) => { const b = el("button", { type: "button", class: "rm-chip" + (on ? " on" : ""), title: title || null }, txt); b.addEventListener("click", () => { fn(); rmSave(); renderRooms(); }); return b; };
@@ -2287,6 +2316,40 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const age = Math.max(0, Math.round((Date.now() - new Date(t)) / 60000));
     w.textContent = "TimeEdit uppdaterade " + time(new Date(t)) + " · " + (age < 1 ? "just nu" : age + " min sedan");
   }
+  // Håltimmar: gaps of at least 45 min between the day's passes (today and the coming 6 days),
+  // with how many group rooms can be booked in them. Off via "Lediga grupprum i håltimmar".
+  function scheduleGaps(now, list, k) {
+    const off = Math.round((keyDate(k) - keyDate(key(now))) / 864e5);
+    if (!state.freeRooms || !roomsData || off < 0 || off > 6) return [];
+    const [A, B] = dayWindow(k);
+    const iv = list.filter(e => key(e.s) === k && !isDeadline(e) && !e.cancelled).map(e => [+e.s, +e.e]).sort((x, y) => x[0] - y[0]);
+    const nowQ = Math.ceil(now / (15 * 60e3)) * 15 * 60e3;
+    const free = (r, a, b) => !(roomsData.busy[r.id] || []).some(([bs, be]) => +new Date(bs) < b && +new Date(be) > a);
+    const out = [];
+    let end = null;
+    for (const [s, e] of iv) {
+      if (end !== null && s > end) {
+        const gs = Math.max(end, +A, nowQ), ge = Math.min(s, +B);
+        if (ge - gs >= 45 * 60e3) {
+          const n = roomsData.rooms.filter(r => {
+            const lib = r.area === "Orkanenbiblioteket";
+            const a = lib ? Math.ceil(gs / 3600e3) * 3600e3 : gs, b = a + (lib ? 60 : 45) * 60e3;
+            return b <= ge && free(r, a, b);
+          }).length;
+          if (n) out.push({ k, s: gs, e: ge, n });
+        }
+      }
+      end = end === null ? e : Math.max(end, e);
+    }
+    return out;
+  }
+  function openRoomsAt(k, startMs) {
+    const today = key(new Date());
+    RM.day = Math.round((keyDate(k) - keyDate(today)) / 864e5);
+    const d = new Date(startMs);
+    RM.start = RM.day === 0 && startMs <= Date.now() + 15 * 60e3 ? "nu" : d.getHours() + d.getMinutes() / 60;
+    if (location.hash === "#grupprum") renderRooms(); else location.hash = "#grupprum";
+  }
   let rmTick = 0, rmLastFetch = 0;
   const rmRefetch = () => { rmTick = 0; rmLastFetch = Date.now(); return loadRooms(true).then(renderRooms); };
   function enterRooms() {
@@ -2308,8 +2371,12 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   function renderAll() { renderFilters(); renderLive(); renderIcs(); if (!document.getElementById("omtentor").hidden) renderOmtentor(); }
 
   document.getElementById("f-nd").addEventListener("change", ev => { state.nameDays = ev.target.checked; save(); renderAll(); });
+  document.getElementById("f-gap").addEventListener("change", ev => {
+    state.freeRooms = ev.target.checked; save(); renderAll();
+    if (state.freeRooms && !roomsData) loadRooms().then(renderLive);
+  });
   document.getElementById("clear").addEventListener("click", () => {
-    state = { hidden: [], hiddenKinds: [], group: {}, view: state.view, nameDays: state.nameDays, wordle: state.wordle, themes: state.themes, factsPref: state.factsPref, countdown: state.countdown, sideOpen: state.sideOpen }; save(); renderAll();
+    state = { hidden: [], hiddenKinds: [], group: {}, view: state.view, nameDays: state.nameDays, wordle: state.wordle, themes: state.themes, factsPref: state.factsPref, countdown: state.countdown, sideOpen: state.sideOpen, freeRooms: state.freeRooms }; save(); renderAll();
   });
   // Filter panel: open on the first visit, then remembered per device.
   const side = document.getElementById("side"), tog = document.getElementById("side-toggle"), layoutEl = document.querySelector(".layout");
@@ -2380,6 +2447,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark", true));
   setView(state.view === "list" ? "list" : "week");
   renderAll();
+  if (state.freeRooms) loadRooms().then(() => renderLive());
   applyHoliday();
   (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => refreshFactLine());
   setInterval(() => { if (factKey !== key(new Date())) refreshFactLine(); }, 60e3);

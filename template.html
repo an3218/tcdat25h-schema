@@ -418,6 +418,16 @@ dialog#snake::backdrop { background: rgba(0, 0, 0, 0.45); }
 .sn-ctrl .sn-start { grid-column: 2; grid-row: 2; font-size: 14px; padding: 0; font-family: Arial, sans-serif !important; }
 .sn-ctrl [data-sn="1,0"] { grid-column: 3; grid-row: 2; }
 .sn-ctrl [data-sn="0,1"] { grid-column: 2; grid-row: 3; }
+/* Ändrat / Inställt */
+.chg { display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; background: var(--yellow); color: #222222; padding: 0 4px; margin-left: 4px; line-height: 1.5; }
+.chg.cx { background: var(--exam); color: #ffffff; }
+.blk .chg { position: absolute; top: 1px; right: 1px; margin: 0; font-size: 8px; padding: 0 3px; }
+.blk.chgd { box-shadow: 0 0 0 2px var(--yellow); }
+.blk.cancelled { opacity: 0.55; }
+.blk.cancelled .bt, .blk.cancelled .bc, .blk.cancelled .br { text-decoration: line-through; }
+tr.ev.cancelled td:not(.c-kind) { text-decoration: line-through; color: var(--muted); }
+.chg-txt { color: var(--exam); }
+
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
 
 /* Narrow screens: filter column folds into a toggle, table rows reflow to time + details */
@@ -1000,6 +1010,22 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       { id: "aldre", label: "Tidigare terminer" + (oldTerms.length ? " (" + oldTerms.join(", ") + ")" : ""), courses: old },
     ].filter(g => g.courses.length);
   }
+  // "Ändrat"/"Inställt": shown for 3 days after the build noticed it.
+  const changeOf = e => (e.change && (Date.now() - new Date(e.change.at)) < 3 * 864e5) ? e.change : null;
+  function changeBadge(e) {
+    const c = changeOf(e);
+    if (!c) return null;
+    return el("span", { class: "chg" + (c.cancelled ? " cx" : "") }, c.cancelled ? "Inställt" : "Ändrat");
+  }
+  function changeText(e) {
+    const c = changeOf(e);
+    if (!c) return "";
+    if (c.cancelled) return "Passet är inställt.";
+    const parts = [];
+    if (c.time) parts.push("tid, var " + fShort.format(new Date(c.fromStart)).replace(/\.$/, "") + " " + time(new Date(c.fromStart)) + "–" + time(new Date(c.fromEnd)));
+    if (c.room) parts.push("sal, var " + (c.fromRooms || "ingen"));
+    return "Ändrat: " + parts.join("; ") + ".";
+  }
   const groupable = c => !!(SITE_DATA.icsGroups || {})[c];
   // ---------- "what to show" filter groups ----------
   const isExamKind = k => /tentamen/i.test(k);
@@ -1109,7 +1135,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
   // ---------- exams / deadlines ----------
   function renderUpcoming(now, list) {
-    const items = list.filter(e => isDeadline(e) && e.e > now);
+    const items = list.filter(e => isDeadline(e) && e.e > now && !e.cancelled);
     const sec = document.getElementById("tentor");
     const tb = document.getElementById("up");
     tb.replaceChildren();
@@ -1154,7 +1180,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
           nd ? el("span", { class: "nd-inline" }, "Namnsdag: " + nd) : null)));
         lastDay = k;
       }
-      const cls = ["ev", isExam(e) && "exam", e.e <= now && "past", e.s <= now && e.e > now && "now"].filter(Boolean).join(" ");
+      const cls = ["ev", isExam(e) && "exam", e.e <= now && "past", e.s <= now && e.e > now && "now", e.cancelled && "cancelled"].filter(Boolean).join(" ");
       const extras = [];
       if (e.details.length) extras.push(el("span", { class: "sub" }, e.details.join(", ")));
       for (const l of e.links) {
@@ -1164,7 +1190,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       tb.append(el("tr", { class: cls },
         el("td", { class: "t tn" }, time(e.s) + "–" + time(e.e)),
         el("td", { class: "c-course" }, courseLabel(e.course), e.course && NAMES[e.course] ? el("span", { class: "code" }, e.course) : null),
-        el("td", { class: "c-kind" }, e.kind, isDeadline(e) ? el("span", { class: "dl" }, "DEADLINE") : null),
+        el("td", { class: "c-kind" }, e.kind, isDeadline(e) ? el("span", { class: "dl" }, "DEADLINE") : null, changeBadge(e)),
         el("td", { class: "c-mom" }, e.moment, extras),
         el("td", { class: "c-grp tn" }, e.groups.map(groupNo).filter(Boolean).map(n => "Grp " + n).join(", ")),
         el("td", { class: "c-room" }, e.rooms.length ? rooms(e) : null),
@@ -1234,6 +1260,9 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     if (e.groups.length) add("Grupp", e.groups.map(groupNo).filter(Boolean).map(n => "Grupp " + n).join(", "));
     if (e.rooms.length) add("Lokal", rooms(e));
     if (e.teachers.length) add("Lärare", e.teachers.join(", "));
+    if (changeOf(e)) add("Obs", el("b", { class: "chg-txt" }, changeText(e)));
+    const cv = (SITE_DATA.canvas || {})[e.course];
+    if (cv && /^https:\/\//.test(cv)) add("Canvas", el("a", { href: cv, target: "_blank", rel: "noopener" }, courseLabel(e.course) + " ↗"));
     const info = [...e.details];
     if (info.length) add("Info", info.join(", "));
     for (const l of e.links) { const u = safeUrl(l.url); if (u) add("Länk", el("a", { href: u, target: "_blank", rel: "noopener" }, /anmäl/i.test(l.label) ? "Anmälan via Ladok" : l.label)); }
@@ -1303,9 +1332,10 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       for (const it of layoutDay(byDay.get(k).filter(e => !isDeadline(e)))) {
         const e = it.e;
         const s = hours(e.s), en = hours(e.e) || 24;
-        const cls = ["blk", "k-" + e.course, isExam(e) && "exam", e.e <= now && "past", e.s <= now && e.e > now && "now", selUid === e.uid && "sel"].filter(Boolean).join(" ");
+        const cls = ["blk", "k-" + e.course, isExam(e) && "exam", e.e <= now && "past", e.s <= now && e.e > now && "now", selUid === e.uid && "sel", changeOf(e) && "chgd", e.cancelled && "cancelled"].filter(Boolean).join(" ");
         const b = el("button", { type: "button", class: cls, "data-uid": e.uid,
             title: time(e.s) + "–" + time(e.e) + " " + courseLabel(e.course) + ", " + (e.moment || e.kind) },
+          changeBadge(e),
           el("span", { class: "bt tn" }, el("span", null, time(e.s)), el("span", { class: "bt-end" }, "–" + time(e.e))),
           el("span", { class: "bc" }, isExam(e) ? e.kind + " " + shortName(e.course) : shortName(e.course)),
           e.rooms.length ? el("span", { class: "br" }, e.rooms.map((r, i) => [
@@ -1838,7 +1868,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const sec = document.getElementById("anmalan"), body = document.getElementById("anm-body"), alert = document.getElementById("anm-alert");
     // Exams from now until 2 months ahead; not-yet-open ones show as grey "Öppnar om X dagar".
     const horizon = new Date(now.getTime() + 61 * 864e5);
-    const exams = list.filter(e => isExam(e) && e.s > now && e.s <= horizon);
+    const exams = list.filter(e => isExam(e) && e.s > now && e.s <= horizon && !e.cancelled);
     sec.hidden = !exams.length;
     body.replaceChildren();
     if (!exams.length) return;
@@ -1874,7 +1904,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     if (!tl) return;
     tl.replaceChildren(); list.replaceChildren();
     const now = new Date();
-    const exams = events.filter(e => isExam(e) && e.e > now).sort((a, b) => a.s - b.s);
+    const exams = events.filter(e => isExam(e) && e.e > now && !e.cancelled).sort((a, b) => a.s - b.s);
     if (!exams.length) { list.append(el("p", { class: "om-note" }, "Inga tentor i schemat just nu.")); return; }
     const byCourse = new Map();
     for (const e of exams) { const c = e.course || "?"; if (!byCourse.has(c)) byCourse.set(c, []); byCourse.get(c).push(e); }

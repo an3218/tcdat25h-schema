@@ -265,7 +265,7 @@ def write_ics_files(events: list, outdir: Path, stamp: str) -> list:
         label = ", ".join(f"{SHORT.get(c, c)} grp {n}" for c, n in sorted(choice.items()) if n)
         title = "TCDAT25h" + (f" ({label})" if label else "")
         name = ics_name(choice)
-        (outdir / name).write_text(to_ics([e for e in events if keep(e)], title, stamp), encoding="utf-8", newline="")
+        (outdir / name).write_text(to_ics([e for e in events if keep(e) and not e.get("cancelled")], title, stamp), encoding="utf-8", newline="")
         names.append(name)
     return names
 
@@ -296,7 +296,105 @@ def merge_exports(live: list) -> list:
     return live
 
 
-def keep_week_history(live: list) -> list:
+# Canvas-sida per kurs (visas i detaljrutan när man klickar på ett pass).
+CANVAS = {
+    "CM143A": "https://mau.instructure.com/courses/24243",
+    "CD133A": "https://mau.instructure.com/courses/20906",
+    "CM132A": "https://mau.instructure.com/courses/21195",
+    "CD131A": "https://mau.instructure.com/courses/20905",
+    "CM123A": "https://mau.instructure.com/courses/21194",
+}
+
+CHANGE_DAYS = 3  # hur länge "Ändrat"/"Inställt" syns
+
+
+def fetch_previous() -> dict:
+    """Förra publicerade schedule.json (för historik, ändringar och kursnamn). Tom om den saknas."""
+    try:
+        req = urllib.request.Request(SITE_URL + "schedule.json", headers={"User-Agent": "tcdat25h-schema/1.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception as err:
+        print(f"Förra versionen kunde inte läsas ({err})")
+        return {}
+
+
+def mark_changes(live: list, prev: dict) -> list:
+    """Jämför prenumerationen med förra versionen och markerar flyttade, salsbytta och inställda pass."""
+    now = datetime.now(timezone.utc)
+    stamp = now.isoformat(timespec="seconds")
+    fresh = lambda ch: ch and (now - datetime.fromisoformat(ch["at"])) < timedelta(days=CHANGE_DAYS)
+    prev_events = [e for e in prev.get("events", []) if e.get("uid")]
+    by_uid = {e["uid"]: e for e in prev_events if not e.get("cancelled")}
+    rooms = lambda e: ", ".join(r["id"] for r in e.get("rooms", []))
+    changed = 0
+    for e in live:
+        p = by_uid.get(e["uid"])
+        if not p:
+            continue
+        moved = p["start"] != e["start"] or p["end"] != e["end"]
+        room = rooms(p) != rooms(e)
+        if moved or room:
+            e["change"] = {"at": stamp, "time": moved, "room": room,
+                           "fromStart": p["start"], "fromEnd": p["end"], "fromRooms": rooms(p)}
+            changed += 1
+        elif fresh(p.get("change")):
+            e["change"] = p["change"]
+    # Inställda: fanns i förra versionen, ligger fortfarande framåt och inom prenumerationens fönster, men saknas nu.
+    live_uids = {e["uid"] for e in live}
+    last_live = max((e["start"] for e in live), default="")
+    future_prev = [e for e in prev_events if datetime.fromisoformat(e["start"]) > now]
+    safe = live and len([e for e in live if datetime.fromisoformat(e["start"]) > now]) >= 0.5 * len([e for e in future_prev if not e.get("cancelled")])
+    cancelled = 0
+    for p in future_prev:
+        if p["uid"] in live_uids or p["start"] > last_live:
+            continue
+        if p.get("cancelled"):
+            if fresh(p.get("change")):
+                live.append(p)
+            continue
+        if safe:
+            live.append({**p, "cancelled": True, "change": {"at": stamp, "cancelled": True}})
+            cancelled += 1
+    print(f"Ändringar: {changed} flyttade/salsbyten, {cancelled} nya inställda")
+    return live
+
+
+def lookup_course_names(events: list, known: dict) -> dict:
+    """Slår upp namn för okända kurskoder på utbildningsinfo.mau.se (benämning i kursplanen)."""
+    import html as _html
+    found = {}
+    todo = {}
+    for e in events:
+        c = e.get("course")
+        if c and c not in known and c not in todo:
+            todo[c] = e.get("term", "")
+    for code, term in todo.items():
+        sems = []
+        m = re.match(r"(HT|VT)(\d{4})", term or "")
+        if m:
+            sems.append(m.group(2) + ("2" if m.group(1) == "HT" else "1"))
+        y = datetime.now(TZ).year
+        sems += [f"{y}2", f"{y + 1}1", f"{y}1", f"{y - 1}2"]
+        for sem in dict.fromkeys(sems):
+            try:
+                req = urllib.request.Request(f"https://utbildningsinfo.mau.se/kurs/kursplan/{code.lower()}/{sem}", headers={"User-Agent": "tcdat25h-schema/1.0"})
+                with urllib.request.urlopen(req, timeout=10) as r:
+                    txt = _html.unescape(re.sub(r"<[^>]+>", "\n", r.read().decode("utf-8", "replace")))
+                lines = [l.strip() for l in txt.split("\n") if l.strip()]
+                if "Benämning" in lines:
+                    name = lines[lines.index("Benämning") + 1]
+                    if name and len(name) < 80:
+                        found[code] = name
+                        break
+            except Exception:
+                continue
+    if found:
+        print("Kursnamn hittade: " + ", ".join(f"{c}={n}" for c, n in found.items()))
+    return found
+
+
+def keep_week_history(live: list, prev: dict | None = None) -> list:
     """Behåller veckans redan avslutade pass.
 
     TimeEdit-prenumerationen tar bort pass när de är slut. För att visa hela den aktuella
@@ -306,13 +404,7 @@ def keep_week_history(live: list) -> list:
     now = datetime.now(TZ)
     monday = (now - timedelta(days=now.weekday())).date()
     day = lambda iso: datetime.fromisoformat(iso).astimezone(TZ).date()
-    candidates = []
-    try:
-        req = urllib.request.Request(SITE_URL + "schedule.json", headers={"User-Agent": "tcdat25h-schema/1.0"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            candidates += json.loads(r.read().decode("utf-8")).get("events", [])
-    except Exception as err:  # första bygget eller nätfel: ingen historik den här gången
-        print(f"Historik: kunde inte läsa förra versionen ({err})")
+    candidates = [e for e in (prev or {}).get("events", []) if not e.get("cancelled")]
     for f in sorted((HERE / "extra").glob("*.ics")):
         candidates += parse_ics(f.read_text(encoding="utf-8"))[1]
     uids = {e["uid"] for e in live}
@@ -351,8 +443,15 @@ def main() -> int:
         return 1
 
     cal, events = parse_ics(text)
+    prev = fetch_previous()
+    events = mark_changes(events, prev)
     events = merge_exports(events)
-    events = keep_week_history(events)
+    events = keep_week_history(events, prev)
+    names = {**COURSES, **{c: n for c, n in (prev.get("courses") or {}).items() if c not in COURSES}}
+    names.update(lookup_course_names(events, names))
+    for e in events:
+        if not e.get("courseName") and names.get(e.get("course")):
+            e["courseName"] = names[e["course"]]
     # Behåll allt från måndag den här veckan och framåt (förra veckan faller bort).
     now = datetime.now(TZ)
     monday = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -363,7 +462,8 @@ def main() -> int:
     data = {
         "generated": now_utc.isoformat(timespec="seconds"),
         "calendar": cal.get("X-WR-CALNAME", ""),
-        "courses": COURSES,
+        "courses": names,
+        "canvas": CANVAS,
         "events": events,
         "siteUrl": SITE_URL,
         "wordleApi": WORDLE_API,

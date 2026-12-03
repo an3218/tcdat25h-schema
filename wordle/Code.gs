@@ -1,29 +1,101 @@
-// Wordle-topplista för TCDAT25h-schema.
-// Klistras in i Apps Script i ett Google Kalkylark (Tillägg → Apps Script).
-// Resultaten hamnar i fliken "Resultat". Där kan du rätta eller ta bort rader när du vill.
+// TCDAT25h-schema: Wordle-topplista + lediga grupprum + automatisk uppdatering av sidan.
+// Klistras in i Apps Script (Tillägg → Apps Script i kalkylarket "Wordle-topplista").
+//
+// Inställningar (Projektinställningar ⚙ → Skriptegenskaper), inget av detta ligger i koden:
+//   GROUP_CODE   gruppkoden för Wordle (samma som ni skriver in på sidan)
+//   ROOMS_URL    TimeEdit-prenumerationen för grupprummen (.ics)
+//   GH_TOKEN     GitHub-nyckel som bara får starta arbetsflödet i an3218/tcdat25h-schema
+//
+// Kör "setup" en gång efter att du klistrat in koden (ger behörighet och startar 30-minuterstriggern).
 
-// Byt till er egen gruppkod innan du distribuerar. Samma kod skrivs in på schemasidan.
-const GROUP_CODE = "BYT-TILL-ER-KOD";
+const PROPS = PropertiesService.getScriptProperties();
+const GROUP_CODE = PROPS.getProperty("GROUP_CODE") || "BYT-TILL-ER-KOD";
+const GH_REPO = "an3218/tcdat25h-schema";
+const GH_WORKFLOW = "update.yml";
 
 const SHEET = "Resultat";
 const EPOCH = Date.UTC(2021, 5, 19); // Wordle nr 0
 
-/** Kör en gång från editorn: skapar fliken och ger skriptet behörighet. */
+/** Kör en gång från editorn: skapar fliken, ger behörighet och startar triggern var 30:e minut. */
 function setup() {
   sheet_();
+  for (const t of ScriptApp.getProjectTriggers()) {
+    if (t.getHandlerFunction() === "triggerBuild") ScriptApp.deleteTrigger(t);
+  }
+  ScriptApp.newTrigger("triggerBuild").timeBased().everyMinutes(30).create();
   Logger.log("Klart. Resultaten sparas i: " + spreadsheet_().getUrl());
+  Logger.log("Trigger: bygger sidan var 30:e minut. Testkör: " + (triggerBuild() ? "OK" : "misslyckades, kontrollera GH_TOKEN"));
+  Logger.log("Grupprum: " + (PROPS.getProperty("ROOMS_URL") ? Object.keys(JSON.parse(rooms_(true)).busy).length + " rum med bokningar" : "ROOMS_URL saknas"));
 }
+
+// ---------------------------------------------------------------- GitHub: bygg sidan var 30:e minut
+
+/** Startar GitHub-arbetsflödet som hämtar från TimeEdit och publicerar sidan. Körs av triggern. */
+function triggerBuild() {
+  const token = PROPS.getProperty("GH_TOKEN");
+  if (!token) return false;
+  const res = UrlFetchApp.fetch("https://api.github.com/repos/" + GH_REPO + "/actions/workflows/" + GH_WORKFLOW + "/dispatches", {
+    method: "post",
+    contentType: "application/json",
+    headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+    payload: JSON.stringify({ ref: "main" }),
+    muteHttpExceptions: true,
+  });
+  return res.getResponseCode() === 204;
+}
+
+// ---------------------------------------------------------------- Grupprum: bara upptaget/ledigt
+
+/** Hämtar rumsflödet från TimeEdit och returnerar bara tider (inga namn, kurser eller texter). */
+function rooms_(fresh) {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get("rooms");
+  if (hit && !fresh) return hit;
+  if (hit && fresh) {
+    // "Uppdatera" får hämta nytt högst var 30:e sekund, så att TimeEdit inte belastas.
+    const age = Date.now() - new Date(JSON.parse(hit).generated).getTime();
+    if (age < 30000) return hit;
+  }
+  const url = PROPS.getProperty("ROOMS_URL");
+  if (!url) return JSON.stringify({ error: "ROOMS_URL saknas" });
+  const text = UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getContentText("UTF-8");
+  const json = JSON.stringify(parseRooms_(text, Date.now()));
+  cache.put("rooms", json, 120); // 2 minuter
+  return json;
+}
+
+function parseRooms_(text, nowMs) {
+  const t = text.replace(/\r\n/g, "\n").replace(/\n[ \t]/g, "");
+  const iso = v => v.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})\d{2}Z$/, "$1-$2-$3T$4:$5+00:00");
+  const from = nowMs - 36e5 * 24, to = nowMs + 36e5 * 24 * 9;
+  const busy = {};
+  for (const block of t.split("BEGIN:VEVENT").slice(1)) {
+    const get = k => { const m = block.match(new RegExp("^" + k + "(?:;[^:]*)?:(.*)$", "m")); return m ? m[1] : ""; };
+    const s = get("DTSTART"), e = get("DTEND");
+    if (!/^\d{8}T\d{6}Z$/.test(s) || !/^\d{8}T\d{6}Z$/.test(e)) continue;
+    const S = iso(s), E = iso(e);
+    if (new Date(E).getTime() < from || new Date(S).getTime() > to) continue;
+    const kind = /Studentbokning/.test(get("SUMMARY")) ? "s" : "u";
+    const ids = get("LOCATION").match(/id: ([A-Z]{2}:[A-Za-z0-9]+)/g) || [];
+    for (const raw of ids) {
+      const id = raw.slice(4);
+      (busy[id] = busy[id] || []).push([S, E, kind]);
+    }
+  }
+  return { generated: new Date(nowMs).toISOString(), busy };
+}
+
+// ---------------------------------------------------------------- Wordle
 
 // Fungerar både när skriptet ligger i ett kalkylark och när det skapats fristående
 // på script.google.com (då skapas kalkylarket "Wordle-topplista" i din Drive).
 function spreadsheet_() {
   const active = SpreadsheetApp.getActiveSpreadsheet();
   if (active) return active;
-  const props = PropertiesService.getScriptProperties();
-  const id = props.getProperty("SHEET_ID");
+  const id = PROPS.getProperty("SHEET_ID");
   if (id) return SpreadsheetApp.openById(id);
   const ss = SpreadsheetApp.create("Wordle-topplista");
-  props.setProperty("SHEET_ID", ss.getId());
+  PROPS.setProperty("SHEET_ID", ss.getId());
   return ss;
 }
 
@@ -44,7 +116,7 @@ function todayNumber_() {
 }
 
 function out_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(typeof obj === "string" ? obj : JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
 function list_(sh) {
@@ -63,7 +135,11 @@ function list_(sh) {
   };
 }
 
-function doGet() {
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.action === "rooms") {
+    try { return out_(rooms_(p.fresh === "1")); } catch (err) { return out_({ error: "Kunde inte hämta grupprummen." }); }
+  }
   return out_({ ok: true, service: "wordle-topplista", today: todayNumber_() });
 }
 

@@ -448,6 +448,8 @@ tr.ev.cancelled td:not(.c-kind) { text-decoration: line-through; color: var(--mu
 .rm-until { color: var(--ok-fg); font-size: 13px; }
 .rm-acts { display: flex; align-items: center; gap: 12px; font-size: 12px; }
 .rm-book { padding: 3px 10px; font-size: 12px; }
+.rm-src { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
+.rm-upd { padding: 3px 10px; font-size: 12px; }
 .rm-max { margin-left: 6px; font-size: 10px; font-weight: 700; color: var(--soon-fg); background: var(--soon-bg); border: 1px solid var(--soon-bd); padding: 0 4px; }
 @media (max-width: 760px) {
   .rm-lab { width: 100%; }
@@ -2146,10 +2148,20 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   const RM = { day: 0, area: "Alla", seats: 0, start: "nu", len: 60 };
   try { Object.assign(RM, JSON.parse(localStorage.getItem("tcdat25h-rooms") || "{}"), { day: 0, start: "nu" }); } catch (_) {}
   const rmSave = () => { try { localStorage.setItem("tcdat25h-rooms", JSON.stringify({ area: RM.area, seats: RM.seats, len: RM.len })); } catch (_) {} };
-  async function loadRooms(force) {
+  // Room data: the static file from the last build (room list + busy times), then live busy times
+  // straight from TimeEdit via the Apps Script (only times, no names). Falls back to the file.
+  let roomsStatic = null;
+  async function loadRooms(force, fresh) {
     if (roomsData && !force) return roomsData;
-    if (!roomsLoading) roomsLoading = fetch("rooms.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)
-      .then(d => { roomsLoading = null; if (d) roomsData = d; return roomsData; });
+    if (roomsLoading) return roomsLoading;
+    roomsLoading = (async () => {
+      if (!roomsStatic || force) roomsStatic = await fetch("rooms.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) || roomsStatic;
+      if (!roomsStatic) return roomsData;
+      let live = null;
+      if (WL_API) live = await fetch(WL_API + "?action=rooms" + (fresh ? "&fresh=1" : ""), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
+      roomsData = live && live.busy ? { ...roomsStatic, busy: live.busy, generated: live.generated, live: true } : { ...roomsStatic, live: false };
+      return roomsData;
+    })().finally(() => { roomsLoading = null; });
     return roomsLoading;
   }
   const OPEN_H = 8, CLOSE_H = 20;
@@ -2224,6 +2236,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const free = closed ? [] : pool.filter(r => { const [a, b] = winFor(r); return b > a && b <= dayB && freeFor(r, a, b); }).map(r => { const [a, b] = winFor(r); return { r, from: freeFrom(r, a), until: freeUntil(r, b) }; }).sort((x, y) => y.until - x.until || x.r.seats - y.r.seats);
 
     const when = (RM.day === 0 ? "idag" : RM.day === 1 ? "imorgon" : fShort.format(keyDate(k)).replace(/\.$/, "")) + " " + time(s) + "–" + time(e);
+    const upd = el("button", { type: "button", class: "btn rm-upd" }, "Uppdatera");
+    upd.addEventListener("click", async () => { upd.disabled = true; upd.textContent = "Hämtar…"; await loadRooms(true, true); renderRooms(); });
     const head = el("div", { class: "rm-head2" },
       closed ? el("b", null, "Grupprummen är stängda för idag (08–20). Välj en annan dag.")
         : el("span", null, el("b", { class: free.length ? "rm-count" : "rm-count none" }, free.length ? free.length + (free.length === 1 ? " rum ledigt" : " rum lediga") : "Inga lediga rum"), " " + when));
@@ -2260,14 +2274,15 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     if (libSkipped) out.prepend(el("p", { class: "om-note" }, "Biblioteksrummen bokas bara 1 h eller 2 h (hela timmar) och visas därför inte för det valda tidsspannet."));
     const age = Math.round((Date.now() - new Date(roomsData.generated)) / 60000);
     const areas = RM.area === "Alla" ? ["Niagara", "Orkanenbiblioteket"] : [RM.area];
-    box.replaceChildren(ctrls, head, out,
-      el("p", { class: "om-note" }, "Uppdaterat " + (age < 1 ? "just nu" : "för " + age + " min sedan") + ". Ser rummet upptaget ut i TimeEdit? Då har det bokats eller spärrats nyligen, välj ett annat. " +
+    const src = el("div", { class: "rm-src" }, el("span", null, (roomsData.live ? "Live från TimeEdit" : "Från senaste uppdateringen") + " · " + (age < 1 ? "just nu" : age + " min sedan")), upd);
+    box.replaceChildren(ctrls, src, head, out,
+      el("p", { class: "om-note" }, "Ser rummet upptaget ut i TimeEdit? Då har det bokats eller spärrats nyligen, välj ett annat. " +
         areas.map(a => (a === "Orkanenbiblioteket" ? "Biblioteket" : a === "Niagara" ? "Niagara/Orkanen" : a) + ": " + (roomsData.rules[a] || "")).join(" ")));
   }
   function enterRooms() {
     renderRooms();
     clearInterval(roomsTimer);
-    roomsTimer = setInterval(() => { if (!document.getElementById("grupprum").hidden && !document.hidden) loadRooms(true).then(renderRooms); }, 5 * 60e3);
+    roomsTimer = setInterval(() => { if (!document.getElementById("grupprum").hidden && !document.hidden) loadRooms(true).then(renderRooms); }, 2 * 60e3);
   }
 
   function renderAll() { renderFilters(); renderLive(); renderIcs(); if (!document.getElementById("omtentor").hidden) renderOmtentor(); }

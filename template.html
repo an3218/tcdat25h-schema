@@ -1223,7 +1223,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       const b = el("button", { type: "button", class: "gap-link", title: "Visa lediga grupprum i Boka grupprum" },
         el("b", null, "Håltimme " + time(new Date(g.s)) + "–" + time(new Date(g.e))), " · ingen undervisning · ",
         el("span", { class: "gap-n" }, g.n + (g.n === 1 ? " grupprum ledigt" : " grupprum lediga") + " →"));
-      b.addEventListener("click", () => openRoomsAt(g.k, g.s));
+      b.addEventListener("click", () => openRoomsAt(g.k, g.s, g.e));
       return el("tr", { class: "gap" }, el("td", { colspan: 7 }, b));
     };
     for (const e of upcoming) {
@@ -1422,7 +1422,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
           el("b", null, "Håltimme"), el("span", null, "Ingen undervisning"), el("span", { class: "gap-n" }, g.n + " grupprum lediga →"));
         b.style.top = "calc(" + (a - sh) + " * var(--hour) + 2px)";
         b.style.height = "calc(" + (z - a) + " * var(--hour) - 4px)";
-        b.addEventListener("click", () => openRoomsAt(k, g.s));
+        b.addEventListener("click", () => openRoomsAt(k, g.s, g.e));
         col.append(b);
       }
       if (k === todayKey) {
@@ -2229,7 +2229,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     else { const h = RM.start === "nu" ? OPEN_H : RM.start; const [y, m, d] = k.split("-").map(Number); s = new Date(y, m - 1, d, 0, Math.round(h * 60)); }
     const closed = s >= dayB;
 
-    const chip = (txt, on, fn, title) => { const b = el("button", { type: "button", class: "rm-chip" + (on ? " on" : ""), title: title || null }, txt); b.addEventListener("click", () => { fn(); rmSave(); renderRooms(); }); return b; };
+    const chip = (txt, on, fn, title) => { const b = el("button", { type: "button", class: "rm-chip" + (on ? " on" : ""), title: title || null }, txt); b.addEventListener("click", () => { RM.until = null; fn(); rmSave(); renderRooms(); }); return b; };
     const row = (label, kids) => el("div", { class: "rm-row" }, el("span", { class: "rm-lab" }, label), kids);
     const dayChips = [];
     for (let i = 0; i < 7; i++) { const kk = addDays(todayK, i), dd = keyDate(kk); dayChips.push(chip(i === 0 ? "Idag" : i === 1 ? "Imorgon" : cap(fWd.format(dd).replace(".", "")) + " " + fDm.format(dd), RM.day === i, () => { RM.day = i; if (i !== 0 && RM.start === "nu") RM.start = 9; })); }
@@ -2261,9 +2261,9 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       if (RM.day === 0) f = Math.max(f, Math.floor(now / (15 * 60e3)) * 15 * 60e3);
       return Math.min(f, +at);
     };
-    const free = closed ? [] : pool.filter(r => { const [a, b] = winFor(r); return b <= dayB && freeFor(r, a, b); }).map(r => { const [a, b] = winFor(r); return { r, from: freeFrom(r, a), until: freeUntil(r, b) }; }).sort((x, y) => y.until - x.until || x.r.seats - y.r.seats);
+    const free = closed ? [] : pool.filter(r => { const [a, b] = winFor(r); return b <= dayB && (!RM.until || +b <= RM.until) && freeFor(r, a, b); }).map(r => { const [a, b] = winFor(r); return { r, from: freeFrom(r, a), until: freeUntil(r, b) }; }).sort((x, y) => y.until - x.until || x.r.seats - y.r.seats);
 
-    const when = (RM.day === 0 ? "idag" : RM.day === 1 ? "imorgon" : fShort.format(keyDate(k)).replace(/\.$/, "")) + " från " + time(s);
+    const when = (RM.day === 0 ? "idag" : RM.day === 1 ? "imorgon" : fShort.format(keyDate(k)).replace(/\.$/, "")) + (RM.until ? " under håltimmen " + time(s) + "–" + time(new Date(RM.until)) : " från " + time(s));
     const upd = el("button", { type: "button", class: "btn rm-upd" }, "Uppdatera");
     upd.addEventListener("click", async () => { upd.disabled = true; upd.textContent = "Hämtar…"; await loadRooms(true, true); renderRooms(); });
     const head = el("div", { class: "rm-head2" },
@@ -2343,11 +2343,13 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     }
     return out;
   }
-  function openRoomsAt(k, startMs) {
+  function openRoomsAt(k, startMs, endMs) {
     const today = key(new Date());
     RM.day = Math.round((keyDate(k) - keyDate(today)) / 864e5);
     const d = new Date(startMs);
     RM.start = RM.day === 0 && startMs <= Date.now() + 15 * 60e3 ? "nu" : d.getHours() + d.getMinutes() / 60;
+    RM.area = "Alla"; RM.seats = 0; rmSave(); // from a håltimme: show every bookable room, same as the count
+    RM.until = endMs; // only rooms that can be booked within the håltimme (cleared by any choice in the tab)
     if (location.hash === "#grupprum") renderRooms(); else location.hash = "#grupprum";
   }
   let rmTick = 0, rmLastFetch = 0;
@@ -2416,7 +2418,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     document.querySelector(".layout").hidden = inGuide || inOm || inRm;
     document.getElementById("grupprum").hidden = !inRm;
     document.getElementById("vt-rm").setAttribute("aria-selected", String(inRm));
-    if (inRm) enterRooms();
+    if (inRm) enterRooms(); else RM.until = null;
     document.getElementById("guide").hidden = !inGuide;
     document.getElementById("omtentor").hidden = !inOm;
     document.getElementById("vt-schema").setAttribute("aria-selected", String(!inGuide && !inOm && !inRm));

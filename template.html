@@ -670,7 +670,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   <div class="rm-in">
     <div class="om-intro">
       <h2>Boka grupprum <span class="wip">(BETA)</span></h2>
-      <p>Välj när och hur länge, så ser du vilka grupprum som är lediga hela tiden. Bokningen gör du i TimeEdit via <b>Boka ↗</b>.</p>
+      <p>Välj när och hur länge, så ser du vilka grupprum som är lediga hela tiden. <b>Boka ↗</b> öppnar TimeEdit direkt på det rummet och den dagen, där du klickar på tiden och bokar.</p>
     </div>
     <div id="rooms-list"></div>
   </div>
@@ -2162,6 +2162,12 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   }
   const hm2 = ms => time(new Date(ms));
   const dur = ms => { const m = Math.round(ms / 60000), h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + r + " min" : "") : r + " min"; };
+  // Direct link into TimeEdit's booking view for one room on the chosen day (day view).
+  function bookLink(r) {
+    if (!r.te || !/^\d+\.4$/.test(r.te)) return roomsData.book[r.area];
+    const sid = r.area === "Orkanenbiblioteket" ? 7 : 6;
+    return "https://cloud.timeedit.net/se_mau/web/student/ri.html?h=t&sid=" + sid + "&p=" + RM.day + ".d%2C" + RM.day + ".d&objects=" + r.te + "%2C&ox=0&types=0&fe=0&part=f&tg=-1&se=f&exw=f&rr=1";
+  }
   async function renderRooms() {
     const box = document.getElementById("rooms-list");
     if (!box) return;
@@ -2226,7 +2232,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
           el("span", { class: "rm-until" }, untilTxt),
           el("span", { class: "rm-acts" },
             r.map && /^https:\/\//.test(r.map) ? el("a", { href: r.map, target: "_blank", rel: "noopener" }, "Karta") : null,
-            el("a", { class: "btn rm-book", href: roomsData.book[r.area], target: "_blank", rel: "noopener" }, "Boka ↗"))));
+            el("a", { class: "btn rm-book", href: bookLink(r), target: "_blank", rel: "noopener", title: "Öppna bokningen för " + r.id + " i TimeEdit" }, "Boka ↗"))));
       }
       out.append(grp);
     }

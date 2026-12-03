@@ -27,6 +27,8 @@ ROOMS = {
 LIB = {"OR:B532": 4, "OR:B533": 4, "OR:B534": 4, "OR:B535": 4, "OR:B536": 4, "OR:B537": 4, "OR:B538": 10,
        "OR:C574": 5, "OR:D574": 5, "OR:E532": 4, "OR:E533": 4, "OR:E534": 4, "OR:E535": 4, "OR:E536": 4,
        "OR:E537": 4, "OR:E538": 4, "OR:E539": 4, "OR:E540": 4, "OR:E541": 6}
+# TimeEdit-id per rum, för direktlänk till bokningen av just det rummet.
+TE_ID = {"NI:A0301": "50464.4", "NI:A0304": "50437.4", "NI:A0305": "50444.4", "NI:A0322": "50466.4", "NI:A0401": "50458.4", "NI:A0422": "50430.4", "NI:A0515": "50481.4", "NI:A0614": "50486.4", "NI:B0303": "50467.4", "NI:B0305": "50468.4", "NI:B0314": "50470.4", "NI:B0317": "50438.4", "NI:B0321": "50439.4", "NI:C0205": "50463.4", "NI:C0301": "50440.4", "NI:C0305": "50441.4", "NI:C0306": "50442.4", "NI:C0309": "50443.4", "NI:C0312": "50454.4", "NI:C0325": "50457.4", "NI:C0401": "50471.4", "NI:C0402": "50472.4", "OR:B230a": "50504.4", "OR:B231a": "50505.4", "OR:B338": "50526.4", "OR:B422": "50581.4", "OR:C232": "50510.4", "OR:C235": "50512.4", "OR:C236": "50513.4", "OR:C331": "50624.4", "OR:C332": "50625.4", "OR:C477": "50590.4", "OR:D429": "50592.4", "OR:D430": "50593.4", "OR:D431": "50594.4", "OR:D432": "50634.4", "OR:D436": "50596.4", "OR:D438": "50597.4", "OR:E235": "50519.4", "OR:E336": "50552.4", "OR:E337": "50553.4", "OR:F416": "50612.4", "OR:B532": "50296.4", "OR:B533": "50302.4", "OR:B534": "50303.4", "OR:B535": "50304.4", "OR:B536": "50305.4", "OR:B537": "50306.4", "OR:B538": "50307.4", "OR:C574": "50314.4", "OR:D574": "50315.4", "OR:E532": "50316.4", "OR:E533": "50317.4", "OR:E534": "50318.4", "OR:E535": "50319.4", "OR:E536": "50320.4", "OR:E537": "50323.4", "OR:E538": "50324.4", "OR:E539": "50325.4", "OR:E540": "50370.4", "OR:E541": "50371.4"}
 BOOK = {
     "Niagara": "https://cloud.timeedit.net/se_mau/web/student/ri1Q1.html",
     "Orkanen": "https://cloud.timeedit.net/se_mau/web/student/ri1Q1.html",
@@ -102,7 +104,7 @@ def build(outdir: Path, site_url: str) -> None:
     end = start + timedelta(days=9)
     rooms = []
     for rid, seats in list(ROOMS.items()) + list(LIB.items()):
-        rooms.append({"id": rid, "area": area_of(rid), "floor": floor_of(rid), "seats": seats, "map": maps.get(rid, "")})
+        rooms.append({"id": rid, "area": area_of(rid), "floor": floor_of(rid), "seats": seats, "map": maps.get(rid, ""), "te": TE_ID.get(rid, "")})
     keep = {}
     for rid, lst in busy.items():
         lst = sorted({tuple(x) for x in lst if datetime.fromisoformat(x[1]) > start and datetime.fromisoformat(x[0]) < end})

@@ -2200,7 +2200,14 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       const [, B] = dayWindow(key(from));
       return Math.min(next || Infinity, +B);
     };
-    const free = closed ? [] : pool.filter(r => freeFor(r, s, e)).map(r => ({ r, until: freeUntil(r, e) })).sort((x, y) => y.until - x.until || x.r.seats - y.r.seats);
+    // Start of the free window that contains the chosen time (not earlier than opening, or "now" today).
+    const freeFrom = (r, at) => {
+      const prev = (roomsData.busy[r.id] || []).map(([, be]) => +new Date(be)).filter(t => t <= +at).sort((x, y) => y - x)[0];
+      let f = Math.max(prev || 0, +dayA);
+      if (RM.day === 0) f = Math.max(f, Math.floor(now / (15 * 60e3)) * 15 * 60e3);
+      return Math.min(f, +at);
+    };
+    const free = closed ? [] : pool.filter(r => freeFor(r, s, e)).map(r => ({ r, from: freeFrom(r, s), until: freeUntil(r, e) })).sort((x, y) => y.until - x.until || x.r.seats - y.r.seats);
 
     const when = (RM.day === 0 ? "idag" : RM.day === 1 ? "imorgon" : fShort.format(keyDate(k)).replace(/\.$/, "")) + " " + time(s) + "–" + time(e);
     const head = el("div", { class: "rm-head2" },
@@ -2211,8 +2218,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       const list = free.filter(x => x.r.area === area);
       if (!list.length) continue;
       const grp = el("div", { class: "rm-grp" }, el("h3", null, area === "Orkanenbiblioteket" ? "Orkanenbiblioteket" : area));
-      for (const { r, until } of list) {
-        const untilTxt = until >= +dayWindow(k)[1] ? "ledigt resten av dagen" : "ledigt till " + hm2(until);
+      for (const { r, from, until } of list) {
+        const untilTxt = "Ledigt " + hm2(from) + "–" + hm2(until);
         grp.append(el("div", { class: "rm-item" },
           el("span", { class: "rm-id2" }, r.id),
           el("span", { class: "rm-info" }, (r.floor ? "plan " + r.floor + " · " : "") + r.seats + " platser"),

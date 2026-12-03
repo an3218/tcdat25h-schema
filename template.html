@@ -447,7 +447,7 @@ tr.ev.cancelled td:not(.c-kind) { text-decoration: line-through; color: var(--mu
 .rm-lbl { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
 .rm-id { font-weight: 700; color: var(--link); }
 .rm-meta { font-size: 11px; color: var(--muted); }
-.rm-track { position: relative; height: 18px; background: var(--bg); border: 1px solid var(--hair); }
+.rm-track { position: relative; height: 18px; background: var(--ok-bg); border: 1px solid var(--hair); }
 .rm-busy { position: absolute; top: 0; bottom: 0; background: var(--muted); opacity: 0.75; }
 .rm-busy.st { background: var(--rule); opacity: 0.55; }
 .rm-past { position: absolute; top: 0; bottom: 0; left: 0; background: repeating-linear-gradient(45deg, transparent 0 4px, var(--hair) 4px 5px); opacity: 0.7; }
@@ -2245,7 +2245,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const age = Math.round((Date.now() - new Date(roomsData.generated)) / 60000);
     const rules = [...new Set(rows.map(x => x.r.area))].map(ar => el("li", null, el("b", null, ar + ": "), roomsData.rules[ar] || ""));
     box.replaceChildren(ctrls, list,
-      el("p", { class: "om-note" }, "Uppdaterat " + (age < 1 ? "just nu" : "för " + age + " min sedan") + ". Grått = upptaget, ljusgrått = studentbokning. Dubbelkolla i TimeEdit innan du bokar."),
+      el("p", { class: "om-note" }, "Uppdaterat " + (age < 1 ? "just nu" : "för " + age + " min sedan") + ". Grönt = ledigt, grått = upptaget (ljusare = studentbokning). Dubbelkolla i TimeEdit innan du bokar."),
       rules.length ? el("ul", { class: "rm-rules" }, rules) : null);
   }
   function enterRooms() {

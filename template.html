@@ -2160,7 +2160,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       if (!roomsStatic) return roomsData;
       let live = null;
       if (WL_API) live = await fetch(WL_API + "?action=rooms" + (fresh ? "&fresh=1" : ""), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
-      roomsData = live && live.busy ? { ...roomsStatic, busy: live.busy, generated: live.generated, stamp: live.stamp || null, live: true } : { ...roomsStatic, live: false };
+      roomsData = live && live.busy ? { ...roomsStatic, busy: live.busy, generated: live.generated, stamp: live.stamp || roomsStatic.stamp || null, live: true } : { ...roomsStatic, live: false };
       return roomsData;
     })().finally(() => { roomsLoading = null; });
     return roomsLoading;

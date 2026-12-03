@@ -448,6 +448,7 @@ tr.ev.cancelled td:not(.c-kind) { text-decoration: line-through; color: var(--mu
 .rm-until { color: var(--ok-fg); font-size: 13px; }
 .rm-acts { display: flex; align-items: center; gap: 12px; font-size: 12px; }
 .rm-book { padding: 3px 10px; font-size: 12px; }
+.rm-max { margin-left: 6px; font-size: 10px; font-weight: 700; color: var(--soon-fg); background: var(--soon-bg); border: 1px solid var(--soon-bd); padding: 0 4px; }
 @media (max-width: 760px) {
   .rm-lab { width: 100%; }
   .rm-item { grid-template-columns: 1fr auto; gap: 2px 10px; }
@@ -2199,7 +2200,10 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       row("Dag", dayChips), row("Från", startChips), row("Hur länge", lenChips), row("Var", areaChips), row("Personer", seatChips));
 
     // Rooms free for the whole interval
-    const pool = roomsData.rooms.filter(r => (RM.area === "Alla" || r.area === RM.area) && r.seats >= RM.seats);
+    // Max booking length per place: library 2 h, Niagara/Orkanen 3 h 45 min.
+    const MAXLEN = { Orkanenbiblioteket: 120, Niagara: 225, Orkanen: 225 };
+    const tooLong = (RM.area === "Alla" || RM.area === "Orkanenbiblioteket") && RM.len > MAXLEN.Orkanenbiblioteket;
+    const pool = roomsData.rooms.filter(r => (RM.area === "Alla" || r.area === RM.area) && r.seats >= RM.seats && RM.len <= (MAXLEN[r.area] || 225));
     const freeFor = (r, a, b) => !(roomsData.busy[r.id] || []).some(([bs, be]) => +new Date(bs) < +b && +new Date(be) > +a);
     const freeUntil = (r, from) => {
       const next = (roomsData.busy[r.id] || []).map(([bs]) => +new Date(bs)).filter(t => t >= +from).sort((x, y) => x - y)[0];
@@ -2228,7 +2232,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         const untilTxt = "Ledigt " + hm2(from) + "–" + hm2(until);
         grp.append(el("div", { class: "rm-item" },
           el("span", { class: "rm-id2" }, r.id),
-          el("span", { class: "rm-info" }, (r.floor ? "plan " + r.floor + " · " : "") + r.seats + " platser"),
+          el("span", { class: "rm-info" }, (r.floor ? "plan " + r.floor + " · " : "") + r.seats + " platser", r.area === "Orkanenbiblioteket" ? el("span", { class: "rm-max" }, "max 2 h") : null),
           el("span", { class: "rm-until" }, untilTxt),
           el("span", { class: "rm-acts" },
             r.map && /^https:\/\//.test(r.map) ? el("a", { href: r.map, target: "_blank", rel: "noopener" }, "Karta") : null,
@@ -2249,6 +2253,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         ? "Närmaste lediga: " + tips.map(x => time(x.a) + " (" + x.n + " rum)").join(", ") + "."
         : "Inget ledigt resten av dagen med de här valen. Prova en annan dag, kortare tid eller annan byggnad."));
     }
+    if (tooLong) out.prepend(el("p", { class: "om-note" }, "Biblioteksrummen kan bokas max 2 h per dag och visas därför inte för " + (RM.len / 60).toString().replace(".", ",") + " h."));
     const age = Math.round((Date.now() - new Date(roomsData.generated)) / 60000);
     const areas = RM.area === "Alla" ? ["Niagara", "Orkanenbiblioteket"] : [RM.area];
     box.replaceChildren(ctrls, head, out,

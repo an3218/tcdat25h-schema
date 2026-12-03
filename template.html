@@ -430,41 +430,30 @@ tr.ev.cancelled td:not(.c-kind) { text-decoration: line-through; color: var(--mu
 
 
 /* Boka grupprum (BETA) */
-.rm-in { max-width: 1100px; display: flex; flex-direction: column; gap: 14px; padding-block: 16px 48px; }
-.rm-ctrls { display: flex; flex-direction: column; gap: 8px; }
-.rm-days, .rm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.rm-lab { font-size: 12px; font-weight: 700; width: 90px; }
+.rm-in { max-width: 820px; display: flex; flex-direction: column; gap: 14px; padding-block: 16px 48px; }
+.rm-ctrls { display: flex; flex-direction: column; gap: 7px; border: 1px solid var(--hair); background: var(--panel); padding: 10px 12px; }
+.rm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.rm-lab { font-size: 12px; font-weight: 700; width: 80px; }
 .rm-chip { font: inherit; font-size: 12px; color: var(--link); background: var(--bg); border: 1px solid var(--hair); padding: 3px 9px; cursor: pointer; }
 .rm-chip:hover { background: var(--hover); }
-.rm-chip.on { color: var(--text); font-weight: 700; border-color: var(--rule); background: var(--panel); }
-.rm-list { border: 1px solid var(--hair); }
-.rm-head, .rm-r { display: grid; grid-template-columns: 170px minmax(0, 1fr) 260px; gap: 10px; align-items: center; padding: 5px 8px; }
-.rm-head { background: var(--panel); border-bottom: 1px solid var(--rule); font-size: 11px; color: var(--muted); }
-.rm-axis { position: relative; height: 14px; }
-.rm-axis span { position: absolute; transform: translateX(-50%); font-size: 10px; }
-.rm-r { border-bottom: 1px solid var(--hair); }
-.rm-r.now { background: var(--ok-bg); }
-.rm-lbl { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
-.rm-id { font-weight: 700; color: var(--link); }
-.rm-meta { font-size: 11px; color: var(--muted); }
-.rm-track { position: relative; height: 18px; background: var(--ok-bg); border: 1px solid var(--hair); }
-.rm-busy { position: absolute; top: 0; bottom: 0; background: var(--muted); opacity: 0.75; }
-.rm-busy.st { background: var(--rule); opacity: 0.55; }
-.rm-past { position: absolute; top: 0; bottom: 0; left: 0; background: repeating-linear-gradient(45deg, transparent 0 4px, var(--hair) 4px 5px); opacity: 0.7; }
-.rm-now { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--nowline); z-index: 2; }
-.rm-act { display: flex; align-items: center; gap: 8px; justify-content: flex-end; font-size: 12px; }
-.rm-free { color: var(--ok-fg); font-weight: 700; }
-.rm-next { color: var(--text); }
-.rm-full { color: var(--muted); }
-.rm-more { color: var(--muted); font-size: 11px; }
-.rm-book { padding: 2px 8px; font-size: 11px; }
-.rm-rules { margin: 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
+.rm-chip.on { color: #222222; font-weight: 700; border-color: var(--yellow); background: var(--yellow); }
+.rm-head2 { font-size: 15px; }
+.rm-count { color: var(--ok-fg); font-size: 18px; }
+.rm-count.none { color: var(--exam); }
+.rm-res { display: flex; flex-direction: column; gap: 14px; }
+.rm-grp h3 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.rm-item { display: grid; grid-template-columns: 110px 150px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--hair); }
+.rm-id2 { font-weight: 700; font-size: 15px; color: var(--link); }
+.rm-info { color: var(--muted); font-size: 12px; }
+.rm-until { color: var(--ok-fg); font-size: 13px; }
+.rm-acts { display: flex; align-items: center; gap: 12px; font-size: 12px; }
+.rm-book { padding: 3px 10px; font-size: 12px; }
 @media (max-width: 760px) {
-  .rm-head { display: none; }
-  .rm-r { grid-template-columns: 1fr auto; gap: 4px 8px; }
-  .rm-track { grid-column: 1 / -1; grid-row: 2; }
-  .rm-act { grid-column: 2; grid-row: 1; }
   .rm-lab { width: 100%; }
+  .rm-item { grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .rm-info { grid-column: 1; grid-row: 2; }
+  .rm-until { grid-column: 1; grid-row: 3; }
+  .rm-acts { grid-column: 2; grid-row: 1 / span 3; }
 }
 
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
@@ -681,7 +670,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   <div class="rm-in">
     <div class="om-intro">
       <h2>Boka grupprum <span class="wip">(BETA)</span></h2>
-      <p>Se vilka grupprum i <b>Niagara</b>, <b>Orkanen</b> och <b>Orkanenbiblioteket</b> som är lediga. Själva bokningen gör du i TimeEdit via <b>Boka ↗</b>. Klicka på rumsnamnet för att se det på kartan.</p>
+      <p>Välj när och hur länge, så ser du vilka grupprum som är lediga hela tiden. Bokningen gör du i TimeEdit via <b>Boka ↗</b>.</p>
     </div>
     <div id="rooms-list"></div>
   </div>
@@ -2153,9 +2142,9 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
   // ---------- Boka grupprum (BETA) ----------
   let roomsData = null, roomsLoading = null, roomsTimer = null;
-  const RM = { day: 0, area: "Alla", seats: 0, min: 0 };
-  try { Object.assign(RM, JSON.parse(localStorage.getItem("tcdat25h-rooms") || "{}"), { day: 0 }); } catch (_) {}
-  const rmSave = () => { try { localStorage.setItem("tcdat25h-rooms", JSON.stringify({ area: RM.area, seats: RM.seats, min: RM.min })); } catch (_) {} };
+  const RM = { day: 0, area: "Alla", seats: 0, start: "nu", len: 60 };
+  try { Object.assign(RM, JSON.parse(localStorage.getItem("tcdat25h-rooms") || "{}"), { day: 0, start: "nu" }); } catch (_) {}
+  const rmSave = () => { try { localStorage.setItem("tcdat25h-rooms", JSON.stringify({ area: RM.area, seats: RM.seats, len: RM.len })); } catch (_) {} };
   async function loadRooms(force) {
     if (roomsData && !force) return roomsData;
     if (!roomsLoading) roomsLoading = fetch("rooms.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)
@@ -2179,74 +2168,79 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     if (!roomsData) { box.replaceChildren(el("p", { class: "om-note" }, "Hämtar grupprum…")); await loadRooms(); }
     if (!roomsData) { box.replaceChildren(el("p", { class: "om-note" }, "Kunde inte hämta grupprummen just nu. Försök igen om en stund.")); return; }
     const now = new Date(), todayK = key(now);
-    // Day buttons: today + 6 days
-    const days = el("div", { class: "rm-days" });
-    for (let i = 0; i < 7; i++) {
-      const k = addDays(todayK, i), d = keyDate(k);
-      const lbl = i === 0 ? "Idag" : i === 1 ? "Imorgon" : cap(fWd.format(d).replace(".", "")) + " " + fDm.format(d);
-      const b = el("button", { type: "button", class: "rm-chip" + (RM.day === i ? " on" : "") }, lbl);
-      b.addEventListener("click", () => { RM.day = i; renderRooms(); });
-      days.append(b);
-    }
-    const chipRow = (label, opts, cur, set) => {
-      const row = el("div", { class: "rm-row" }, el("span", { class: "rm-lab" }, label));
-      for (const [v, t] of opts) { const b = el("button", { type: "button", class: "rm-chip" + (cur === v ? " on" : "") }, t); b.addEventListener("click", () => { set(v); rmSave(); renderRooms(); }); row.append(b); }
-      return row;
-    };
-    const ctrls = el("div", { class: "rm-ctrls" }, days,
-      chipRow("Byggnad", [["Alla", "Alla"], ["Niagara", "Niagara"], ["Orkanen", "Orkanen"], ["Orkanenbiblioteket", "Orkanenbiblioteket"]], RM.area, v => RM.area = v),
-      chipRow("Platser", [[0, "Alla"], [4, "4+"], [6, "6+"], [10, "10+"], [16, "16+"]], RM.seats, v => RM.seats = v),
-      chipRow("Ledigt minst", [[0, "Visa alla"], [45, "45 min"], [60, "1 h"], [120, "2 h"]], RM.min, v => RM.min = v));
-
+    if (RM.start == null) RM.start = "nu";
+    if (!RM.len) RM.len = 60;
     const k = addDays(todayK, RM.day);
-    let [a, b] = dayWindow(k);
-    const from = RM.day === 0 ? new Date(Math.max(+a, +now)) : a;
-    const span = b - a;
-    const pct = t => ((t - a) / span) * 100;
-    const rows = [];
-    for (const r of roomsData.rooms) {
-      if (RM.area !== "Alla" && r.area !== RM.area) continue;
-      if (r.seats < RM.seats) continue;
-      const busy = (roomsData.busy[r.id] || []);
-      const gaps = freeGaps(busy, from, b).filter(([s, e]) => e - s >= 15 * 60000);
-      const longest = gaps.reduce((m, [s, e]) => Math.max(m, e - s), 0);
-      if (RM.min && longest < RM.min * 60000) continue;
-      const freeNow = RM.day === 0 && gaps.length && gaps[0][0] <= +now + 60000 && +now >= +a && +now < +b ? gaps[0] : null;
-      rows.push({ r, busy, gaps, longest, freeNow });
-    }
-    rows.sort((x, y) => (y.freeNow ? y.freeNow[1] - y.freeNow[0] : -1) - (x.freeNow ? x.freeNow[1] - x.freeNow[0] : -1) || y.longest - x.longest || x.r.id.localeCompare(y.r.id));
+    const [dayA, dayB] = dayWindow(k);
+    // Requested interval
+    let s;
+    if (RM.day === 0 && RM.start === "nu") { s = new Date(Math.ceil(now / (15 * 60e3)) * 15 * 60e3); if (s < dayA) s = dayA; }
+    else { const h = RM.start === "nu" ? OPEN_H : RM.start; const [y, m, d] = k.split("-").map(Number); s = new Date(y, m - 1, d, h); }
+    const e = new Date(Math.min(+s + RM.len * 60e3, +dayB));
+    const closed = s >= dayB;
 
-    const axis = el("div", { class: "rm-axis" });
-    for (let h = OPEN_H; h <= CLOSE_H; h += 2) { const s = el("span", null, String(h).padStart(2, "0")); s.style.left = ((h - OPEN_H) / (CLOSE_H - OPEN_H) * 100) + "%"; axis.append(s); }
-    const list = el("div", { class: "rm-list" }, el("div", { class: "rm-head" }, el("span", null, rows.length + " rum"), axis));
-    for (const { r, busy, gaps, freeNow } of rows) {
-      const track = el("div", { class: "rm-track" });
-      for (const [s, e, kd] of busy) {
-        const S = Math.max(+new Date(s), +a), E = Math.min(+new Date(e), +b);
-        if (E <= S) continue;
-        const bar = el("div", { class: "rm-busy" + (kd === "s" ? " st" : ""), title: (kd === "s" ? "Studentbokning " : "Upptaget ") + hm2(S) + "–" + hm2(E) });
-        bar.style.left = pct(S) + "%"; bar.style.width = (pct(E) - pct(S)) + "%";
-        track.append(bar);
+    const chip = (txt, on, fn, title) => { const b = el("button", { type: "button", class: "rm-chip" + (on ? " on" : ""), title: title || null }, txt); b.addEventListener("click", () => { fn(); rmSave(); renderRooms(); }); return b; };
+    const row = (label, kids) => el("div", { class: "rm-row" }, el("span", { class: "rm-lab" }, label), kids);
+    const dayChips = [];
+    for (let i = 0; i < 7; i++) { const kk = addDays(todayK, i), dd = keyDate(kk); dayChips.push(chip(i === 0 ? "Idag" : i === 1 ? "Imorgon" : cap(fWd.format(dd).replace(".", "")) + " " + fDm.format(dd), RM.day === i, () => { RM.day = i; if (i !== 0 && RM.start === "nu") RM.start = 9; })); }
+    const startChips = [];
+    if (RM.day === 0) startChips.push(chip("Nu", RM.start === "nu", () => RM.start = "nu"));
+    for (let h = 8; h <= 19; h++) { if (RM.day === 0 && h < now.getHours()) continue; startChips.push(chip(String(h).padStart(2, "0"), RM.start === h, () => RM.start = h)); }
+    const lenChips = [[45, "45 min"], [60, "1 h"], [90, "1,5 h"], [120, "2 h"], [180, "3 h"]].map(([v, t]) => chip(t, RM.len === v, () => RM.len = v));
+    const areaChips = [["Alla", "Alla"], ["Niagara", "Niagara"], ["Orkanen", "Orkanen"], ["Orkanenbiblioteket", "Biblioteket"]].map(([v, t]) => chip(t, RM.area === v, () => RM.area = v));
+    const seatChips = [[0, "Alla"], [6, "6+"], [10, "10+"], [16, "16+"]].map(([v, t]) => chip(t, RM.seats === v, () => RM.seats = v));
+    const ctrls = el("div", { class: "rm-ctrls" },
+      row("Dag", dayChips), row("Från", startChips), row("Hur länge", lenChips), row("Var", areaChips), row("Personer", seatChips));
+
+    // Rooms free for the whole interval
+    const pool = roomsData.rooms.filter(r => (RM.area === "Alla" || r.area === RM.area) && r.seats >= RM.seats);
+    const freeFor = (r, a, b) => !(roomsData.busy[r.id] || []).some(([bs, be]) => +new Date(bs) < +b && +new Date(be) > +a);
+    const freeUntil = (r, from) => {
+      const next = (roomsData.busy[r.id] || []).map(([bs]) => +new Date(bs)).filter(t => t >= +from).sort((x, y) => x - y)[0];
+      const [, B] = dayWindow(key(from));
+      return Math.min(next || Infinity, +B);
+    };
+    const free = closed ? [] : pool.filter(r => freeFor(r, s, e)).map(r => ({ r, until: freeUntil(r, e) })).sort((x, y) => y.until - x.until || x.r.seats - y.r.seats);
+
+    const when = (RM.day === 0 ? "idag" : RM.day === 1 ? "imorgon" : fShort.format(keyDate(k)).replace(/\.$/, "")) + " " + time(s) + "–" + time(e);
+    const head = el("div", { class: "rm-head2" },
+      closed ? el("b", null, "Grupprummen är stängda för idag (08–20). Välj en annan dag.")
+        : el("span", null, el("b", { class: free.length ? "rm-count" : "rm-count none" }, free.length ? free.length + (free.length === 1 ? " rum ledigt" : " rum lediga") : "Inga lediga rum"), " " + when));
+    const out = el("div", { class: "rm-res" });
+    for (const area of ["Niagara", "Orkanen", "Orkanenbiblioteket"]) {
+      const list = free.filter(x => x.r.area === area);
+      if (!list.length) continue;
+      const grp = el("div", { class: "rm-grp" }, el("h3", null, area === "Orkanenbiblioteket" ? "Orkanenbiblioteket" : area));
+      for (const { r, until } of list) {
+        const untilTxt = until >= +dayWindow(k)[1] ? "ledigt resten av dagen" : "ledigt till " + hm2(until);
+        grp.append(el("div", { class: "rm-item" },
+          el("span", { class: "rm-id2" }, r.id),
+          el("span", { class: "rm-info" }, (r.floor ? "plan " + r.floor + " · " : "") + r.seats + " platser"),
+          el("span", { class: "rm-until" }, untilTxt),
+          el("span", { class: "rm-acts" },
+            r.map && /^https:\/\//.test(r.map) ? el("a", { href: r.map, target: "_blank", rel: "noopener" }, "Karta") : null,
+            el("a", { class: "btn rm-book", href: roomsData.book[r.area], target: "_blank", rel: "noopener" }, "Boka ↗"))));
       }
-      if (RM.day === 0 && now > a && now < b) { const nl = el("div", { class: "rm-now" }); nl.style.left = pct(now) + "%"; track.append(nl); }
-      if (RM.day === 0 && now > a) { const past = el("div", { class: "rm-past" }); past.style.width = Math.min(100, pct(now)) + "%"; track.append(past); }
-      const g = gaps[0];
-      const status = freeNow ? el("span", { class: "rm-free" }, "Ledigt nu → " + hm2(freeNow[1]))
-        : g ? el("span", { class: "rm-next" }, "Ledigt " + hm2(g[0]) + "–" + hm2(g[1]))
-        : el("span", { class: "rm-full" }, "Fullbokat");
-      const more = gaps.length > 1 ? el("span", { class: "rm-more" }, " +" + (gaps.length - 1) + " till") : null;
-      const label = el("div", { class: "rm-lbl" },
-        r.map && /^https:\/\//.test(r.map) ? el("a", { href: r.map, target: "_blank", rel: "noopener", class: "rm-id", title: "Visa i Mazemap" }, r.id) : el("b", { class: "rm-id" }, r.id),
-        el("span", { class: "rm-meta" }, (r.area === "Orkanenbiblioteket" ? "Bibl." : r.area) + (r.floor ? " pl " + r.floor : "") + " · " + r.seats + " pl"));
-      const act = el("div", { class: "rm-act" }, status, more, el("a", { class: "btn rm-book", href: roomsData.book[r.area], target: "_blank", rel: "noopener" }, "Boka ↗"));
-      list.append(el("div", { class: "rm-r" + (freeNow ? " now" : "") }, label, track, act));
+      out.append(grp);
     }
-    if (!rows.length) list.append(el("p", { class: "om-note" }, "Inga rum matchar filtren."));
+    // Nothing free: suggest the nearest start times that work
+    if (!closed && !free.length) {
+      const tips = [];
+      for (let t = +s + 15 * 60e3; t + RM.len * 60e3 <= +dayB && tips.length < 3; t += 15 * 60e3) {
+        const a = new Date(t), b = new Date(t + RM.len * 60e3);
+        const n = pool.filter(r => freeFor(r, a, b)).length;
+        if (n) tips.push({ a, n });
+        if (n) t += 45 * 60e3;
+      }
+      out.append(el("p", { class: "om-note" }, tips.length
+        ? "Närmaste lediga: " + tips.map(x => time(x.a) + " (" + x.n + " rum)").join(", ") + "."
+        : "Inget ledigt resten av dagen med de här valen. Prova en annan dag, kortare tid eller annan byggnad."));
+    }
     const age = Math.round((Date.now() - new Date(roomsData.generated)) / 60000);
-    const rules = [...new Set(rows.map(x => x.r.area))].map(ar => el("li", null, el("b", null, ar + ": "), roomsData.rules[ar] || ""));
-    box.replaceChildren(ctrls, list,
-      el("p", { class: "om-note" }, "Uppdaterat " + (age < 1 ? "just nu" : "för " + age + " min sedan") + ". Grönt = ledigt, grått = upptaget (ljusare = studentbokning). Dubbelkolla i TimeEdit innan du bokar."),
-      rules.length ? el("ul", { class: "rm-rules" }, rules) : null);
+    const areas = RM.area === "Alla" ? ["Niagara", "Orkanenbiblioteket"] : [RM.area];
+    box.replaceChildren(ctrls, head, out,
+      el("p", { class: "om-note" }, "Uppdaterat " + (age < 1 ? "just nu" : "för " + age + " min sedan") + ". Dubbelkolla i TimeEdit innan du bokar. " +
+        areas.map(a => (a === "Orkanenbiblioteket" ? "Biblioteket" : a === "Niagara" ? "Niagara/Orkanen" : a) + ": " + (roomsData.rules[a] || "")).join(" ")));
   }
   function enterRooms() {
     renderRooms();

@@ -444,7 +444,7 @@ tr.ev.cancelled td:not(.c-kind) { text-decoration: line-through; color: var(--mu
 .chg-txt { color: var(--exam); }
 
 
-/* Boka grupprum (BETA) */
+/* Boka grupprum (WIP) */
 .rm-in { max-width: 820px; display: flex; flex-direction: column; gap: 14px; padding-block: 16px 48px; }
 .rm-ctrls { display: flex; flex-direction: column; gap: 7px; border: 1px solid var(--hair); background: var(--panel); padding: 10px 12px; }
 .rm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
@@ -562,7 +562,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <div class="factline" id="factline" hidden><div class="gutter fl-in"><span class="fl-ico" aria-hidden="true">📜</span><span class="fl-text" id="fl-text" role="button" tabindex="0" title="Visa hela faktan"></span><button class="btn fl-btn" type="button" id="fact-open">Mer dagens fakta!</button></div></div>
 <div class="crumbs">
   <div class="gutter">
-    <nav class="vtabs" aria-label="Sidor"><a href="#" id="vt-schema">Schema</a><a href="#guide" id="vt-guide"><span class="lg">Guide/Exportera</span><span class="sm">Guide</span></a><a href="#grupprum" id="vt-rm"><span class="lg">Boka grupprum</span><span class="sm">Grupprum</span> <span class="wip">(BETA)</span></a><a href="#omtentor" id="vt-om"><span class="lg">När kommer omtentan?!?</span><span class="sm">Omtentor</span> <span class="wip">(WIP)</span></a></nav>
+    <nav class="vtabs" aria-label="Sidor"><a href="#" id="vt-schema">Schema</a><a href="#guide" id="vt-guide"><span class="lg">Guide/Exportera</span><span class="sm">Guide</span></a><a href="#grupprum" id="vt-rm"><span class="lg">Boka grupprum</span><span class="sm">Grupprum</span> <span class="wip">(WIP)</span></a><a href="#omtentor" id="vt-om"><span class="lg">När kommer omtentan?!?</span><span class="sm">Omtentor</span> <span class="wip">(WIP)</span></a></nav>
   </div>
 </div>
 
@@ -690,7 +690,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <div class="guide gutter" id="grupprum" hidden>
   <div class="rm-in">
     <div class="om-intro">
-      <h2>Boka grupprum <span class="wip">(BETA)</span> <span id="rm-when" class="rm-when"></span></h2>
+      <h2>Boka grupprum <span class="wip">(WIP)</span> <span id="rm-when" class="rm-when"></span></h2>
       <p>Välj dag och starttid, så ser du vilka grupprum som är lediga och hur länge. Längst ledig tid står först. <b>Boka ↗</b> öppnar TimeEdit direkt på det rummet och den dagen, där du klickar på tiden och bokar.</p>
     </div>
     <div id="rooms-list"></div>
@@ -2189,7 +2189,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     if (Math.abs(dx) > Math.abs(dy)) snTurn(dx > 0 ? 1 : -1, 0); else snTurn(0, dy > 0 ? 1 : -1);
   });
 
-  // ---------- Boka grupprum (BETA) ----------
+  // ---------- Boka grupprum (WIP) ----------
   let roomsData = null, roomsLoading = null, roomsTimer = null;
   const RM = { day: 0, area: "Alla", seats: 0, start: "nu", len: 60 };
   try { Object.assign(RM, JSON.parse(localStorage.getItem("tcdat25h-rooms") || "{}"), { day: 0, start: "nu" }); } catch (_) {}

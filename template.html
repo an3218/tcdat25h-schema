@@ -2201,9 +2201,13 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
     // Rooms free for the whole interval
     // Max booking length per place: library 2 h, Niagara/Orkanen 3 h 45 min.
-    const MAXLEN = { Orkanenbiblioteket: 120, Niagara: 225, Orkanen: 225 };
-    const tooLong = (RM.area === "Alla" || RM.area === "Orkanenbiblioteket") && RM.len > MAXLEN.Orkanenbiblioteket;
-    const pool = roomsData.rooms.filter(r => (RM.area === "Alla" || r.area === RM.area) && r.seats >= RM.seats && RM.len <= (MAXLEN[r.area] || 225));
+    // TimeEdit's own limits: Niagara/Orkanen 45 min–3 h 45 min (quarter hours); library 1 h or 2 h starting on the hour.
+    const lenOk = area => area === "Orkanenbiblioteket" ? (RM.len === 60 || RM.len === 120) : (RM.len >= 45 && RM.len <= 225);
+    const libSkipped = (RM.area === "Alla" || RM.area === "Orkanenbiblioteket") && !lenOk("Orkanenbiblioteket");
+    const pool = roomsData.rooms.filter(r => (RM.area === "Alla" || r.area === RM.area) && r.seats >= RM.seats && lenOk(r.area));
+    // Library bookings start on the hour: use the next whole hour for those rooms.
+    const libS = new Date(Math.ceil(+s / 3600e3) * 3600e3), libE = new Date(Math.min(+libS + RM.len * 60e3, +dayB));
+    const winFor = r => r.area === "Orkanenbiblioteket" ? [libS, libE] : [s, e];
     const freeFor = (r, a, b) => !(roomsData.busy[r.id] || []).some(([bs, be]) => +new Date(bs) < +b && +new Date(be) > +a);
     const freeUntil = (r, from) => {
       const next = (roomsData.busy[r.id] || []).map(([bs]) => +new Date(bs)).filter(t => t >= +from).sort((x, y) => x - y)[0];
@@ -2217,7 +2221,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       if (RM.day === 0) f = Math.max(f, Math.floor(now / (15 * 60e3)) * 15 * 60e3);
       return Math.min(f, +at);
     };
-    const free = closed ? [] : pool.filter(r => freeFor(r, s, e)).map(r => ({ r, from: freeFrom(r, s), until: freeUntil(r, e) })).sort((x, y) => y.until - x.until || x.r.seats - y.r.seats);
+    const free = closed ? [] : pool.filter(r => { const [a, b] = winFor(r); return b > a && b <= dayB && freeFor(r, a, b); }).map(r => { const [a, b] = winFor(r); return { r, from: freeFrom(r, a), until: freeUntil(r, b) }; }).sort((x, y) => y.until - x.until || x.r.seats - y.r.seats);
 
     const when = (RM.day === 0 ? "idag" : RM.day === 1 ? "imorgon" : fShort.format(keyDate(k)).replace(/\.$/, "")) + " " + time(s) + "–" + time(e);
     const head = el("div", { class: "rm-head2" },
@@ -2232,7 +2236,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         const untilTxt = "Ledigt " + hm2(from) + "–" + hm2(until);
         grp.append(el("div", { class: "rm-item" },
           el("span", { class: "rm-id2" }, r.id),
-          el("span", { class: "rm-info" }, (r.floor ? "plan " + r.floor + " · " : "") + r.seats + " platser", r.area === "Orkanenbiblioteket" ? el("span", { class: "rm-max" }, "max 2 h") : null),
+          el("span", { class: "rm-info" }, (r.floor ? "plan " + r.floor + " · " : "") + r.seats + " platser", r.area === "Orkanenbiblioteket" ? el("span", { class: "rm-max" }, "1–2 h, hela timmar") : null),
           el("span", { class: "rm-until" }, untilTxt),
           el("span", { class: "rm-acts" },
             r.map && /^https:\/\//.test(r.map) ? el("a", { href: r.map, target: "_blank", rel: "noopener" }, "Karta") : null,
@@ -2253,7 +2257,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         ? "Närmaste lediga: " + tips.map(x => time(x.a) + " (" + x.n + " rum)").join(", ") + "."
         : "Inget ledigt resten av dagen med de här valen. Prova en annan dag, kortare tid eller annan byggnad."));
     }
-    if (tooLong) out.prepend(el("p", { class: "om-note" }, "Biblioteksrummen kan bokas max 2 h per dag och visas därför inte för " + (RM.len / 60).toString().replace(".", ",") + " h."));
+    if (libSkipped) out.prepend(el("p", { class: "om-note" }, "Biblioteksrummen bokas bara 1 h eller 2 h (hela timmar) och visas därför inte för det valda tidsspannet."));
     const age = Math.round((Date.now() - new Date(roomsData.generated)) / 60000);
     const areas = RM.area === "Alla" ? ["Niagara", "Orkanenbiblioteket"] : [RM.area];
     box.replaceChildren(ctrls, head, out,

@@ -516,7 +516,6 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       <p class="side-first" id="side-first" hidden>Välj vad du vill se. Du kan fälla ihop panelen när du är klar.</p>
       <p class="side-hint">Det du kryssar ur döljs i schemat, under Tentor och under Inlämningar. <b>Dina inställningar sparas</b> till nästa gång du besöker sidan.</p>
       <fieldset id="f-course"><legend>Kurser</legend></fieldset>
-      <div id="f-group"></div>
       <div id="f-kind"></div>
       <fieldset><legend>Övrigt på sidan</legend><label class="opt" for="f-nd"><input type="checkbox" id="f-nd" checked>Namnsdagar</label><label class="opt" for="f-wl"><input type="checkbox" id="f-wl" checked>Wordle-topplista</label><label class="opt" for="f-hol"><input type="checkbox" id="f-hol" checked>Högtidsteman</label><label class="opt" for="f-cd"><input type="checkbox" id="f-cd" checked>Nedräkning till högtid</label></fieldset>
     </div>
@@ -791,7 +790,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       <h2>Övrigt</h2>
       <ul>
         <li><b>Blockvy och Textvy:</b> växla mellan veckoschema i block och en tät lista. Byt vecka med Föreg. och Nästa. Klicka på ett block för lärare, sal och detaljer.</li>
-        <li><b>Visa/Filtrera:</b> i sidofältet (på mobil: tryck <b>Visa/Filtrera</b>) väljer du vad som visas: kurser per läsperiod, ordinarie tentor och omtentor, typ av inlämning och typ av undervisning, samt grupp i Analys II. Valen sparas i din webbläsare.</li>
+        <li><b>Visa/Filtrera:</b> i sidofältet (på mobil: tryck <b>Visa/Filtrera</b>) väljer du vad som visas: kurser per läsperiod, ordinarie tentor och omtentor, typ av inlämning och typ av undervisning. Valen sparas i din webbläsare.</li>
         <li><b>Salen</b> står i fet blå text i varje block. I textvyn och i detaljrutan är salen en länk till Mazemap.</li>
         <li><b>Uppdatera nu:</b> sidan hämtar schemat från TimeEdit var 30:e minut. Knappen hämtar den senaste versionen direkt.</li>
         <li><b>Egen TimeEdit-länk:</b> under <a href="#egen">Hämta direkt från TimeEdit</a> kan du klistra in din egen prenumerationslänk från TimeEdit. Då hämtar sidan direkt därifrån och visar det schema som din länk gäller. Länken sparas bara hos dig.</li>
@@ -1040,8 +1039,6 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   function visible(e) {
     if (e.course && state.hidden.includes(e.course)) return false;
     if (state.hiddenKinds.includes(e.kind) || state.hiddenKinds.includes(itemKey(e))) return false;
-    const want = groupable(e.course) && state.group[e.course];
-    if (want && e.groups.length) return e.groups.some(g => groupNo(g) === want);
     return true;
   }
 
@@ -1083,26 +1080,6 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         wrap.append(el("label", { class: "opt subopt" + (on ? "" : " off"), for: id }, box, courseLabel(c), el("span", { class: "n" }, n)));
       }
       fc.append(wrap);
-    }
-
-    const fg = document.getElementById("f-group");
-    fg.replaceChildren();
-    const withGroups = courses.map(c => [c, [...new Set(events.filter(e => e.course === c).flatMap(e => e.groups.map(groupNo)).filter(Boolean))].sort()]).filter(([c, g]) => g.length > 1 && groupable(c));
-    if (withGroups.length) {
-      const fs = el("fieldset", null, el("legend", null, "Grupp"));
-      for (const [c, nums] of withGroups) {
-        const name = "fg-" + c;
-        const row = el("div", { class: "radios", role: "radiogroup", "aria-label": courseLabel(c) }, el("span", { class: "cap" }, courseLabel(c)));
-        for (const v of ["", ...nums]) {
-          const id = name + "-" + (v || "alla");
-          const r = el("input", { type: "radio", name, id, value: v });
-          r.checked = (state.group[c] || "") === v;
-          r.addEventListener("change", () => { state.group[c] = v; save(); renderAll(); });
-          row.append(el("label", { for: id }, r, v ? "Grupp " + v : "Alla"));
-        }
-        fs.append(row);
-      }
-      fg.append(fs);
     }
 
     document.getElementById("f-cd").checked = state.countdown;

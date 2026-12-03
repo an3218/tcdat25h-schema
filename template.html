@@ -2252,7 +2252,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const age = Math.round((Date.now() - new Date(roomsData.generated)) / 60000);
     const areas = RM.area === "Alla" ? ["Niagara", "Orkanenbiblioteket"] : [RM.area];
     box.replaceChildren(ctrls, head, out,
-      el("p", { class: "om-note" }, "Uppdaterat " + (age < 1 ? "just nu" : "för " + age + " min sedan") + ". Dubbelkolla i TimeEdit innan du bokar. " +
+      el("p", { class: "om-note" }, "Uppdaterat " + (age < 1 ? "just nu" : "för " + age + " min sedan") + ". Ser rummet upptaget ut i TimeEdit? Då har det bokats eller spärrats nyligen, välj ett annat. " +
         areas.map(a => (a === "Orkanenbiblioteket" ? "Biblioteket" : a === "Niagara" ? "Niagara/Orkanen" : a) + ": " + (roomsData.rules[a] || "")).join(" ")));
   }
   function enterRooms() {

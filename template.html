@@ -450,6 +450,7 @@ tr.ev.cancelled td:not(.c-kind) { text-decoration: line-through; color: var(--mu
 .rm-book { padding: 3px 10px; font-size: 12px; }
 .rm-src { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
 .rm-upd { padding: 3px 10px; font-size: 12px; }
+.rm-obs { margin: 8px 0 4px; padding: 7px 10px; font-size: 12px; background: var(--soon-bg); border: 1px solid var(--soon-bd); color: var(--text, inherit); }
 .rm-max { margin-left: 6px; font-size: 10px; font-weight: 700; color: var(--soon-fg); background: var(--soon-bg); border: 1px solid var(--soon-bd); padding: 0 4px; }
 @media (max-width: 760px) {
   .rm-lab { width: 100%; }
@@ -2159,7 +2160,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       if (!roomsStatic) return roomsData;
       let live = null;
       if (WL_API) live = await fetch(WL_API + "?action=rooms" + (fresh ? "&fresh=1" : ""), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
-      roomsData = live && live.busy ? { ...roomsStatic, busy: live.busy, generated: live.generated, live: true } : { ...roomsStatic, live: false };
+      roomsData = live && live.busy ? { ...roomsStatic, busy: live.busy, generated: live.generated, stamp: live.stamp || null, live: true } : { ...roomsStatic, live: false };
       return roomsData;
     })().finally(() => { roomsLoading = null; });
     return roomsLoading;
@@ -2272,17 +2273,33 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
         : "Inget ledigt resten av dagen med de här valen. Prova en annan dag, kortare tid eller annan byggnad."));
     }
     if (libSkipped) out.prepend(el("p", { class: "om-note" }, "Biblioteksrummen bokas bara 1 h eller 2 h (hela timmar) och visas därför inte för det valda tidsspannet."));
-    const age = Math.round((Date.now() - new Date(roomsData.generated)) / 60000);
     const areas = RM.area === "Alla" ? ["Niagara", "Orkanenbiblioteket"] : [RM.area];
-    const src = el("div", { class: "rm-src" }, el("span", null, (roomsData.live ? "Live från TimeEdit" : "Från senaste uppdateringen") + " · " + (age < 1 ? "just nu" : age + " min sedan")), upd);
-    box.replaceChildren(ctrls, src, head, out,
-      el("p", { class: "om-note" }, "Ser rummet upptaget ut i TimeEdit? Då har det bokats eller spärrats nyligen, välj ett annat. " +
-        areas.map(a => (a === "Orkanenbiblioteket" ? "Biblioteket" : a === "Niagara" ? "Niagara/Orkanen" : a) + ": " + (roomsData.rules[a] || "")).join(" ")));
+    const whenEl = el("span", { id: "rm-when" });
+    const src = el("div", { class: "rm-src" }, whenEl, upd);
+    box.replaceChildren(ctrls, src,
+      el("p", { class: "rm-obs" }, el("b", null, "OBS: "), "TimeEdit uppdaterar grupprumsdatan ungefär var 30:e minut, och bokningar syns här först då. " +
+        "Ett rum som bokats efter tiden ovan kan alltså se ledigt ut. Det slutgiltiga svaret får du i TimeEdit när du bokar. Är rummet taget, välj nästa."),
+      head, out,
+      el("p", { class: "om-note" }, areas.map(a => (a === "Orkanenbiblioteket" ? "Biblioteket" : a === "Niagara" ? "Niagara/Orkanen" : a) + ": " + (roomsData.rules[a] || "")).join(" ")));
+    rmWhen();
+  }
+  // "TimeEdit uppdaterade 14:17 · 6 min sedan" — when TimeEdit last regenerated the room data (its DTSTAMP).
+  function rmWhen() {
+    const w = document.getElementById("rm-when");
+    if (!w || !roomsData) return;
+    const t = roomsData.stamp || (roomsData.live ? null : roomsData.generated);
+    if (!t) { w.textContent = "Hämtat från TimeEdit"; return; }
+    const age = Math.max(0, Math.round((Date.now() - new Date(t)) / 60000));
+    w.textContent = "TimeEdit uppdaterade " + time(new Date(t)) + " · " + (age < 1 ? "just nu" : age + " min sedan");
   }
   function enterRooms() {
     renderRooms();
     clearInterval(roomsTimer);
-    roomsTimer = setInterval(() => { if (!document.getElementById("grupprum").hidden && !document.hidden) loadRooms(true).then(renderRooms); }, 2 * 60e3);
+    let tick = 0;
+    roomsTimer = setInterval(() => {
+      if (document.getElementById("grupprum").hidden || document.hidden) return;
+      if (++tick % 4 === 0) loadRooms(true).then(renderRooms); else rmWhen();
+    }, 30e3);
   }
 
   function renderAll() { renderFilters(); renderLive(); renderIcs(); if (!document.getElementById("omtentor").hidden) renderOmtentor(); }

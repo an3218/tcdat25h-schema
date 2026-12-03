@@ -82,7 +82,9 @@ function parseRooms_(text, nowMs) {
       (busy[id] = busy[id] || []).push([S, E, kind]);
     }
   }
-  return { generated: new Date(nowMs).toISOString(), busy };
+  // DTSTAMP = när TimeEdit senast gjorde om flödet (sker ungefär var 30:e minut för alla länkar).
+  const st = t.match(/^DTSTAMP:(\d{8}T\d{6}Z)$/m);
+  return { generated: new Date(nowMs).toISOString(), stamp: st ? iso(st[1]) : null, busy };
 }
 
 // ---------------------------------------------------------------- Wordle

@@ -109,7 +109,9 @@ def build(outdir: Path, site_url: str) -> None:
     for rid, lst in busy.items():
         lst = sorted({tuple(x) for x in lst if datetime.fromisoformat(x[1]) > start and datetime.fromisoformat(x[0]) < end})
         keep[rid] = [list(x) for x in lst]
-    data = {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "rooms": rooms, "busy": keep,
+    st = re.search(r"^DTSTAMP:(\d{8}T\d{6}Z)", text, re.M)   # när TimeEdit senast gjorde om flödet
+    stamp = datetime.strptime(st.group(1), "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc).isoformat(timespec="seconds") if st else None
+    data = {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"), "stamp": stamp, "rooms": rooms, "busy": keep,
             "book": BOOK, "rules": RULES}
     (outdir / "rooms.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Grupprum: {len(rooms)} rum, {sum(len(v) for v in keep.values())} bokningar -> rooms.json")

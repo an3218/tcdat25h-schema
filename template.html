@@ -450,7 +450,7 @@ tr.ev.cancelled td:not(.c-kind) { text-decoration: line-through; color: var(--mu
 .rm-book { padding: 3px 10px; font-size: 12px; }
 .rm-src { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 12px; color: var(--muted); }
 .rm-upd { padding: 3px 10px; font-size: 12px; }
-.rm-when { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 8px; font-size: 12px; font-weight: 700; color: var(--soon-fg); background: var(--soon-bg); border: 1px solid var(--soon-bd); }
+.rm-when { margin-left: 8px; font-size: 14px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 .rm-when:empty { display: none; }
 .rm-obs { margin: 8px 0 4px; padding: 7px 10px; font-size: 12px; background: var(--soon-bg); border: 1px solid var(--soon-bd); color: var(--text, inherit); }
 .rm-max { margin-left: 6px; font-size: 10px; font-weight: 700; color: var(--soon-fg); background: var(--soon-bg); border: 1px solid var(--soon-bd); padding: 0 4px; }
@@ -538,8 +538,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 
 <header class="top">
   <div class="gutter">
-    <div class="brand">TCDAT25h<span class="stamp stamp-m tn" id="stamp-m"></span><span class="hol-chip" id="hol-chip" hidden></span></div>
-    <div class="refresh-row"><span class="stamp tn" id="stamp"></span><button class="btn" type="button" id="refresh">Uppdatera nu</button><a class="btn" href="https://canvas.mau.se/" target="_blank" rel="noopener">Canvas</a><span class="games"><button class="btn" type="button" id="games-btn" aria-haspopup="true" aria-expanded="false">Spel ▾</button></span><button class="btn" type="button" id="theme-btn" aria-pressed="false">Mörkt läge</button></div>
+    <div class="brand">TCDAT25h<span class="hol-chip" id="hol-chip" hidden></span></div>
+    <div class="refresh-row"><button class="btn" type="button" id="refresh">Uppdatera nu</button><a class="btn" href="https://canvas.mau.se/" target="_blank" rel="noopener">Canvas</a><span class="games"><button class="btn" type="button" id="games-btn" aria-haspopup="true" aria-expanded="false">Spel ▾</button></span><button class="btn" type="button" id="theme-btn" aria-pressed="false">Mörkt läge</button></div>
   </div>
   <div class="gutter msgrow"><div class="refresh-msg" id="refresh-msg" role="status"></div></div>
 </header>
@@ -1428,6 +1428,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   function renderStamp(now) {
     const g = new Date(DATA.generated), age = now - g;
     const s = document.getElementById("stamp");
+    if (!s) return; // tiden visas inte längre i sidhuvudet
     const ago = age < 60000 ? " (just nu)" : " (" + rel(age) + " sedan)";
     s.textContent = (source === "own" ? "Hämtat direkt från TimeEdit med din länk " : "Uppdaterad från TimeEdit ") + fStamp.format(g) + ago;
     s.classList.toggle("stale", age > 26 * 3600e3);

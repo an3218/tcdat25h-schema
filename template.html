@@ -2252,7 +2252,6 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
           el("span", { class: "rm-info" }, (r.floor ? "plan " + r.floor + " · " : "") + r.seats + " platser", r.area === "Orkanenbiblioteket" ? el("span", { class: "rm-max" }, "1–2 h, hela timmar") : null),
           el("span", { class: "rm-until" }, untilTxt),
           el("span", { class: "rm-acts" },
-            r.map && /^https:\/\//.test(r.map) ? el("a", { href: r.map, target: "_blank", rel: "noopener" }, "Karta") : null,
             el("a", { class: "btn rm-book", href: bookLink(r), target: "_blank", rel: "noopener", title: "Öppna bokningen för " + r.id + " i TimeEdit" }, "Boka ↗"))));
       }
       out.append(grp);

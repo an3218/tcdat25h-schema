@@ -2288,15 +2288,23 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const age = Math.max(0, Math.round((Date.now() - new Date(t)) / 60000));
     w.textContent = "TimeEdit uppdaterade " + time(new Date(t)) + " · " + (age < 1 ? "just nu" : age + " min sedan");
   }
+  let rmTick = 0, rmLastFetch = 0;
+  const rmRefetch = () => { rmTick = 0; rmLastFetch = Date.now(); return loadRooms(true).then(renderRooms); };
   function enterRooms() {
+    rmLastFetch = Date.now();
     renderRooms();
     clearInterval(roomsTimer);
-    let tick = 0;
+    rmTick = 0;
     roomsTimer = setInterval(() => {
       if (document.getElementById("grupprum").hidden || document.hidden) return;
-      if (++tick % 4 === 0) loadRooms(true).then(renderRooms); else rmWhen();
+      if (++rmTick % 4 === 0) rmRefetch(); else rmWhen();
     }, 30e3);
   }
+  // Back from TimeEdit (or another app): fetch right away instead of waiting for the next 2-minute tick.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || document.getElementById("grupprum").hidden) return;
+    if (Date.now() - rmLastFetch > 15e3) rmRefetch(); else rmWhen();
+  });
 
   function renderAll() { renderFilters(); renderLive(); renderIcs(); if (!document.getElementById("omtentor").hidden) renderOmtentor(); }
 

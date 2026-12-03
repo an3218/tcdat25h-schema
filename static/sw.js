@@ -1,7 +1,7 @@
 // Service worker: makes repeat visits instant.
 // Pages and static files are served from the cache straight away and refreshed in the background
 // (stale-while-revalidate). schedule.json and the calendar files always go to the network.
-const CACHE = "tcdat25h-v1";
+const CACHE = "tcdat25h-v2";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => {
@@ -13,7 +13,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return;
-  if (url.pathname.endsWith("schedule.json") || url.pathname.endsWith(".ics")) return;
+  if (/(schedule|rooms)\.json$|\.ics$/.test(url.pathname)) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const key = req.mode === "navigate" ? url.origin + url.pathname : req;

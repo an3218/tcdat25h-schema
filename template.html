@@ -428,6 +428,45 @@ dialog#snake::backdrop { background: rgba(0, 0, 0, 0.45); }
 tr.ev.cancelled td:not(.c-kind) { text-decoration: line-through; color: var(--muted); }
 .chg-txt { color: var(--exam); }
 
+
+/* Boka grupprum (BETA) */
+.rm-in { max-width: 1100px; display: flex; flex-direction: column; gap: 14px; padding-block: 16px 48px; }
+.rm-ctrls { display: flex; flex-direction: column; gap: 8px; }
+.rm-days, .rm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.rm-lab { font-size: 12px; font-weight: 700; width: 90px; }
+.rm-chip { font: inherit; font-size: 12px; color: var(--link); background: var(--bg); border: 1px solid var(--hair); padding: 3px 9px; cursor: pointer; }
+.rm-chip:hover { background: var(--hover); }
+.rm-chip.on { color: var(--text); font-weight: 700; border-color: var(--rule); background: var(--panel); }
+.rm-list { border: 1px solid var(--hair); }
+.rm-head, .rm-r { display: grid; grid-template-columns: 170px minmax(0, 1fr) 260px; gap: 10px; align-items: center; padding: 5px 8px; }
+.rm-head { background: var(--panel); border-bottom: 1px solid var(--rule); font-size: 11px; color: var(--muted); }
+.rm-axis { position: relative; height: 14px; }
+.rm-axis span { position: absolute; transform: translateX(-50%); font-size: 10px; }
+.rm-r { border-bottom: 1px solid var(--hair); }
+.rm-r.now { background: var(--ok-bg); }
+.rm-lbl { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.rm-id { font-weight: 700; color: var(--link); }
+.rm-meta { font-size: 11px; color: var(--muted); }
+.rm-track { position: relative; height: 18px; background: var(--bg); border: 1px solid var(--hair); }
+.rm-busy { position: absolute; top: 0; bottom: 0; background: var(--muted); opacity: 0.75; }
+.rm-busy.st { background: var(--rule); opacity: 0.55; }
+.rm-past { position: absolute; top: 0; bottom: 0; left: 0; background: repeating-linear-gradient(45deg, transparent 0 4px, var(--hair) 4px 5px); opacity: 0.7; }
+.rm-now { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--nowline); z-index: 2; }
+.rm-act { display: flex; align-items: center; gap: 8px; justify-content: flex-end; font-size: 12px; }
+.rm-free { color: var(--ok-fg); font-weight: 700; }
+.rm-next { color: var(--text); }
+.rm-full { color: var(--muted); }
+.rm-more { color: var(--muted); font-size: 11px; }
+.rm-book { padding: 2px 8px; font-size: 11px; }
+.rm-rules { margin: 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
+@media (max-width: 760px) {
+  .rm-head { display: none; }
+  .rm-r { grid-template-columns: 1fr auto; gap: 4px 8px; }
+  .rm-track { grid-column: 1 / -1; grid-row: 2; }
+  .rm-act { grid-column: 2; grid-row: 1; }
+  .rm-lab { width: 100%; }
+}
+
 footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair); padding-top: 8px; }
 
 /* Narrow screens: filter column folds into a toggle, table rows reflow to time + details */
@@ -476,7 +515,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   /* Tabs as a clean full-width segmented row; section jump links are hidden (sections follow each other anyway) */
   .crumbs .gutter { padding-block: 0; display: block; }
   #crumb-nav { display: none !important; }
-  .crumbs .vtabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; }
+  .crumbs .vtabs { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; }
+  .crumbs .vtabs .wip { display: none; }
   .crumbs .vtabs a { text-align: center; padding: 10px 4px 9px; border: 0; border-bottom: 3px solid transparent; font-size: 13px; white-space: nowrap; top: 0; }
   .crumbs .vtabs a[aria-selected="true"] { border: 0; border-bottom: 3px solid var(--toprule, var(--yellow)); background: transparent; color: var(--text); top: 0; }
   .crumbs { border-bottom: 1px solid var(--hair); }
@@ -512,7 +552,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <div class="factline" id="factline" hidden><div class="gutter fl-in"><span class="fl-ico" aria-hidden="true">📜</span><span class="fl-text" id="fl-text" role="button" tabindex="0" title="Visa hela faktan"></span><button class="btn fl-btn" type="button" id="fact-open">Mer dagens fakta!</button></div></div>
 <div class="crumbs">
   <div class="gutter">
-    <nav class="vtabs" aria-label="Sidor"><a href="#" id="vt-schema">Schema</a><a href="#guide" id="vt-guide"><span class="lg">Guide/Exportera</span><span class="sm">Guide</span></a><a href="#omtentor" id="vt-om"><span class="lg">När kommer omtentan?!?</span><span class="sm">Omtentor</span> <span class="wip">(WIP)</span></a></nav>
+    <nav class="vtabs" aria-label="Sidor"><a href="#" id="vt-schema">Schema</a><a href="#guide" id="vt-guide"><span class="lg">Guide/Exportera</span><span class="sm">Guide</span></a><a href="#grupprum" id="vt-rm"><span class="lg">Boka grupprum</span><span class="sm">Grupprum</span> <span class="wip">(BETA)</span></a><a href="#omtentor" id="vt-om"><span class="lg">När kommer omtentan?!?</span><span class="sm">Omtentor</span> <span class="wip">(WIP)</span></a></nav>
   </div>
 </div>
 
@@ -634,6 +674,16 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     </section>
 
     <footer>Källa: Malmö universitets TimeEdit (prenumerationsflöde). Tider i svensk tid. Inofficiell sida, vid tveksamhet gäller TimeEdit.</footer>
+  </div>
+</div>
+
+<div class="guide gutter" id="grupprum" hidden>
+  <div class="rm-in">
+    <div class="om-intro">
+      <h2>Boka grupprum <span class="wip">(BETA)</span></h2>
+      <p>Se vilka grupprum i <b>Niagara</b>, <b>Orkanen</b> och <b>Orkanenbiblioteket</b> som är lediga. Själva bokningen gör du i TimeEdit via <b>Boka ↗</b>. Klicka på rumsnamnet för att se det på kartan.</p>
+    </div>
+    <div id="rooms-list"></div>
   </div>
 </div>
 
@@ -2101,6 +2151,109 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     if (Math.abs(dx) > Math.abs(dy)) snTurn(dx > 0 ? 1 : -1, 0); else snTurn(0, dy > 0 ? 1 : -1);
   });
 
+  // ---------- Boka grupprum (BETA) ----------
+  let roomsData = null, roomsLoading = null, roomsTimer = null;
+  const RM = { day: 0, area: "Alla", seats: 0, min: 0 };
+  try { Object.assign(RM, JSON.parse(localStorage.getItem("tcdat25h-rooms") || "{}"), { day: 0 }); } catch (_) {}
+  const rmSave = () => { try { localStorage.setItem("tcdat25h-rooms", JSON.stringify({ area: RM.area, seats: RM.seats, min: RM.min })); } catch (_) {} };
+  async function loadRooms(force) {
+    if (roomsData && !force) return roomsData;
+    if (!roomsLoading) roomsLoading = fetch("rooms.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)
+      .then(d => { roomsLoading = null; if (d) roomsData = d; return roomsData; });
+    return roomsLoading;
+  }
+  const OPEN_H = 8, CLOSE_H = 20;
+  function dayWindow(k) { const [y, m, d] = k.split("-").map(Number); return [new Date(y, m - 1, d, OPEN_H), new Date(y, m - 1, d, CLOSE_H)]; }
+  function freeGaps(busy, a, b) {
+    const iv = busy.map(([s, e]) => [Math.max(+new Date(s), +a), Math.min(+new Date(e), +b)]).filter(([s, e]) => e > s).sort((x, y) => x[0] - y[0]);
+    const gaps = []; let cur = +a;
+    for (const [s, e] of iv) { if (s > cur) gaps.push([cur, s]); cur = Math.max(cur, e); }
+    if (cur < +b) gaps.push([cur, +b]);
+    return gaps;
+  }
+  const hm2 = ms => time(new Date(ms));
+  const dur = ms => { const m = Math.round(ms / 60000), h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + r + " min" : "") : r + " min"; };
+  async function renderRooms() {
+    const box = document.getElementById("rooms-list");
+    if (!box) return;
+    if (!roomsData) { box.replaceChildren(el("p", { class: "om-note" }, "Hämtar grupprum…")); await loadRooms(); }
+    if (!roomsData) { box.replaceChildren(el("p", { class: "om-note" }, "Kunde inte hämta grupprummen just nu. Försök igen om en stund.")); return; }
+    const now = new Date(), todayK = key(now);
+    // Day buttons: today + 6 days
+    const days = el("div", { class: "rm-days" });
+    for (let i = 0; i < 7; i++) {
+      const k = addDays(todayK, i), d = keyDate(k);
+      const lbl = i === 0 ? "Idag" : i === 1 ? "Imorgon" : cap(fWd.format(d).replace(".", "")) + " " + fDm.format(d);
+      const b = el("button", { type: "button", class: "rm-chip" + (RM.day === i ? " on" : "") }, lbl);
+      b.addEventListener("click", () => { RM.day = i; renderRooms(); });
+      days.append(b);
+    }
+    const chipRow = (label, opts, cur, set) => {
+      const row = el("div", { class: "rm-row" }, el("span", { class: "rm-lab" }, label));
+      for (const [v, t] of opts) { const b = el("button", { type: "button", class: "rm-chip" + (cur === v ? " on" : "") }, t); b.addEventListener("click", () => { set(v); rmSave(); renderRooms(); }); row.append(b); }
+      return row;
+    };
+    const ctrls = el("div", { class: "rm-ctrls" }, days,
+      chipRow("Byggnad", [["Alla", "Alla"], ["Niagara", "Niagara"], ["Orkanen", "Orkanen"], ["Orkanenbiblioteket", "Orkanenbiblioteket"]], RM.area, v => RM.area = v),
+      chipRow("Platser", [[0, "Alla"], [4, "4+"], [6, "6+"], [10, "10+"], [16, "16+"]], RM.seats, v => RM.seats = v),
+      chipRow("Ledigt minst", [[0, "Visa alla"], [45, "45 min"], [60, "1 h"], [120, "2 h"]], RM.min, v => RM.min = v));
+
+    const k = addDays(todayK, RM.day);
+    let [a, b] = dayWindow(k);
+    const from = RM.day === 0 ? new Date(Math.max(+a, +now)) : a;
+    const span = b - a;
+    const pct = t => ((t - a) / span) * 100;
+    const rows = [];
+    for (const r of roomsData.rooms) {
+      if (RM.area !== "Alla" && r.area !== RM.area) continue;
+      if (r.seats < RM.seats) continue;
+      const busy = (roomsData.busy[r.id] || []);
+      const gaps = freeGaps(busy, from, b).filter(([s, e]) => e - s >= 15 * 60000);
+      const longest = gaps.reduce((m, [s, e]) => Math.max(m, e - s), 0);
+      if (RM.min && longest < RM.min * 60000) continue;
+      const freeNow = RM.day === 0 && gaps.length && gaps[0][0] <= +now + 60000 && +now >= +a && +now < +b ? gaps[0] : null;
+      rows.push({ r, busy, gaps, longest, freeNow });
+    }
+    rows.sort((x, y) => (y.freeNow ? y.freeNow[1] - y.freeNow[0] : -1) - (x.freeNow ? x.freeNow[1] - x.freeNow[0] : -1) || y.longest - x.longest || x.r.id.localeCompare(y.r.id));
+
+    const axis = el("div", { class: "rm-axis" });
+    for (let h = OPEN_H; h <= CLOSE_H; h += 2) { const s = el("span", null, String(h).padStart(2, "0")); s.style.left = ((h - OPEN_H) / (CLOSE_H - OPEN_H) * 100) + "%"; axis.append(s); }
+    const list = el("div", { class: "rm-list" }, el("div", { class: "rm-head" }, el("span", null, rows.length + " rum"), axis));
+    for (const { r, busy, gaps, freeNow } of rows) {
+      const track = el("div", { class: "rm-track" });
+      for (const [s, e, kd] of busy) {
+        const S = Math.max(+new Date(s), +a), E = Math.min(+new Date(e), +b);
+        if (E <= S) continue;
+        const bar = el("div", { class: "rm-busy" + (kd === "s" ? " st" : ""), title: (kd === "s" ? "Studentbokning " : "Upptaget ") + hm2(S) + "–" + hm2(E) });
+        bar.style.left = pct(S) + "%"; bar.style.width = (pct(E) - pct(S)) + "%";
+        track.append(bar);
+      }
+      if (RM.day === 0 && now > a && now < b) { const nl = el("div", { class: "rm-now" }); nl.style.left = pct(now) + "%"; track.append(nl); }
+      if (RM.day === 0 && now > a) { const past = el("div", { class: "rm-past" }); past.style.width = Math.min(100, pct(now)) + "%"; track.append(past); }
+      const g = gaps[0];
+      const status = freeNow ? el("span", { class: "rm-free" }, "Ledigt nu → " + hm2(freeNow[1]))
+        : g ? el("span", { class: "rm-next" }, "Ledigt " + hm2(g[0]) + "–" + hm2(g[1]))
+        : el("span", { class: "rm-full" }, "Fullbokat");
+      const more = gaps.length > 1 ? el("span", { class: "rm-more" }, " +" + (gaps.length - 1) + " till") : null;
+      const label = el("div", { class: "rm-lbl" },
+        r.map && /^https:\/\//.test(r.map) ? el("a", { href: r.map, target: "_blank", rel: "noopener", class: "rm-id", title: "Visa i Mazemap" }, r.id) : el("b", { class: "rm-id" }, r.id),
+        el("span", { class: "rm-meta" }, (r.area === "Orkanenbiblioteket" ? "Bibl." : r.area) + (r.floor ? " pl " + r.floor : "") + " · " + r.seats + " pl"));
+      const act = el("div", { class: "rm-act" }, status, more, el("a", { class: "btn rm-book", href: roomsData.book[r.area], target: "_blank", rel: "noopener" }, "Boka ↗"));
+      list.append(el("div", { class: "rm-r" + (freeNow ? " now" : "") }, label, track, act));
+    }
+    if (!rows.length) list.append(el("p", { class: "om-note" }, "Inga rum matchar filtren."));
+    const age = Math.round((Date.now() - new Date(roomsData.generated)) / 60000);
+    const rules = [...new Set(rows.map(x => x.r.area))].map(ar => el("li", null, el("b", null, ar + ": "), roomsData.rules[ar] || ""));
+    box.replaceChildren(ctrls, list,
+      el("p", { class: "om-note" }, "Uppdaterat " + (age < 1 ? "just nu" : "för " + age + " min sedan") + ". Grått = upptaget, ljusgrått = studentbokning. Dubbelkolla i TimeEdit innan du bokar."),
+      rules.length ? el("ul", { class: "rm-rules" }, rules) : null);
+  }
+  function enterRooms() {
+    renderRooms();
+    clearInterval(roomsTimer);
+    roomsTimer = setInterval(() => { if (!document.getElementById("grupprum").hidden && !document.hidden) loadRooms(true).then(renderRooms); }, 5 * 60e3);
+  }
+
   function renderAll() { renderFilters(); renderLive(); renderIcs(); if (!document.getElementById("omtentor").hidden) renderOmtentor(); }
 
   document.getElementById("f-nd").addEventListener("change", ev => { state.nameDays = ev.target.checked; save(); renderAll(); });
@@ -2141,16 +2294,20 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const h = location.hash.slice(1);
     const inGuide = h === "guide" || h.startsWith("g-") || h === "kalender";
     const inOm = h === "omtentor";
-    document.querySelector(".layout").hidden = inGuide || inOm;
+    const inRm = h === "grupprum";
+    document.querySelector(".layout").hidden = inGuide || inOm || inRm;
+    document.getElementById("grupprum").hidden = !inRm;
+    document.getElementById("vt-rm").setAttribute("aria-selected", String(inRm));
+    if (inRm) enterRooms();
     document.getElementById("guide").hidden = !inGuide;
     document.getElementById("omtentor").hidden = !inOm;
-    document.getElementById("vt-schema").setAttribute("aria-selected", String(!inGuide && !inOm));
+    document.getElementById("vt-schema").setAttribute("aria-selected", String(!inGuide && !inOm && !inRm));
     document.getElementById("vt-guide").setAttribute("aria-selected", String(inGuide));
     document.getElementById("vt-om").setAttribute("aria-selected", String(inOm));
     if (inOm) renderOmtentor();
-    const target = h && h !== "guide" && !inOm ? document.getElementById(h) : null;
+    const target = h && h !== "guide" && !inOm && !inRm ? document.getElementById(h) : null;
     if (target) requestAnimationFrame(() => target.scrollIntoView());
-    else if (h === "guide" || inOm) window.scrollTo(0, 0);
+    else if (h === "guide" || inOm || inRm) window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
   route();

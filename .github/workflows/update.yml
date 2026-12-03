@@ -27,6 +27,7 @@ jobs:
       - name: Hämta från TimeEdit och bygg sidan
         env:
           TIMEEDIT_ICS_URL: ${{ secrets.TIMEEDIT_ICS_URL }}
+          ROOMS_ICS_URL: ${{ secrets.ROOMS_ICS_URL }}
         run: python build.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

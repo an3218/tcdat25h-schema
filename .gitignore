@@ -1,3 +1,4 @@
 .ics-url
 site/
 __pycache__/
+.rooms-url

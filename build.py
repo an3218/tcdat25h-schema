@@ -498,6 +498,9 @@ def main() -> int:
             if f.is_file():
                 shutil.copyfile(f, out.parent / f.name)
         (out.parent / "schedule.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        import importlib.util as _ilu
+        _spec = _ilu.spec_from_file_location("rooms", HERE / "rooms.py"); _rooms = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_rooms)
+        _rooms.build(out.parent, SITE_URL)
         names = write_ics_files(events, out.parent, now_utc.strftime("%Y%m%dT%H%M%SZ"))
         print(f"{len(names)} kalenderfiler: {', '.join(names)}")
     return 0

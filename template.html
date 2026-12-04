@@ -196,6 +196,7 @@ tr.day .nd-inline { font-weight: 400; color: var(--muted); font-size: 12px; marg
 .gapblk { position: absolute; left: 4px; right: 4px; overflow: hidden; text-align: left; font: inherit; font-size: 10px; line-height: 1.25;
   color: var(--muted); background: transparent; border: 1px dashed var(--muted); padding: 2px 4px; cursor: pointer;
   display: flex; flex-direction: column; justify-content: center; }
+.gapblk > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gapblk b { font-size: 11px; }
 .gapblk:hover, .gap-link:hover { border-style: solid; color: var(--text); }
 .gap-n { color: var(--link); font-weight: 700; }
@@ -1432,7 +1433,8 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       for (const g of scheduleGaps(now, list, k)) {
         const a = hours(new Date(g.s)), z = hours(new Date(g.e));
         const b = el("button", { type: "button", class: "gapblk", title: "Håltimme " + time(new Date(g.s)) + "–" + time(new Date(g.e)) + ", ingen undervisning. Visa lediga grupprum." },
-          el("b", null, "Håltimme"), el("span", null, "Ingen undervisning"), el("span", { class: "gap-n" }, g.n + " grupprum lediga →"));
+          el("b", null, el("span", { class: "lg" }, "Håltimme"), el("span", { class: "sm" }, "Fritt")), el("span", { class: "lg" }, "Ingen undervisning"),
+          el("span", { class: "gap-n" }, el("span", { class: "lg" }, g.n + " grupprum lediga →"), el("span", { class: "sm" }, g.n + " rum")));
         b.style.top = "calc(" + (a - sh) + " * var(--hour) + 2px)";
         b.style.height = "calc(" + (z - a) + " * var(--hour) - 4px)";
         b.addEventListener("click", () => openGap(g));
@@ -2329,7 +2331,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     const age = Math.max(0, Math.round((Date.now() - new Date(t)) / 60000));
     w.textContent = "TimeEdit uppdaterade " + time(new Date(t)) + " · " + (age < 1 ? "just nu" : age + " min sedan");
   }
-  // Håltimmar: gaps of at least 45 min between the day's passes (today and the coming 6 days),
+  // Håltimmar: gaps of at least 60 min between the day's passes (today and the coming 6 days),
   // with how many group rooms can be booked in them. Off via "Lediga grupprum i håltimmar".
   function scheduleGaps(now, list, k) {
     const off = Math.round((keyDate(k) - keyDate(key(now))) / 864e5);
@@ -2343,7 +2345,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
     for (const [s, e] of iv) {
       if (end !== null && s > end) {
         const gs = Math.max(end, +A, nowQ), ge = Math.min(s, +B);
-        if (ge - gs >= 45 * 60e3) {
+        if (ge - gs >= 60 * 60e3) {
           const list = [];
           for (const r of roomsData.rooms) {
             const lib = r.area === "Orkanenbiblioteket";

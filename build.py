@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import sys
+import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -38,11 +39,20 @@ URL_RE = re.compile(r"https://\S+")
 
 
 def fetch(url: str) -> str:
+    # TimeEdit svarar ibland 502/503 en kort stund – försök igen några gånger innan vi ger upp.
     req = urllib.request.Request(url, headers={"User-Agent": "tcdat25h-schema/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        if r.status != 200:
-            raise RuntimeError(f"TimeEdit svarade {r.status}")
-        return r.read().decode("utf-8")
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                if r.status != 200:
+                    raise RuntimeError(f"TimeEdit svarade {r.status}")
+                return r.read().decode("utf-8")
+        except Exception as err:
+            if attempt == 4:
+                raise
+            wait = 15 * (attempt + 1)
+            print(f"TimeEdit: {type(err).__name__} ({err}), försöker igen om {wait} s")
+            time.sleep(wait)
 
 
 def unescape(s: str) -> str:

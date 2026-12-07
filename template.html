@@ -204,6 +204,7 @@ tr.gap td { padding: 2px 6px; }
 .gap-link { font: inherit; font-size: 12px; color: var(--muted); background: transparent; border: 1px dashed var(--muted); padding: 3px 8px; cursor: pointer; text-align: left; }
 .blk .bt { color: var(--muted); }
 .blk .bc { font-weight: 700; display: block; }
+.blk .bk { display: none; }
 .blk .bm { display: block; }
 .blk .br { display: block; color: var(--link); margin: 1px 0; }
 .blk .br b { font-weight: 700; font-size: 12px; }
@@ -545,6 +546,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   .blk .bt-end, .blk .bm, .blk .br .bb { display: none; }
   .blk .br b { font-size: 11px; }
   .blk .bc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .blk .bk { display: block; font-size: 9px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dlk { font-size: 9px; padding: 1px 2px; }
   .bar { gap: 6px; }
   .wknav { width: 100%; justify-content: space-between; }
@@ -1351,6 +1353,11 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       el("dl", null, rows));
   }
 
+  // Kort passtyp för smala block på mobilen ("Datorlaboration" -> "Datorlab").
+  function shortKind(k) {
+    return ({ "Föreläsning": "Föreläsn.", "Datorlaboration": "Datorlab", "Laboration": "Labb", "Seminarium": "Seminar.",
+      "Examinerande seminarium": "Ex. sem.", "Redovisning": "Redovisn.", "Matematikverkstad": "Mattev." })[k] || k || "";
+  }
   function renderWeek(now, list) {
     const mon = weeks[wkIdx];
     const todayKey = key(now);
@@ -1417,6 +1424,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
           changeBadge(e),
           el("span", { class: "bt tn" }, el("span", null, time(e.s)), el("span", { class: "bt-end" }, "–" + time(e.e))),
           el("span", { class: "bc" }, isExam(e) ? e.kind + " " + shortName(e.course) : shortName(e.course)),
+          isExam(e) ? null : el("span", { class: "bk" }, shortKind(e.kind)),
           e.rooms.length ? el("span", { class: "br" }, e.rooms.map((r, i) => [
             i ? ", " : "",
             el("b", null, /^(Digital|Canvas)$/.test(r.id) && !r.building ? (r.id === "Canvas" ? "Canvas" : "Digitalt") : r.id),

@@ -267,6 +267,9 @@ dialog#fact { border: 0; padding: 0; background: transparent; max-width: min(520
 dialog#fact::backdrop { background: rgba(0, 0, 0, 0.35); }
 dialog#gapdlg { border: 0; padding: 0; background: transparent; max-width: min(560px, calc(100vw - 32px)); width: 100%; }
 dialog#gapdlg::backdrop { background: rgba(0, 0, 0, 0.35); }
+dialog#installdlg { border: 0; padding: 0; background: transparent; max-width: min(440px, calc(100vw - 32px)); width: 100%; }
+dialog#installdlg::backdrop { background: rgba(0, 0, 0, 0.35); }
+.inst-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; line-height: 1.45; }
 .gap-sub { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
 .gap-area { margin: 10px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .gap-room { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--hair); }
@@ -557,7 +560,7 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
 <header class="top">
   <div class="gutter">
     <div class="brand">TCDAT25h<span class="hol-chip" id="hol-chip" hidden></span></div>
-    <div class="refresh-row"><button class="btn" type="button" id="refresh">Uppdatera nu</button><a class="btn" href="https://canvas.mau.se/" target="_blank" rel="noopener">Canvas</a><span class="games"><button class="btn" type="button" id="games-btn" aria-haspopup="true" aria-expanded="false">Spel ▾</button></span><button class="btn" type="button" id="theme-btn" aria-pressed="false">Mörkt läge</button></div>
+    <div class="refresh-row"><button class="btn" type="button" id="refresh">Uppdatera nu</button><a class="btn" href="https://canvas.mau.se/" target="_blank" rel="noopener">Canvas</a><span class="games"><button class="btn" type="button" id="games-btn" aria-haspopup="true" aria-expanded="false">Spel ▾</button></span><button class="btn" type="button" id="theme-btn" aria-pressed="false">Mörkt läge</button><button class="btn" type="button" id="install-btn" hidden><span class="lg">Installera app</span><span class="sm">App</span></button></div>
   </div>
   <div class="gutter msgrow"><div class="refresh-msg" id="refresh-msg" role="status"></div></div>
 </header>
@@ -909,6 +912,25 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   <div class="fact-box">
     <div class="fact-head"><h2 id="gap-title">Håltimme</h2><button class="fact-x" type="button" id="gap-close" aria-label="Stäng">×</button></div>
     <div class="fact-in" id="gap-body"></div>
+  </div>
+</dialog>
+
+<dialog id="installdlg" aria-labelledby="inst-title">
+  <div class="fact-box">
+    <div class="fact-head"><h2 id="inst-title">Installera som app</h2><button class="fact-x" type="button" id="inst-close" aria-label="Stäng">×</button></div>
+    <div class="fact-in">
+      <p class="fact-text">Då ligger schemat som en egen app på hemskärmen, öppnas i helskärm och syns även utan nät.</p>
+      <ol class="inst-steps" id="inst-ios" hidden>
+        <li>Öppna sidan i <b>Safari</b>.</li>
+        <li>Tryck på <b>Dela</b> (fyrkanten med en pil uppåt).</li>
+        <li>Välj <b>Lägg till på hemskärmen</b> och tryck <b>Lägg till</b>.</li>
+      </ol>
+      <ol class="inst-steps" id="inst-other" hidden>
+        <li>Öppna webbläsarens meny (<b>⋮</b> uppe till höger).</li>
+        <li>Välj <b>Installera app</b> eller <b>Lägg till på startskärmen</b>.</li>
+      </ol>
+      <p class="muted">Appen hämtar nytt schema själv när du har nät.</p>
+    </div>
   </div>
 </dialog>
 
@@ -2521,6 +2543,29 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   if ("serviceWorker" in navigator && location.protocol === "https:" && /github\.io$/.test(location.hostname)) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
+  // Installera som app: Chrome/Edge ger en egen installationsruta, iPhone och övriga får en kort instruktion.
+  (() => {
+    const btn = document.getElementById("install-btn"), dlg = document.getElementById("installdlg");
+    if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) return;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    let ask = null;
+    addEventListener("beforeinstallprompt", ev => { ev.preventDefault(); ask = ev; btn.hidden = false; });
+    addEventListener("appinstalled", () => { ask = null; btn.hidden = true; });
+    if (ios || isPhone()) btn.hidden = false;
+    btn.addEventListener("click", async () => {
+      if (ask) { ask.prompt(); const r = await ask.userChoice; ask = null; if (r.outcome === "accepted") btn.hidden = true; return; }
+      document.getElementById("inst-ios").hidden = !ios;
+      document.getElementById("inst-other").hidden = ios;
+      dlg.showModal();
+    });
+    document.getElementById("inst-close").addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", ev => { if (ev.target === dlg) dlg.close(); });
+  })();
+  // Utan nät: säg att schemat är det senast sparade, och hämta nytt så fort nätet är tillbaka.
+  const offlineMsg = () => setMsg("Du är offline. Schemat visas som det var " + fStamp.format(new Date(DATA.generated)) + " och uppdateras när du har nät igen.");
+  if (!navigator.onLine) offlineMsg();
+  addEventListener("offline", offlineMsg);
+  addEventListener("online", () => { setMsg(""); refresh(true); });
   // If the page came from the cache and its data is older than 10 min, fetch the latest quietly.
   if (Date.now() - new Date(SITE_DATA.generated) > 10 * 60e3 && !normalizeOwn(ownGet())) setTimeout(() => refresh(true), 0);
   setInterval(renderLive, 60000);

@@ -332,6 +332,25 @@ def fetch_previous() -> dict:
         return {}
 
 
+def term_key(term: str):
+    m = re.fullmatch(r"(HT|VT)(\d{4})", term or "")
+    return int(m.group(2)) * 2 + (m.group(1) == "HT") if m else None
+
+
+def hide_future_terms(events: list) -> list:
+    """Nästa termins kurser visas först när TimeEdit har deras riktiga schema, dvs. när kursen har ett pass
+    inom 30 dagar. Innan dess ligger bara enstaka pass långt fram (demodag, tentagenomgång) och de döljs."""
+    now = datetime.now(TZ)
+    cur = now.year * 2 + 1 if now.month >= 8 else ((now.year - 1) * 2 + 1 if now.month == 1 and now.day < 15 else now.year * 2)
+    soon = now + timedelta(days=30)
+    later = {e["course"] for e in events if (term_key(e.get("term")) or 0) > cur}
+    shown = {c for c in later if any(e["course"] == c and datetime.fromisoformat(e["start"]) <= soon for e in events)}
+    hidden = later - shown
+    if hidden:
+        print("Döljer kommande kurser tills schemat finns:", ", ".join(sorted(hidden)))
+    return [e for e in events if e.get("course") not in hidden]
+
+
 def mark_changes(live: list, prev: dict) -> list:
     """Jämför prenumerationen med förra versionen och markerar flyttade, salsbytta och inställda pass."""
     now = datetime.now(timezone.utc)
@@ -460,6 +479,7 @@ def main() -> int:
     events = mark_changes(events, prev)
     events = merge_exports(events)
     events = keep_week_history(events, prev)
+    events = hide_future_terms(events)
     names = {**COURSES, **{c: n for c, n in (prev.get("courses") or {}).items() if c not in COURSES}}
     names.update(lookup_course_names(events, names))
     for e in events:

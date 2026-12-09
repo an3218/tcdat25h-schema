@@ -1080,7 +1080,15 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
   // Name days: "YYYY-MM-DD" key -> "Beata, Beatrice" (or "" when hidden / none).
   const nameDay = k => (state.nameDays && SITE_DATA.namnsdagar && (SITE_DATA.namnsdagar[k.slice(5)] || []).join(", ")) || "";
   // Course groups for the filter: current study period (has regular teaching), previous period
-  // (same term, only exams left) and earlier terms (older course instances).
+  // (same term, only exams left), earlier terms (older course instances) and coming terms
+  // (TimeEdit sometimes lists a few passes for next term's courses long in advance).
+  const termKey = s => { const m = /^(HT|VT)(\d{4})$/.exec(s || ""); return m ? +m[2] * 2 + (m[1] === "HT" ? 1 : 0) : null; };
+  function nowTerm() {   // HT: aug – mitten av jan, VT: mitten av jan – juli
+    const d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1;
+    if (m >= 8) return y * 2 + 1;
+    if (m === 1 && d.getDate() < 15) return (y - 1) * 2 + 1;
+    return y * 2;
+  }
   function courseGroups() {
     const info = new Map();
     for (const e of events) {
@@ -1091,13 +1099,17 @@ footer { color: var(--muted); font-size: 11px; border-top: 1px solid var(--hair)
       if (e.term) i.terms.set(e.term, (i.terms.get(e.term) || 0) + 1);
     }
     const termOf = c => { const m = info.get(c).terms; return [...m.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || ""; };
-    const cur = courses.filter(c => info.get(c)?.teaching);
+    const T = nowTerm();
+    const later = courses.filter(c => info.has(c) && termKey(termOf(c)) > T);
+    const cur = courses.filter(c => info.get(c)?.teaching && !later.includes(c));
     const curTerms = new Set(cur.map(termOf).filter(Boolean));
-    const prev = courses.filter(c => !cur.includes(c) && curTerms.has(termOf(c)));
-    const old = courses.filter(c => !cur.includes(c) && !prev.includes(c));
+    const prev = courses.filter(c => !cur.includes(c) && !later.includes(c) && curTerms.has(termOf(c)));
+    const old = courses.filter(c => !cur.includes(c) && !prev.includes(c) && !later.includes(c));
+    const laterTerms = [...new Set(later.map(termOf).filter(Boolean))].sort();
     const oldTerms = [...new Set(old.map(termOf).filter(Boolean))].sort().reverse();
     return [
       { id: "nu", label: "Pågående läsperiod", courses: cur },
+      { id: "kommande", label: "Kommande kurser" + (laterTerms.length ? " (" + laterTerms.join(", ") + ")" : ""), courses: later },
       { id: "forra", label: "Förra läsperioden", courses: prev },
       { id: "aldre", label: "Tidigare terminer" + (oldTerms.length ? " (" + oldTerms.join(", ") + ")" : ""), courses: old },
     ].filter(g => g.courses.length);
